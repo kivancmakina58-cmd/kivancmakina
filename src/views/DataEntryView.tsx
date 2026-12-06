@@ -137,6 +137,55 @@ const SAVED_COL_ORDER: SavedColKey[] = [
   'actions',
 ];
 
+type BuilderColKey =
+  | 'rowNo'
+  | 'accountCode'
+  | 'accountName'
+  | 'ba'
+  | 'description'
+  | 'machine'
+  | 'baseAmount'
+  | 'vatAmount'
+  | 'totalAmount'
+  | 'dueDate'
+  | 'period'
+  | 'subUnit'
+  | 'actions';
+
+const BUILDER_COL_STORAGE_KEY = 'hareketler_builder_col_widths_v1';
+
+const DEFAULT_BUILDER_COL_WIDTHS: Record<BuilderColKey, number> = {
+  rowNo: 34,
+  accountCode: 100,
+  accountName: 190,
+  ba: 74,
+  description: 165,
+  machine: 135,
+  baseAmount: 105,
+  vatAmount: 132,
+  totalAmount: 112,
+  dueDate: 114,
+  period: 112,
+  subUnit: 108,
+  actions: 62,
+};
+
+const BUILDER_COL_ORDER: BuilderColKey[] = [
+  'rowNo',
+  'accountCode',
+  'accountName',
+  'ba',
+  'description',
+  'machine',
+  'baseAmount',
+  'vatAmount',
+  'totalAmount',
+  'dueDate',
+  'period',
+  'subUnit',
+  'actions',
+];
+
 function round2(val: number): number {
   return Math.round(val * 100) / 100;
 }
@@ -409,6 +458,93 @@ export function DataEntryView({
 
   function resetAllColWidths() {
     setSavedColWidths({ ...DEFAULT_SAVED_COL_WIDTHS });
+  }
+
+  // Manual column widths for Evrak Builder table
+  const [builderColWidths, setBuilderColWidths] = useState<
+    Record<BuilderColKey, number>
+  >(() => {
+    try {
+      const raw = window.localStorage.getItem(BUILDER_COL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<Record<BuilderColKey, unknown>>;
+        const merged = { ...DEFAULT_BUILDER_COL_WIDTHS };
+        for (const key of BUILDER_COL_ORDER) {
+          const val = Number(parsed[key]);
+          const minW = key === 'rowNo' ? 28 : 48;
+          if (Number.isFinite(val) && val >= minW && val <= 700) {
+            merged[key] = Math.round(val);
+          }
+        }
+        return merged;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return { ...DEFAULT_BUILDER_COL_WIDTHS };
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        BUILDER_COL_STORAGE_KEY,
+        JSON.stringify(builderColWidths),
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [builderColWidths]);
+
+  const totalBuilderTableWidth = useMemo(
+    () => BUILDER_COL_ORDER.reduce((sum, key) => sum + builderColWidths[key], 0),
+    [builderColWidths],
+  );
+
+  const hasCustomBuilderColWidths = useMemo(
+    () =>
+      BUILDER_COL_ORDER.some(
+        (key) => builderColWidths[key] !== DEFAULT_BUILDER_COL_WIDTHS[key],
+      ),
+    [builderColWidths],
+  );
+
+  function startBuilderColResize(col: BuilderColKey, e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startW = builderColWidths[col];
+    const minW = col === 'rowNo' ? 28 : 48;
+
+    const onMove = (ev: MouseEvent) => {
+      const nextW = Math.min(
+        700,
+        Math.max(minW, Math.round(startW + (ev.clientX - startX))),
+      );
+      setBuilderColWidths((prev) =>
+        prev[col] === nextW ? prev : { ...prev, [col]: nextW },
+      );
+    };
+
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.classList.remove('select-none', 'cursor-col-resize');
+    };
+
+    document.body.classList.add('select-none', 'cursor-col-resize');
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
+  function resetBuilderColWidth(col: BuilderColKey) {
+    setBuilderColWidths((prev) => ({
+      ...prev,
+      [col]: DEFAULT_BUILDER_COL_WIDTHS[col],
+    }));
+  }
+
+  function resetAllBuilderColWidths() {
+    setBuilderColWidths({ ...DEFAULT_BUILDER_COL_WIDTHS });
   }
 
   // Close floating picker on outside click
@@ -1760,6 +1896,15 @@ export function DataEntryView({
               </div>
 
               <div className="flex items-center gap-2">
+                {hasCustomBuilderColWidths && (
+                  <button
+                    type="button"
+                    onClick={resetAllBuilderColWidths}
+                    className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline cursor-pointer whitespace-nowrap"
+                  >
+                    Sütun Genişliklerini Sıfırla
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={addRow}
@@ -1771,7 +1916,7 @@ export function DataEntryView({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   EVRAK TARİHİ *
@@ -1781,7 +1926,7 @@ export function DataEntryView({
                   required
                   value={voucherDate}
                   onChange={(e) => applyHeaderDate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
 
@@ -1795,7 +1940,7 @@ export function DataEntryView({
                   value={headerDocNo}
                   onChange={(e) => applyHeaderDocNo(e.target.value)}
                   placeholder="Opsiyonel"
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
 
@@ -1809,7 +1954,7 @@ export function DataEntryView({
                   value={headerDescription}
                   onChange={(e) => applyHeaderDescription(e.target.value)}
                   placeholder="Tüm satırlara uygula..."
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
 
@@ -1833,7 +1978,7 @@ export function DataEntryView({
                     handlePickerKeyDown(e, 'headerMachine', headerMachine)
                   }
                   placeholder="Aktif iş makinası seçin..."
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
             </div>
@@ -1847,24 +1992,56 @@ export function DataEntryView({
             </div>
           )}
 
-          {/* Editable Multi-Line Table (BELGE NO removed, row-level DÖNEM placed after VADE) */}
-          <div className="overflow-x-auto mt-3">
-            <table className="w-full text-xs text-left border-collapse">
+          {/* Editable Multi-Line Table (Tight column gaps & manually resizable columns) */}
+          <div className="overflow-x-auto mt-2">
+            <table
+              width={totalBuilderTableWidth}
+              className="table-fixed min-w-full text-xs text-left border-collapse"
+            >
+              <colgroup>
+                {BUILDER_COL_ORDER.map((colKey) => (
+                  <col key={colKey} width={builderColWidths[colKey]} />
+                ))}
+              </colgroup>
               <thead>
-                <tr className="bg-slate-900 text-white">
-                  <th className="px-2 py-2 font-semibold w-9 text-center">#</th>
-                  <th className="px-2 py-2 font-semibold min-w-[105px]">HESAP KODU *</th>
-                  <th className="px-2 py-2 font-semibold min-w-[200px]">HESAP ADI *</th>
-                  <th className="px-2 py-2 font-semibold min-w-[84px] text-center">B/A *</th>
-                  <th className="px-2 py-2 font-semibold min-w-[170px]">AÇIKLAMA</th>
-                  <th className="px-2 py-2 font-semibold min-w-[145px]">MAKİNA</th>
-                  <th className="px-2 py-2 font-semibold min-w-[110px] text-right">MATRAH</th>
-                  <th className="px-2 py-2 font-semibold min-w-[130px] text-right">KDV TUTAR</th>
-                  <th className="px-2 py-2 font-semibold min-w-[120px] text-right">TOPLAM TUTAR *</th>
-                  <th className="px-2 py-2 font-semibold min-w-[120px]">VADE</th>
-                  <th className="px-2 py-2 font-semibold min-w-[126px] text-center">DÖNEM</th>
-                  <th className="px-2 py-2 font-semibold min-w-[115px]">ALT BİRİM</th>
-                  <th className="px-2 py-2 font-semibold w-16 text-center">İŞLEM</th>
+                <tr className="bg-slate-900 text-white select-none">
+                  {(
+                    [
+                      { key: 'rowNo', label: '#', align: 'text-center' },
+                      { key: 'accountCode', label: 'HESAP KODU *', align: '' },
+                      { key: 'accountName', label: 'HESAP ADI *', align: '' },
+                      { key: 'ba', label: 'B/A *', align: 'text-center' },
+                      { key: 'description', label: 'AÇIKLAMA', align: '' },
+                      { key: 'machine', label: 'MAKİNA', align: '' },
+                      { key: 'baseAmount', label: 'MATRAH', align: 'text-right' },
+                      { key: 'vatAmount', label: 'KDV TUTAR', align: 'text-right' },
+                      { key: 'totalAmount', label: 'TOPLAM TUTAR *', align: 'text-right' },
+                      { key: 'dueDate', label: 'VADE', align: '' },
+                      { key: 'period', label: 'DÖNEM', align: 'text-center' },
+                      { key: 'subUnit', label: 'ALT BİRİM', align: '' },
+                      { key: 'actions', label: 'İŞLEM', align: 'text-center' },
+                    ] as const
+                  ).map((col) => (
+                    <th
+                      key={col.key}
+                      className={`relative px-1 pr-2.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis ${col.align}`}
+                    >
+                      {col.label}
+                      <span
+                        role="separator"
+                        aria-orientation="vertical"
+                        title="Sütun genişliğini sürükleyerek ayarlayın (çift tık: sıfırla)"
+                        onMouseDown={(e) => startBuilderColResize(col.key, e)}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          resetBuilderColWidth(col.key);
+                        }}
+                        className="absolute top-0 right-0 h-full w-2.5 cursor-col-resize flex items-center justify-center group z-10"
+                      >
+                        <span className="w-[2px] h-4 rounded-full bg-slate-600/80 group-hover:bg-amber-400 transition-colors" />
+                      </span>
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -1882,11 +2059,11 @@ export function DataEntryView({
                         isCredit ? 'bg-rose-50/20' : 'bg-emerald-50/20'
                       }
                     >
-                      <td className="px-2 py-2 text-center font-mono font-semibold text-slate-500 tabular-nums">
+                      <td className="px-0.5 py-1 text-center font-mono font-semibold text-slate-500 tabular-nums">
                         {idx + 1}
                       </td>
 
-                      <td className="px-1.5 py-1.5">
+                      <td className="px-0.5 py-1">
                         <input
                           type="text"
                           data-floating-picker-input="true"
@@ -1902,11 +2079,11 @@ export function DataEntryView({
                             handlePickerKeyDown(e, 'account', line.accountCode, line.key)
                           }
                           placeholder="100.01"
-                          className="w-full px-2 py-1.5 text-xs font-mono font-semibold border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
+                          className="w-full min-w-0 px-1.5 py-1.5 text-xs font-mono font-semibold border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
                         />
                       </td>
 
-                      <td className="px-1.5 py-1.5">
+                      <td className="px-0.5 py-1">
                         <input
                           type="text"
                           data-floating-picker-input="true"
@@ -1922,12 +2099,12 @@ export function DataEntryView({
                             handlePickerKeyDown(e, 'account', line.accountName, line.key)
                           }
                           placeholder="Hesap planından ara..."
-                          className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
+                          className="w-full min-w-0 px-1.5 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
                         />
                       </td>
 
-                      <td className="px-1.5 py-1.5">
-                        <div className="grid grid-cols-2 p-0.5 bg-slate-100 border border-slate-200 rounded">
+                      <td className="px-0.5 py-1">
+                        <div className="grid grid-cols-2 min-w-0 p-0.5 bg-slate-100 border border-slate-200 rounded">
                           {(['Borç', 'Alacak'] as const).map((side) => (
                             <button
                               key={side}
@@ -1949,7 +2126,7 @@ export function DataEntryView({
                         </div>
                       </td>
 
-                      <td className="px-1.5 py-1.5">
+                      <td className="px-0.5 py-1">
                         <input
                           type="text"
                           maxLength={FIELD_LIMITS.description}
@@ -1958,11 +2135,11 @@ export function DataEntryView({
                             updateLine(line.key, { description: e.target.value })
                           }
                           placeholder="Açıklama"
-                          className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
+                          className="w-full min-w-0 px-1.5 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
                         />
                       </td>
 
-                      <td className="px-1.5 py-1.5">
+                      <td className="px-0.5 py-1">
                         <input
                           type="text"
                           data-floating-picker-input="true"
@@ -1979,12 +2156,12 @@ export function DataEntryView({
                             handlePickerKeyDown(e, 'lineMachine', line.machine, line.key)
                           }
                           placeholder="Aktif makina..."
-                          className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
+                          className="w-full min-w-0 px-1.5 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-amber-600"
                         />
                       </td>
 
-                      <td className="px-1.5 py-1.5">
-                        <div className="flex items-center border border-slate-300 rounded bg-white focus-within:border-amber-600 px-2">
+                      <td className="px-0.5 py-1">
+                        <div className="flex items-center min-w-0 border border-slate-300 rounded bg-white focus-within:border-amber-600 px-1.5">
                           {isCredit && line.baseAmountStr && (
                             <span className="text-xs font-mono font-bold text-rose-700 select-none">
                               -
@@ -1996,16 +2173,16 @@ export function DataEntryView({
                             value={line.baseAmountStr}
                             onChange={(e) => handleBaseChange(line, e.target.value)}
                             placeholder={isCredit ? '-0,00' : '0,00'}
-                            className={`w-full py-1.5 text-xs font-mono text-right bg-transparent tabular-nums focus:outline-none ${
+                            className={`w-full min-w-0 py-1.5 text-xs font-mono text-right bg-transparent tabular-nums focus:outline-none ${
                               isCredit ? 'text-rose-700' : 'text-slate-900'
                             }`}
                           />
                         </div>
                       </td>
 
-                      <td className="px-1.5 py-1.5">
-                        <div className="flex items-center gap-1">
-                          <div className="flex-1 flex items-center border border-slate-300 rounded bg-white focus-within:border-amber-600 px-2">
+                      <td className="px-0.5 py-1">
+                        <div className="flex items-center gap-0.5 min-w-0">
+                          <div className="flex-1 min-w-0 flex items-center border border-slate-300 rounded bg-white focus-within:border-amber-600 px-1.5">
                             {isCredit && line.vatAmountStr && (
                               <span className="text-xs font-mono font-bold text-rose-700 select-none">
                                 -
@@ -2017,7 +2194,7 @@ export function DataEntryView({
                               value={line.vatAmountStr}
                               onChange={(e) => handleVatChange(line, e.target.value)}
                               placeholder={isCredit ? '-0,00' : '0,00'}
-                              className={`w-full py-1.5 text-xs font-mono text-right bg-transparent tabular-nums focus:outline-none ${
+                              className={`w-full min-w-0 py-1.5 text-xs font-mono text-right bg-transparent tabular-nums focus:outline-none ${
                                 isCredit ? 'text-rose-700' : 'text-slate-900'
                               }`}
                             />
@@ -2030,7 +2207,7 @@ export function DataEntryView({
                                 applyLineVatRate(line, Number(e.target.value));
                               }
                             }}
-                            className="w-12 px-0.5 py-1.5 text-[10px] font-mono border border-slate-300 rounded bg-slate-50 cursor-pointer"
+                            className="w-11 shrink-0 px-0.5 py-1.5 text-[10px] font-mono border border-slate-300 rounded bg-slate-50 cursor-pointer"
                             title={`KDV oranı seçin (Varsayılan: %${defaultVatRate})`}
                           >
                             <option value="">%{defaultVatRate}</option>
@@ -2043,8 +2220,8 @@ export function DataEntryView({
                         </div>
                       </td>
 
-                      <td className="px-1.5 py-1.5">
-                        <div className="flex items-center border border-slate-300 rounded bg-white focus-within:border-amber-600 px-2">
+                      <td className="px-0.5 py-1">
+                        <div className="flex items-center min-w-0 border border-slate-300 rounded bg-white focus-within:border-amber-600 px-1.5">
                           {isCredit && line.totalAmountStr && (
                             <span className="text-xs font-mono font-bold text-rose-700 select-none">
                               -
@@ -2056,14 +2233,14 @@ export function DataEntryView({
                             value={line.totalAmountStr}
                             onChange={(e) => handleTotalChange(line, e.target.value)}
                             placeholder={isCredit ? '-0,00' : '0,00'}
-                            className={`w-full py-1.5 text-xs font-mono font-bold text-right bg-transparent tabular-nums focus:outline-none ${
+                            className={`w-full min-w-0 py-1.5 text-xs font-mono font-bold text-right bg-transparent tabular-nums focus:outline-none ${
                               isCredit ? 'text-rose-700' : 'text-slate-900'
                             }`}
                           />
                         </div>
                       </td>
 
-                      <td className="px-1.5 py-1.5">
+                      <td className="px-0.5 py-1">
                         <input
                           type="date"
                           value={line.dueDate}
@@ -2079,7 +2256,7 @@ export function DataEntryView({
                               ? 'Grup kodu 05 hesaplar için vade tarihi zorunludur'
                               : undefined
                           }
-                          className={`w-full px-1.5 py-1.5 text-[11px] font-mono border rounded focus:outline-none ${
+                          className={`w-full min-w-0 px-1 py-1.5 text-[11px] font-mono border rounded focus:outline-none ${
                             missingDueDate
                               ? 'border-amber-500 bg-amber-50/50 focus:border-amber-600'
                               : 'border-slate-300 bg-white focus:border-amber-600'
@@ -2092,14 +2269,14 @@ export function DataEntryView({
                         )}
                       </td>
 
-                      <td className="px-1.5 py-1.5">
-                        <div className="flex items-center justify-between border border-slate-300 rounded bg-white focus-within:border-amber-600 overflow-hidden h-[30px]">
+                      <td className="px-0.5 py-1">
+                        <div className="flex items-center justify-between min-w-0 border border-slate-300 rounded bg-white focus-within:border-amber-600 overflow-hidden h-[30px]">
                           <button
                             type="button"
                             onClick={() => stepLinePeriod(line, -1)}
                             aria-label={`${idx + 1}. satır önceki dönem`}
                             title="Önceki aya geç"
-                            className="px-1.5 h-full text-slate-600 hover:bg-slate-100 cursor-pointer border-r border-slate-200 flex items-center justify-center shrink-0"
+                            className="px-1 h-full text-slate-600 hover:bg-slate-100 cursor-pointer border-r border-slate-200 flex items-center justify-center shrink-0"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
@@ -2131,22 +2308,22 @@ export function DataEntryView({
                               }
                             }}
                             placeholder="YYYY-AA"
-                            className="w-full min-w-[62px] text-center text-[11px] font-mono font-semibold text-slate-900 tabular-nums bg-transparent focus:outline-none"
+                            className="w-full min-w-0 text-center text-[11px] font-mono font-semibold text-slate-900 tabular-nums bg-transparent focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => stepLinePeriod(line, 1)}
                             aria-label={`${idx + 1}. satır sonraki dönem`}
                             title="Sonraki aya geç"
-                            className="px-1.5 h-full text-slate-600 hover:bg-slate-100 cursor-pointer border-l border-slate-200 flex items-center justify-center shrink-0"
+                            className="px-1 h-full text-slate-600 hover:bg-slate-100 cursor-pointer border-l border-slate-200 flex items-center justify-center shrink-0"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
                         </div>
                       </td>
 
-                      <td className="px-1.5 py-1.5">
-                        <div className="flex items-center border border-slate-300 rounded bg-white focus-within:border-amber-600 px-2">
+                      <td className="px-0.5 py-1">
+                        <div className="flex items-center min-w-0 border border-slate-300 rounded bg-white focus-within:border-amber-600 px-1.5">
                           {isCredit && line.subUnit.trim() && (
                             <span className="text-xs font-mono font-bold text-rose-700 select-none">
                               -
@@ -2169,20 +2346,20 @@ export function DataEntryView({
                               handlePickerKeyDown(e, 'lineSubUnit', line.subUnit, line.key)
                             }
                             placeholder={isCredit ? '-Alt birim' : 'Alt birim'}
-                            className={`w-full py-1.5 text-xs bg-transparent focus:outline-none ${
+                            className={`w-full min-w-0 py-1.5 text-xs bg-transparent focus:outline-none ${
                               isCredit ? 'text-rose-700' : 'text-slate-900'
                             }`}
                           />
                         </div>
                       </td>
 
-                      <td className="px-1.5 py-1.5 text-center whitespace-nowrap">
+                      <td className="px-0.5 py-1 text-center whitespace-nowrap">
                         <div className="inline-flex items-center gap-0.5">
                           <button
                             type="button"
                             title="Eksik tutarı bu satıra dengele"
                             onClick={() => balanceDifferenceIntoLine(line)}
-                            className="p-1.5 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded cursor-pointer"
+                            className="p-1 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded cursor-pointer"
                           >
                             <Scale className="w-3.5 h-3.5" />
                           </button>
@@ -2190,7 +2367,7 @@ export function DataEntryView({
                             type="button"
                             title="Satırı kaldır"
                             onClick={() => removeRow(line.key)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
