@@ -1,0 +1,1585 @@
+HESAP KODU	HESAP ADI	GRUP	KISA_KODU	A/P
+100.01	Nakit Kasa	01	100 Kasa	Aktif
+100.02	Ford Kasa	01	100 Kasa	Aktif
+100.03	USD Kasa	01	100 Kasa	Aktif
+100.04	EUR Kasa	01	100 Kasa	Aktif
+101.01	Alınan Çekler-Kiralama	05	101 Çek-Kiralama	Aktif
+101.02	Alınan Senet	05	101 Al.Çek-Senet	Aktif
+101.03	Alınan Çekler-Nakliye	05	101 Çek-Nakliye	Aktif
+102.01	Garanti KI 6291443	01	102 Banka	Aktif
+102.02	Garanti TO 6639049	01	102 Banka	Aktif
+102.03	Garanti TO 6291496	01	102 Banka	Aktif
+102.04	Garanti TO net hesap	01	102 Banka	Aktif
+102.05	ZiraatBank KI	01	102 Banka	Aktif
+102.06	ZiraatBank TO	01	102 Banka	Aktif
+102.07	İşBank KI	01	102 Banka	Aktif
+102.08	İşBank TO	01	102 Banka	Aktif
+102.09	Garanti KI 9092443 USD	01	102 Banka	Aktif
+102.10	Garanti TO USD	01	102 Banka	Aktif
+102.11	HalkBank TL	01	102 Banka	Aktif
+102.12	Kuveyt Türk TL	01	102 Banka	Aktif
+102.13	Kuveyt Türk EUR	01	102 Banka	Aktif
+102.14	Kuveyt Türk Bloke TL	01	102 Banka	Aktif
+102.15	Kuveyt Türk TO	01	102 Banka	Aktif
+108.01	i Para Pos	01	108 Pos Tahsilat	Aktif
+120.A01	Altın Asfat	01	120 Alacaklar	Aktif
+120.A02	Asfalt Yapı	01	120 Alacaklar	Aktif
+120.A03	Akfırat Okul Şantiyesi	01	120 Alacaklar	Aktif
+120.A04	Ada Ceylan İnşaat	01	120 Alacaklar	Aktif
+120.A05	Asya Avrupa	01	120 Alacaklar	Aktif
+120.A06	Ark İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.A07	Atasoy	01	120 Alacaklar	Aktif
+120.A08	Akademi Çevre A.Ş.	01	120 Alacaklar	Aktif
+120.A09	Ahmet Turan Hayta	01	120 Alacaklar	Aktif
+120.A10	Arya Nakliyat A.Ş.	01	120 Alacaklar	Aktif
+120.A11	Ayyıldız Nak.İnş.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.A12	Ahmet Altuntaş	01	120 Alacaklar	Aktif
+120.A13	Atlas Altyapı A.Ş.	01	120 Alacaklar	Aktif
+120.A14	Aydur-Cevahir İş Ort.	01	120 Alacaklar	Aktif
+120.A15	Arokarya Fidan A.Ş.	01	120 Alacaklar	Aktif
+120.A16	Alden Mühendislik	01	120 Alacaklar	Aktif
+120.A17	Akyüz Yapı	01	120 Alacaklar	Aktif
+120.A18	Assan Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.A19	Arsan Mühendislik Ltd.Şti.	01	120 Alacaklar	Aktif
+120.A20	Arif Karataş	01	120 Alacaklar	Aktif
+120.A21	Ak İnşaat-Hüseyin Kaygusuz	01	120 Alacaklar	Aktif
+120.A22	Aselsan A.Ş.	01	120 Alacaklar	Aktif
+120.A23	A Sera Group A.Ş.	01	120 Alacaklar	Aktif
+120.A24	Afyon Yenilenebilir Enerji A.Ş.	01	120 Alacaklar	Aktif
+120.A25	Arven Peyzaj Ltd.Şti.	01	120 Alacaklar	Aktif
+120.A26	Ak As Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.A27	Alper Şeker	01	120 Alacaklar	Aktif
+120.A28	Asl-Yıldızlar Adi Ort.	01	120 Alacaklar	Aktif
+120.B01	Baltacı İnşaat	01	121 Nakliye Alacakları	Aktif
+120.B02	Beyza Proje	01	120 Alacaklar	Aktif
+120.B03	BY Gayrimenkul	01	120 Alacaklar	Aktif
+120.B04	Baş İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.B05	Borusan Makine	01	120 Alacaklar	Aktif
+120.B06	Baltacı İnşaat 2	01	120 Alacaklar	Aktif
+120.B07	Bagfaş Bandırma Gübre A.Ş.	01	120 Alacaklar	Aktif
+120.B08	Büyük Çamlıca Peyzaj Ltd.Şti.	01	120 Alacaklar	Aktif
+120.B09	Bulut Hafriyat-Ayhan Bulut-0532 544 66 72	01	120 Alacaklar	Aktif
+120.B10	Büyükçamlıca Maden.İnş.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.B11	Blc Makina-Mustafa Demir	01	120 Alacaklar	Aktif
+120.B12	Biofer Enerji A.Ş.	01	120 Alacaklar	Aktif
+120.B13	Batın Peyzaj	01	121 Nakliye Alacakları	Aktif
+120.B14	Bgsnest Yaşam Burakyol İş Ort.	01	120 Alacaklar	Aktif
+120.B15	BA Yol Yapı	01	120 Alacaklar	Aktif
+120.C01	Çelikler-Gülermak-Azd	01	120 Alacaklar	Aktif
+120.C02	Cem Botanik	01	120 Alacaklar	Aktif
+120.C03	Centas Altyapı Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.C04	Ceylanlar Haf.İnş.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.C05	Çiçek Nak.İnş.Taah.Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.C06	Cevsan Hafriyat	01	126 Tahsil Edilemeyenler	Aktif
+120.C07	Cent Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.C08	Ceta İnş.-Ayka İş Ort.	01	120 Alacaklar	Aktif
+120.C09	Çevre Bakırcı Ümraniye Adi Ort.	01	120 Alacaklar	Aktif
+120.C10	Cevahir Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.D01	Dieselgen İş Mak.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+120.D02	Delihasan İnşaat	01	126 Tahsil Edilemeyenler	Aktif
+120.D03	Doğanlar Makina	01	120 Alacaklar	Aktif
+120.D04	Doka Ahşap Ltd.Şti.	01	120 Alacaklar	Aktif
+120.D05	Dayan Beton	01	120 Alacaklar	Aktif
+120.D06	Doğuş İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.D07	Dost İnşaat A.Ş.	01	126 Tahsil Edilemeyenler	Aktif
+120.D08	Doğustar Elektrik A.Ş.	01	120 Alacaklar	Aktif
+120.D09	Dora Yapı-Taner Başak	01	120 Alacaklar	Aktif
+120.D10	Dbk İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.E01	Emka Makina-Kadir	01	121 Nakliye Alacakları	Aktif
+120.E02	Elit Asfalt	01	121 Nakliye 14AB010	Aktif
+120.E03	Else Enerji A.Ş.	01	120 Alacaklar	Aktif
+120.E04	Enfalt Emülsiyon A.Ş.	01	120 Alacaklar	Aktif
+120.E05	Elis Global İnş.A.Ş.	01	120 Alacaklar	Aktif
+120.E06	Erka Plus İnş.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.E07	Eral Altyapı Ltd.Şti.	01	120 Alacaklar	Aktif
+120.E08	Ege Asfalt	01	121 Nakliye Alacakları	Aktif
+120.E09	Ultra End.Yapı	01	120 Alacaklar	Aktif
+120.E10	Egemen İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.E11	Ekstrem İşler	01	120 Alacaklar	Aktif
+120.E12	Enis Kapan	01	121 Nakliye Alacakları	Aktif
+120.E13	Erbey Asfalt	01	120 Alacaklar	Aktif
+120.E14	Ersamech Enerji-Erdal Sarıkaya	01	126 Tahsil Edilemeyenler	Aktif
+120.E15	Etkin Ormancılık	01	120 Alacaklar	Aktif
+120.E16	Era Altyapı	01	120 Alacaklar	Aktif
+120.E17	Ekspres Vinç	01	120 Alacaklar	Aktif
+120.E18	Engin Kontaş	01	120 Alacaklar	Aktif
+120.E19	Erse Yol	01	120 Alacaklar	Aktif
+120.E20	Emrah Yüksel	01	120 Alacaklar	Aktif
+120.F01	Fetullah Asfaltçı	01	120 Alacaklar	Aktif
+120.F02	Ferhatpaşa Muhtar	01	121 Nakliye Alacakları	Aktif
+120.F03	Fet Enerji	01	120 Alacaklar	Aktif
+120.F04	Fatih Aksu	01	120 Alacaklar	Aktif
+120.F05	Fısıa ve Alkataş İş Ort.	01	120 Alacaklar	Aktif
+120.F06	Faruk Mevlütoğlu	01	120 Alacaklar	Aktif
+120.F07	Fibek Hafriyat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+120.F08	Fibay İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.F09	FM Taahhüt	01	121 Nakliye Alacakları	Aktif
+120.G01	Gökhan Gümüş	01	320 Satıcılar	Pasif
+120.G02	Gündoğan Hafriyat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.G03	Gamak Makina	01	120 Alacaklar	Aktif
+120.G04	Görgülü Plus İnşaat	01	120 Alacaklar	Aktif
+120.G05	Gülek İnş-Resul Gülek	01	120 Alacaklar	Aktif
+120.G06	Gökkar Madencilik Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+120.G07	Gelişim Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.H01	Hakan Biçer-Akpet	01	120 Alacaklar	Aktif
+120.H02	Hürtay İnş.Taah.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.H03	Hra Universal Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.H04	Hisarlı Mimarlık Ltd.Şti.	01	120 Alacaklar	Aktif
+120.H05	Harbiye İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.H06	Hanlar Vinç	01	120 Alacaklar	Aktif
+120.H07	Hbn Elit A.Ş.	01	120 Alacaklar	Aktif
+120.H08	Hg Peyzaj Ltd.Şti.	01	120 Alacaklar	Aktif
+120.H09	Hamamcıoğlu Yol-Ufuk	01	120 Alacaklar	Aktif
+120.I01	İhsan Arslan	01	126 Tahsil Edilemeyenler	Aktif
+120.I02	İslamoğlu Yapı	01	121 Nakliye Alacakları	Aktif
+120.I03	İbrahim Hafriyat	01	120 Alacaklar	Aktif
+120.I04	Ibn Haldun Üniv.	01	120 Alacaklar	Aktif
+120.I05	İntaş-Sarıosmanoğlu Adi Ort.	01	120 Alacaklar	Aktif
+120.I06	İhsan Oğrak	01	121 Nakliye Alacakları	Aktif
+120.I07	İkiesenler İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.I08	İsmail Kuru	01	120 Alacaklar	Aktif
+120.I09	Ilgın İnşaat A.Ş.	01	126 Tahsil Edilemeyenler	Aktif
+120.I10	İki Kardeş İnşaat Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.I11	İzmir Doğu Star Elektrik Üretim A.Ş.	01	120 Alacaklar	Aktif
+120.I12	İnojen Enerji	01	120 Alacaklar	Aktif
+120.K01	Konar Enerji A.Ş.	01	120 Alacaklar	Aktif
+120.K02	Kasalsan İnşaat	01	126 Tahsil Edilemeyenler	Aktif
+120.K03	Kuzey Star Tersanesi	01	120 Alacaklar	Aktif
+120.K04	Kolin-Kalyon Yarımca Limat İnş.	01	120 Alacaklar	Aktif
+120.K05	Kaptan Hafriyat-Mehmet Kaptan	01	120 Alacaklar	Aktif
+120.K06	Kılıç Madencilik Ltd.Şti.	01	120 Alacaklar	Aktif
+120.K07	Kavacık Sağlık Hizm.A.Ş.	01	120 Alacaklar	Aktif
+120.K08	Kılıç Yol Asfalt Ltd.Şti.	01	120 Alacaklar	Aktif
+120.K09	Kuzey Marmara Doğalgaz Depo.Tevsi Projesi	01	120 Alacaklar	Aktif
+120.K10	Kıvanç İnş-Cuma Çoban	01	120 Alacaklar	Aktif
+120.K11	Kernek İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.K12	Kar Group Yapı	01	120 Alacaklar	Aktif
+120.K13	Kolin İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.K14	Kaan Yol A.Ş.	01	120 Alacaklar	Aktif
+120.K15	Kapan Hafriyat-Enes Kapan	01	120 Alacaklar	Aktif
+120.K16	Karbin İnşaat	01	120 Alacaklar	Aktif
+120.K17	Kibsaş Karadeniz	01	120 Alacaklar	Aktif
+120.J01	Juraste İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.L01	Lef Yapı A.Ş.	01	121 Nakliye Alacakları	Aktif
+120.M02	Metefor İnşaat	01	120 Alacaklar	Aktif
+120.M03	Mustafa Sonkaya	01	320 Satıcılar	Pasif
+120.M04	Möhreddin Yıldırım	01	320 Satıcılar	Pasif
+120.M05	Mustafa - Greyder	01	126 Tahsil Edilemeyenler	Aktif
+120.M06	Maksem-Oğuzkağan İnş.	01	120 Alacaklar	Aktif
+120.M07	Mustafa Özcan - Baltacı	01	120 Alacaklar	Aktif
+120.M08	Miraç Yol A.Ş.	01	121 Nakliye Alacakları	Aktif
+120.M09	Murat Akpınar	01	120 Alacaklar	Aktif
+120.M10	Myt Peysaj	01	120 Alacaklar	Aktif
+120.M11	Maltepe İdo	01	120 Alacaklar	Aktif
+120.M12	Mesa Mesken A.Ş.	01	120 Alacaklar	Aktif
+120.M13	Musluoğlu Yol Yapı	01	120 Alacaklar	Aktif
+120.M14	Mustafa Demir	01	120 Alacaklar	Aktif
+120.M15	Mesa Artaş Kantur Aktaş Adi Ort.	01	120 Alacaklar	Aktif
+120.M16	Maksem Yapı A.Ş.	01	121 Nakliye Alacakları	Aktif
+120.M17	Mehmet Şinasi Yurtsever	01	120 Alacaklar	Aktif
+120.M18	Mls Grup	01	120 Alacaklar	Aktif
+120.M19	Machinego İş Mak.	01	120 Alacaklar	Aktif
+120.M20	Mesa-Asl Adi Ort.	01	120 Alacaklar	Aktif
+120.M21	M-S Erkan İnşaat	01	120 Alacaklar	Aktif
+120.M22	Mimark Interıor Design Mimarlık Ltd.Şti.	01	120 Alacaklar	Aktif
+120.M23	Monarch Tasarım	01	120 Alacaklar	Aktif
+120.M24	Mehmet Kaya-Abbas İlker Göllü-Lutem Elekt.	01	120 Alacaklar	Aktif
+120.M25	More Kontrat Tasarım A.Ş.	01	120 Alacaklar	Aktif
+120.M26	MY Makina-Şengül Özdemir	01	120 Alacaklar	Aktif
+120.M27	Mertasyalı İnşaat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.M28	Özer Hafriyat-Metin Özer	01	120 Alacaklar	Aktif
+120.M29	Mlt Kılıçlar İnşaat Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.M30	Milenka İnşaat Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.M31	Mnd Madencilik Ltd.Şti.	01	120 Alacaklar	Aktif
+120.N01	Nas İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.N02	Nejdet	01	121 Nakliye Alacakları	Aktif
+120.N03	Neco - operatör	01	120 Alacaklar	Aktif
+120.N04	Nartek G.Menkul İnş.	01	120 Alacaklar	Aktif
+120.N05	Nisan Mekatronik A.Ş.	01	120 Alacaklar	Aktif
+120.N06	Norm San.Ürün.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.N07	Nalıma Elektrik	01	120 Alacaklar	Aktif
+120.N08	Natural Peyzaj	01	120 Alacaklar	Aktif
+120.N09	Necmettin Özdemir	01	120 Alacaklar	Aktif
+120.O01	Ömer Faruk Bingöl	01	120 Alacaklar	Aktif
+120.O02	Ünartan - Mehmet Bey	01	121 Nakliye Alacakları	Aktif
+120.O03	Orhan Günerigök	01	120 Alacaklar	Aktif
+120.O04	Ömer Urak	01	120 Alacaklar	Aktif
+120.O05	Özer Vinç	01	120 Alacaklar	Aktif
+120.O06	Osman Görmez	01	120 Alacaklar	Aktif
+120.O07	Osman Camcı İnş.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+120.O08	Özer Peyzaj	01	120 Alacaklar	Aktif
+120.O09	Ömer Kayacı	01	121 Nakliye Alacakları	Aktif
+120.O10	Özgün İnşaat	01	120 Alacaklar	Aktif
+120.O11	Öztaş İnş.Haf.Ltd.Şti.	01	320 Satıcılar	Pasif
+120.O12	Öz Kaplanlar Taş.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.O13	Onyol Asfalt	01	126 Tahsil Edilemeyenler	Aktif
+120.O14	Ömer Arduçlu	01	126 Tahsil Edilemeyenler	Aktif
+120.O15	Özülke İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.O16	Özsöz Grup	01	120 Alacaklar	Aktif
+120.O17	Özcan Proje	01	120 Alacaklar	Aktif
+120.P01	Panab Tekirdağ A.Ş.	01	120 Alacaklar	Aktif
+120.P02	Parstaş Yol Yapım Tic.Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.P03	Peninsula Çevre Tek.İnş.A.Ş.	01	120 Alacaklar	Aktif
+120.P04	Petromek-Erba Yapı Adi Ort.	01	126 Tahsil Edilemeyenler	Aktif
+120.P05	Polatoğlu Yapı	01	120 Alacaklar	Aktif
+120.R01	Ramazan Karataş 0532 599 02 59	01	121 Nakliye Alacakları	Aktif
+120.R02	Rec Ulus.Tic.	01	120 Alacaklar	Aktif
+120.R03	Ramadem Yapı Ltd.Şti.	01	120 Alacaklar	Aktif
+120.R04	Rct Makine ve Güç Sist.	01	120 Alacaklar	Aktif
+120.R05	Reform Taahhüt A.Ş.	01	120 Alacaklar	Aktif
+120.S01	SC Makina Hidrolik	01	120 Alacaklar	Aktif
+120.S02	Sazak İş Makinaları	01	120 Alacaklar	Aktif
+120.S03	Sanat Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.S04	Sergün İnşaat	01	120 Alacaklar	Aktif
+120.S05	Seba İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.S06	Setra İnşaat	01	126 Tahsil Edilemeyenler	Aktif
+120.S07	Sarıosmanoğlu	01	120 Alacaklar	Aktif
+120.S08	Siyam Grup	01	120 Alacaklar	Aktif
+120.S09	Semper İnş.Enerji	01	120 Alacaklar	Aktif
+120.S10	Sultanoğlu İş Mak-Hüseyin Gündeş	01	120 Alacaklar	Aktif
+120.S11	Şencan Peyzaj	01	120 Alacaklar	Aktif
+120.S12	Sun Hafriyat	01	120 Alacaklar	Aktif
+120.S13	Saab Yatırım İnş.A.Ş.	01	120 Alacaklar	Aktif
+120.S14	Sağnis Yol Altyapı	01	120 Alacaklar	Aktif
+120.S15	Şenler Lojistik İnş.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.S16	Soldare Enerji	01	120 Alacaklar	Aktif
+120.T01	Tekin Kızıldağ	01	120 Alacaklar	Aktif
+120.T02	TMS Hafriyat Ltd.Şti.	01	120 Alacaklar	Aktif
+120.T03	Temay Peyzaj Ltd.Şti.	01	120 Alacaklar	Aktif
+120.T04	Tabansu Maden.Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.T05	Teknomina İnşaat	01	120 Alacaklar	Aktif
+120.T06	Tuner Asfalt	01	120 Alacaklar	Aktif
+120.T07	Tema İstanbul	01	120 Alacaklar	Aktif
+120.T08	Öztuğ İş Mak.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.T09	Taşçı İstanbul Yapı	01	120 Alacaklar	Aktif
+120.T10	Tetiş Yapı A.Ş.	01	120 Alacaklar	Aktif
+120.T11	Temelkon Müh-Emirhas Yapı İş Ort.	01	120 Alacaklar	Aktif
+120.T12	Timka Yapı	01	120 Alacaklar	Aktif
+120.T13	Tuşba Tic.A.Ş.	01	120 Alacaklar	Aktif
+120.U01	Uğur Asfalt	01	121 Nakliye Alacakları	Aktif
+120.U02	Uss Mekanik Taah.A.Ş.	01	120 Alacaklar	Aktif
+120.U03	Upend İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.U04	Üçyaman Kard.Tarım Ltd.Şti.	01	120 Alacaklar	Aktif
+120.V01	Vuslat Grup Haf.ve İnş.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+120.V02	Vedat Karaoğlu - Tamirci	01	320 Satıcılar	Pasif
+120.V03	Vesta Yapı San.Tic.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.V04	Vesa Elektrik	01	120 Alacaklar	Aktif
+120.V05	Vega Yol Ltd.Şti.	01	120 Alacaklar	Aktif
+120.Y01	Yolfen İnşaat Ltd.	01	120 Alacaklar	Aktif
+120.Y02	YB İş Makinaları	01	120 Alacaklar	Aktif
+120.Y03	Yıldızlar İnşaat	01	120 Alacaklar	Aktif
+120.Y04	Yükselen İnşaat A.Ş.	01	126 Tahsil Edilemeyenler	Aktif
+120.Y05	Yalova İstif Mak.Ltd.Şti.	01	120 Alacaklar	Aktif
+120.Y06	Yağız Hafriyat-Fatih Koçok	01	120 Alacaklar	Aktif
+120.Y07	Ymk Yıkım Haf.A.Ş.	01	121 Nakliye Alacakları	Aktif
+120.Y08	YP İnşaat A.Ş.	01	120 Alacaklar	Aktif
+120.Y09	Yıldızlar İnşaatçılık	01	120 Alacaklar	Aktif
+120.Y10	Yaşaroğlu Mak-Muharrem Öksüz	01	120 Alacaklar	Aktif
+120.Y11	Yaman Hafriyat-Musa Yaman	01	120 Alacaklar	Aktif
+120.Z01	Zem Taahhüt A.Ş.	01	120 Alacaklar	Aktif
+120.Z02	Zena Peyzaj Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+120.Z03	ZZ Asfalt	01	120 Alacaklar	Aktif
+121.A01	Abdullah Korkmaz-0532 445 06 23	01	121 Nakliye Alacakları	Aktif
+121.A02	Akpet Rampa	01	121 Nakliye Alacakları	Aktif
+121.A03	Altın Asfat	01	121 Nakliye Alacakları	Aktif
+121.A04	Ayke Nakliye	01	121 Nakliye Alacakları	Aktif
+121.A05	Ali Usta	01	121 Nakliye Alacakları	Aktif
+121.A06	Akerma Makina	01	126 Tahsil Edilemeyenler	Aktif
+121.A07	Yörük Yapı	01	121 Nakliye Alacakları	Aktif
+121.A08	Ares İnşaat Ltd.Şti.	01	320 Satıcılar	Aktif
+121.A09	Asfalt Yapı	01	121 Nakliye Alacakları	Aktif
+121.A10	Aksüs Yapı A.Ş.	01	120 Alacaklar	Aktif
+121.A11	Ant Tünelcilik	01	126 Tahsil Edilemeyenler	Aktif
+121.A12	Ankara Makina	01	121 Nakliye Alacakları	Aktif
+121.A13	Ahmet Şimşek	01	320 Satıcılar	Pasif
+121.A14	Akpet İhsan	01	121 Nakliye Alacakları	Aktif
+121.A15	Akar Asfalt	01	121 Nakliye Alacakları	Aktif
+121.A16	Adil Bey	01	121 Nakliye Alacakları	Aktif
+121.A17	Alaattin Toprak	01	121 Nakliye Alacakları	Aktif
+121.A18	Ahmet Küpeli	01	121 Nakliye Alacakları	Aktif
+121.A19	Aydın Asfalt-Ahmet Aydın	01	121 Nakliye Alacakları	Aktif
+121.A20	Akça Lojistik A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.A21	Aka İnşaat	01	121 Nakliye Alacakları	Aktif
+121.A22	Alparlan	01	121 Nakliye Alacakları	Aktif
+121.A23	Zorbeyler Asfalt 14AB010	01	121 Nakliye 14AB010	Aktif
+121.A24	Ali Şakir-Şakir İş Mak.	01	121 Nakliye Alacakları	Aktif
+121.A25	Ali Güzelyurt	01	121 Nakliye Alacakları	Aktif
+121.A27	Akar Lojistik	01	121 Nakliye Alacakları	Aktif
+121.A28	Arif Sami Kırşan	01	121 Nakliye Alacakları	Aktif
+121.A29	Asmera Asfalt	01	121 Nakliye Alacakları	Aktif
+121.A30	Asf Yapı İnş.	01	121 Nakliye Alacakları	Aktif
+121.A31	Ali Acar İnş.	01	120 Alacaklar	Aktif
+121.A32	Ahmet Yaşar-0535 526 18 41	01	121 Nakliye Alacakları	Aktif
+121.A33	Adem Coşkuner	01	121 Nakliye Alacakları	Aktif
+121.A34	Akpet Sercan	01	121 Nakliye Alacakları	Aktif
+121.A35	Akaş Asfalt	01	121 Nakliye Alacakları	Aktif
+121.A36	Ali İnci-As Yol İnş.	01	120 Alacaklar	Aktif
+121.A37	Anibal Makine	01	121 Nakliye Alacakları	Aktif
+121.A38	Aderanza Grup Yapı Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.A39	Akpınar Vinç	01	121 Nakliye Alacakları	Aktif
+121.A40	Ahmet Hoca	01	121 Nakliye Alacakları	Aktif
+121.A41	Arslan Toy	01	121 Nakliye Alacakları	Aktif
+121.A42	Ali Baylan	01	121 Nakliye Alacakları	Aktif
+121.A43	Aksiyon Karen İş Ort.	01	121 Nakliye Alacakları	Aktif
+121.A45	ACM Hafriyat-Ali Akpınar	01	120 Alacaklar	Aktif
+121.A46	Artçı Zemin	01	121 Nakliye Alacakları	Aktif
+121.A47	Aydur İnşaat	01	121 Nakliye Alacakları	Aktif
+121.A48	Aem Zemin	01	121 Nakliye Alacakları	Aktif
+121.A49	Ali Osman Aksu	01	121 Nakliye Alacakları	Aktif
+121.A50	Aykut Köse	01	121 Nakliye Alacakları	Aktif
+121.A51	Ahmet Akdemir	01	121 Nakliye Alacakları	Aktif
+121.A52	Ali Kurt	01	121 Nakliye Alacakları	Aktif
+121.A53	Arif	01	121 Nakliye Alacakları	Aktif
+121.A54	Adem Ayyıldız	01	121 Nakliye Alacakları	Aktif
+121.A55	Affan Özbek	01	121 Nakliye Alacakları	Aktif
+121.A56	Ali Tanrıkulu	01	121 Nakliye Alacakları	Aktif
+121.A57	Astek Zemin	01	121 Nakliye Alacakları	Aktif
+121.A58	Ahmet Asfalt	01	121 Nakliye Alacakları	Aktif
+121.A59	Ad Mühendislik-Ahmet Durdu	01	121 Nakliye Alacakları	Aktif
+121.A60	Anıt Asfalt	01	121 Nakliye Alacakları	Aktif
+121.A61	Akçadağ Global İnş.	01	121 Nakliye Alacakları	Aktif
+121.A62	Aksoy Zemin-0546 899 29 52	01	121 Nakliye Alacakları	Aktif
+121.A63	Ak Beton	01	121 Nakliye Alacakları	Aktif
+121.A64	Ahmet Kızılyar	01	121 Nakliye Alacakları	Aktif
+121.A65	Ak Yapı	01	121 Nakliye Alacakları	Aktif
+121.A66	Stone Zemin-Azat 0538 500 97 79	01	121 Nakliye Alacakları	Aktif
+121.A67	As Zemin-Mustafa Aslan 0507 801 51 06	01	121 Nakliye Alacakları	Aktif
+121.A68	Artyol Mühendislik	01	121 Nakliye Alacakları	Aktif
+121.A69	Asya Asfalt 14AB010	01	121 Nakliye 14AB010	Aktif
+121.A70	Ali Koç 532 236 45 73 	01	121 Nakliye Alacakları	Aktif
+121.A71	Arcan Fidan.Peyzaj	01	120 Alacaklar	Aktif
+121.A72	Adem Uzun	01	121 Nakliye Alacakları	Aktif
+121.A73	Sürücü Apo	01	121 Nakliye Alacakları	Aktif
+121.A75	Aytekin	01	121 Nakliye Alacakları	Aktif
+121.A76	Aysa Mühendislik	01	121 Nakliye Alacakları	Aktif
+121.A77	Akel Zemin	01	121 Nakliye Alacakları	Aktif
+121.A78	Abdurrahman Çiftçi	01	121 Nakliye Alacakları	Aktif
+121.A79	Ahmet Uluocak	01	121 Nakliye Alacakları	Aktif
+121.A80	Abdullah Çiftçi	01	121 Nakliye Alacakları	Aktif
+121.A81	Ali Haydar Kılıç	01	121 Nakliye Alacakları	Aktif
+121.A82	Ayce Makina	01	121 Nakliye Alacakları	Aktif
+121.A83	Adyap Yapı	01	120 Alacaklar	Aktif
+121.A85	Adnan Caca	01	121 Nakliye Alacakları	Aktif
+121.A86	Akçen Yapı-Hakan	01	121 Nakliye Alacakları	Aktif
+121.A87	Avcı Zemin	01	121 Nakliye Alacakları	Aktif
+121.A89	Argeo Zemin	01	121 Nakliye Alacakları	Aktif
+121.A90	Aygrup Mühendislik	01	121 Nakliye Alacakları	Aktif
+121.A91	Aslan Enerji	01	121 Nakliye Alacakları	Aktif
+121.A92	Art Geoteknik	01	121 Nakliye Alacakları	Aktif
+121.A93	Abdulmenaf Örük	01	121 Nakliye Alacakları	Aktif
+121.A94	Adem Sert	01	121 Nakliye Alacakları	Aktif
+121.A95	Abdullah Demir	01	121 Nakliye Alacakları	Aktif
+121.A96	Ahmet Kuş-İstanbul traktör	01	121 Nakliye Alacakları	Aktif
+121.A97	Akyıl Zemin-Canan Yılmaz	01	121 Nakliye Alacakları	Aktif
+121.A98	Anadolu Zemin	01	121 Nakliye Alacakları	Aktif
+121.A99	Ahmet İslamoğlu	01	121 Nakliye Alacakları	Aktif
+121.A100	Ali Ürüm	01	121 Nakliye Alacakları	Aktif
+121.A101	Avrupa Asfalt-Cenk	01	121 Nakliye Alacakları	Aktif
+121.A102	Akın Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.A103	Asfen Zemin	01	121 Nakliye Alacakları	Aktif
+121.A104	Asyapıt İnşaat A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.A105	Ateş Bey Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.A106	Alfam Makina A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.A107	Arkoz Zemin	01	121 Nakliye Alacakları	Aktif
+121.A108	Aslan Kardeşler	01	121 Nakliye Alacakları	Aktif
+121.A109	Ayyk Grup	01	121 Nakliye Alacakları	Aktif
+121.B01	Bayram Dazkırlı	01	120 Alacaklar	Aktif
+121.B02	Burç-Dat Adi Ort.	01	121 Nakliye Alacakları	Aktif
+121.B03	Bahri Erol	01	121 Nakliye Alacakları	Aktif
+121.B04	Bülent Barış İnşaat	01	121 Nakliye Alacakları	Aktif
+121.B05	Benar İnşaat	01	121 Nakliye Alacakları	Aktif
+121.B06	Bahadır Yapı	01	121 Nakliye Alacakları	Aktif
+121.B07	Bilmer Mimari Tas.	01	121 Nakliye Alacakları	Aktif
+121.B08	Bahaş İnşaat	01	121 Nakliye Alacakları	Aktif
+121.B09	Battal Asfatlçı	01	121 Nakliye Alacakları	Aktif
+121.B10	Evliyaoğulları Asfalt	01	121 Nakliye 14AB010	Aktif
+121.B11	Boshun Konveyör Bant Tek.	01	121 Nakliye Alacakları	Aktif
+121.B12	Biryol Asfalt 14AB010	01	121 Nakliye 14AB010	Aktif
+121.B13	Berko Zemin	01	121 Nakliye Alacakları	Aktif
+121.B14	Bahattin Tosun	01	121 Nakliye Alacakları	Aktif
+121.B15	Bozyel Zeynep	01	121 Nakliye Alacakları	Aktif
+121.B16	Bünyamin Doğan-Evliyaoğulları 0533 280 90 93	01	121 Nakliye Alacakları	Aktif
+121.B17	Binali Aydın	01	121 Nakliye 14AB010	Aktif
+121.B18	Bekir Tosun	01	121 Nakliye Alacakları	Aktif
+121.B19	Brk Vinç-0532 251 37 16	01	121 Nakliye Alacakları	Aktif
+121.B20	Bülent Forklift	01	121 Nakliye Alacakları	Aktif
+121.B21	Bilal Karakoç	01	121 Nakliye Alacakları	Aktif
+121.B22	Barmanoğlu Yapı	01	121 Nakliye Alacakları	Aktif
+121.B23	Barış Güneş	01	121 Nakliye Alacakları	Aktif
+121.B24	Bilge Zemin	01	121 Nakliye Alacakları	Aktif
+121.B25	Baran Yıldız	01	121 Nakliye Alacakları	Aktif
+121.B26	Burkar End.Ürün.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.B27	Bedirhan	01	121 Nakliye Alacakları	Aktif
+121.B28	Başıbüyük İnş-İbrahim Başıbüyük 0534 225 41 05	01	121 Nakliye Alacakları	Aktif
+121.B29	Barış Mühendislik	01	121 Nakliye Alacakları	Aktif
+121.B30	Boğaziçi Asfalt	01	121 Nakliye Alacakları	Aktif
+121.B31	Boğaziçi Zemin	01	121 Nakliye Alacakları	Aktif
+121.B32	Beşir Günyol	01	121 Nakliye Alacakları	Aktif
+121.B33	Bayram Bülbül	01	121 Nakliye Alacakları	Aktif
+121.C01	Cemalettin Yıldırım	01	121 Nakliye Alacakları	Aktif
+121.C02	Cihan Aydın	01	121 Nakliye Alacakları	Aktif
+121.C03	Cevahir Turizm	01	121 Nakliye Alacakları	Aktif
+121.C04	Çöplük-Ömer	01	121 Nakliye Alacakları	Aktif
+121.C05	Çetin Komşu	01	121 Nakliye Alacakları	Aktif
+121.C06	Cevdet Gönültaş	01	121 Nakliye Alacakları	Aktif
+121.C07	Bilgitaş-Ceyhun Bostan-0532 209 61 11	01	121 Nakliye Alacakları	Aktif
+121.C08	Cenk Ulusoy	01	121 Nakliye Alacakları	Aktif
+121.C09	Cnn Zemin-Cenan Koçyiğit-0543 299 12 47	01	121 Nakliye Alacakları	Aktif
+121.C10	Ciner İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.C11	Alparslan-0536 344 60 35	01	126 Tahsil Edilemeyenler	Aktif
+121.C12	Cemal Hurdacı	01	121 Nakliye Alacakları	Aktif
+121.C13	Cuma Doğan	01	121 Nakliye Alacakları	Aktif
+121.C14	Çetaş Zemin-Serhat Eraslan	01	121 Nakliye Alacakları	Aktif
+121.C15	Snr Zemin-Murat Köklü	01	121 Nakliye Alacakları	Aktif
+121.C16	Cml61 Lojistik	01	121 Nakliye Alacakları	Aktif
+121.C17	Cavit Şeker	01	126 Tahsil Edilemeyenler	Aktif
+121.C18	Çetaş Zemin 14AB010	01	121 Nakliye 14AB010	Aktif
+121.C19	Cakaz Zemin	01	121 Nakliye Alacakları	Aktif
+121.C20	Cakaz Zemin-Çavuşoğlu	01	121 Nakliye Alacakları	Aktif
+121.C21	Silan Hafriyat-Şehmus Dal	01	121 Nakliye Alacakları	Aktif
+121.C22	Cihan Zemin-Cengiz Aktürk	01	121 Nakliye Alacakları	Aktif
+121.C23	Cenk Asfalt	01	121 Nakliye Alacakları	Aktif
+121.C24	Ceykar Zemin	01	121 Nakliye Alacakları	Aktif
+121.C25	Çözüm Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.C26	Cevahir Asfalt	01	121 Nakliye Alacakları	Aktif
+121.D01	Dadaş Makina	01	121 Nakliye Alacakları	Aktif
+121.D02	Detay Otomotiv	01	121 Nakliye Alacakları	Aktif
+121.D03	Deto Müh-Nagihan Meriç Haldenbilen	01	121 Nakliye Alacakları	Aktif
+121.D04	Dekovil Evrensel	01	121 Nakliye Alacakları	Aktif
+121.D05	Danış Beton A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.D06	Deltav Uzay Tek.A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.D07	Zaimoğlu Proje İnş.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.D08	Dinçka İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.D09	Dinçer Lojistik	01	121 Nakliye Alacakları	Aktif
+121.D10	Diyar Bali	01	126 Tahsil Edilemeyenler	Aktif
+121.D11	Doğan Sönmez	01	121 Nakliye Alacakları	Aktif
+121.D12	Diyar Avcı	01	121 Nakliye Alacakları	Aktif
+121.D13	Dünya Zemin	01	121 Nakliye Alacakları	Aktif
+121.D14	Doğa Zemin-Mehmet Dağaşan	01	121 Nakliye Alacakları	Aktif
+121.D15	Dağ Mühendislik	01	121 Nakliye Alacakları	Aktif
+121.D16	Devran İnşaat	01	121 Nakliye Alacakları	Aktif
+121.E01	Ercan Demirci	01	121 Nakliye Alacakları	Aktif
+121.E02	Emek Group Telekom	01	121 Nakliye Alacakları	Aktif
+121.E03	Ejder Yürük	01	121 Nakliye Alacakları	Aktif
+121.E04	Emay İnşaat Tah.A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.E05	Ergenekon Madencilik	01	121 Nakliye Alacakları	Aktif
+121.E06	Ergün Madencilik	01	121 Nakliye Alacakları	Aktif
+121.E07	Erkan	01	121 Nakliye Alacakları	Aktif
+121.E08	Erkan Karataş	01	121 Nakliye Alacakları	Aktif
+121.E09	Eyüp Öksüz	01	121 Nakliye Alacakları	Aktif
+121.E10	Emrullah Ulu-Geonem 0553 505 74 09	01	121 Nakliye Alacakları	Aktif
+121.E11	Erdem	01	121 Nakliye Alacakları	Aktif
+121.E12	Erhan Kocaman-0532 331 80 14	01	121 Nakliye Alacakları	Aktif
+121.E13	Erhan Turan	01	121 Nakliye Alacakları	Aktif
+121.E14	Esen Asfalt	01	121 Nakliye Alacakları	Aktif
+121.E15	Elif Lpg	01	121 Nakliye Alacakları	Aktif
+121.E17	Emir Yol Asfalt	01	121 Nakliye Alacakları	Aktif
+121.E18	Ersan Taşçı-Kayrasu 0532 658 64 30	01	121 Nakliye Alacakları	Aktif
+121.E19	Enver Yağmur	01	121 Nakliye Alacakları	Aktif
+121.E20	Emin Rokcu	01	121 Nakliye Alacakları	Aktif
+121.E21	Evrettin Aydın	01	121 Nakliye Alacakları	Aktif
+121.E22	Er Zemin	01	121 Nakliye Alacakları	Aktif
+121.E23	Ept Enerji Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.E24	Eşref	01	126 Tahsil Edilemeyenler	Aktif
+121.E25	Erkataş Zemin	01	121 Nakliye Alacakları	Aktif
+121.E26	Eray Akarsu Zemin	01	121 Nakliye Alacakları	Aktif
+121.E27	Ekip Asfalt	01	121 Nakliye Alacakları	Aktif
+121.E28	Elit Asfalt-Hasan Bey	01	121 Nakliye Alacakları	Aktif
+121.E29	Ezgi Şeker	01	121 Nakliye Alacakları	Aktif
+121.E30	Erkan Baranoğlu Zemin	01	121 Nakliye Alacakları	Aktif
+121.E31	Avrasya Derinkuyu Zemin-Musa Bayraktar	01	121 Nakliye Alacakları	Aktif
+121.E32	Esibar Müh-Emrullah	01	121 Nakliye Alacakları	Aktif
+121.E33	Ersa Yol İnş.Ltd.Şti.0536 463 22 65	01	121 Nakliye Alacakları	Aktif
+121.E34	Ethem Çakaner	01	121 Nakliye Alacakları	Aktif
+121.E35	Edrasan İnşaat A.Ş.	01	126 Tahsil Edilemeyenler	Aktif
+121.E36	Emir Duman	01	121 Nakliye Alacakları	Aktif
+121.E37	Emrah Koçyiğit	01	121 Nakliye Alacakları	Aktif
+121.E38	Emrah Güden	01	121 Nakliye Alacakları	Aktif
+121.E39	Erktaş Zemin	01	121 Nakliye Alacakları	Aktif
+121.E40	Engin Şeker	01	121 Nakliye Alacakları	Aktif
+121.E41	Ekm İnşaat	01	121 Nakliye Alacakları	Aktif
+121.E42	Eyüp Karakoç	01	121 Nakliye Alacakları	Aktif
+121.E43	Emekçiler Yapı	01	121 Nakliye Alacakları	Aktif
+121.E44	Eyüp Muhlis	01	121 Nakliye Alacakları	Aktif
+121.E45	Energrom Enerji	01	121 Nakliye Alacakları	Aktif
+121.E46	Elhanlar	01	121 Nakliye Alacakları	Aktif
+121.F01	Fem İnşaat	01	121 Nakliye Alacakları	Aktif
+121.F02	Ferhat Akerma	01	126 Tahsil Edilemeyenler	Aktif
+121.F03	Fetullah Damlu	01	121 Nakliye Alacakları	Aktif
+121.F04	Fatih asfaltcı	01	121 Nakliye Alacakları	Aktif
+121.F05	Fırat	01	121 Nakliye Alacakları	Aktif
+121.F06	Fibey İnşaat	01	121 Nakliye Alacakları	Aktif
+121.F07	Fatih Bozkurt	01	121 Nakliye Alacakları	Aktif
+121.F08	Fay Asfalt	01	121 Nakliye Alacakları	Aktif
+121.F09	Fevzi Bali-0507 775 95 46	01	121 Nakliye Alacakları	Aktif
+121.F10	Fns İnşaat	01	121 Nakliye Alacakları	Aktif
+121.F11	Fırat Ayede-Fs Makina	01	121 Nakliye Alacakları	Aktif
+121.F12	Emrullah Mert Duran	01	121 Nakliye Alacakları	Aktif
+121.F13	Fazlı Şeker	01	121 Nakliye Alacakları	Aktif
+121.F14	Fırat Bulut İnş.0530 514 55 49	01	121 Nakliye Alacakları	Aktif
+121.F15	Fırat Aksu	01	121 Nakliye Alacakları	Aktif
+121.F16	Ferhat İlter	01	121 Nakliye Alacakları	Aktif
+121.F17	Fatih Velioğlu	01	121 Nakliye Alacakları	Aktif
+121.F18	Fıratcan İnşaat A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.F19	Feyzi Atar 0531 934 19 52	01	121 Nakliye Alacakları	Aktif
+121.F20	Fırat Karaca	01	121 Nakliye Alacakları	Aktif
+121.F21	Force Zemin	01	121 Nakliye Alacakları	Aktif
+121.F22	Forte Zemin	01	121 Nakliye Alacakları	Aktif
+121.F23	Furkan Çimen	01	121 Nakliye Alacakları	Aktif
+121.G01	Gürbüz İnşaat A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.G02	Güner İnşaat	01	121 Nakliye Alacakları	Aktif
+121.G03	Güven Makina Murat Duran-0532 297 58 13	01	121 Nakliye Alacakları	Aktif
+121.G04	Güvenyol-Neoray	01	121 Nakliye Alacakları	Aktif
+121.G05	Güner Özturhan	01	121 Nakliye Alacakları	Aktif
+121.G06	Gültekin Kard.İnş.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.G07	Gck İnşaat Tah.Ltd.Şti.	01	126 Tahsil Edilemeyenler	Aktif
+121.G08	Gürsoy Küçük	01	121 Nakliye Alacakları	Aktif
+121.G09	Gürbüz Makina	01	121 Nakliye Alacakları	Aktif
+121.G10	Gelişim 14AB010	01	121 Nakliye 14AB010	Aktif
+121.G11	Güner Silindir	01	121 Nakliye Alacakları	Aktif
+121.G12	Gürbay İş Ort-Mehmet Yılmaz	01	121 Nakliye Alacakları	Aktif
+121.G13	Gürcüoğlu Zemin	01	121 Nakliye Alacakları	Aktif
+121.G14	Gelişim Asfalt	01	120 Alacaklar	Aktif
+121.G15	Gülermak-Nurol-Makyol	01	121 Nakliye Alacakları	Aktif
+121.G16	Gazi Deniz Uyar	01	121 Nakliye Alacakları	Aktif
+121.G17	Günyol Asfalt	01	126 Tahsil Edilemeyenler	Aktif
+121.G18	Gemere Zemin 0530 603 10 03	01	121 Nakliye Alacakları	Aktif
+121.G19	Genç Bayramoğlu Ltd.Şti.	01	120 Alacaklar	Aktif
+121.G20	Gnr Makina	01	121 Nakliye Alacakları	Aktif
+121.G21	Global Asfalt	01	121 Nakliye Alacakları	Aktif
+121.G22	Göksü İnşaat	01	121 Nakliye Alacakları	Aktif
+121.G23	Geoset Zemin	01	121 Nakliye Alacakları	Aktif
+121.G24	Gco Zemin	01	121 Nakliye Alacakları	Aktif
+121.G25	Gökhan Savaş	01	121 Nakliye Alacakları	Aktif
+121.H01	Hüseyin Yıldırım - Tamirci	01	121 Nakliye Alacakları	Aktif
+121.H02	Hüseyin Bahri	01	121 Nakliye Alacakları	Aktif
+121.H03	Hüseyin Karlamücadele	01	121 Nakliye Alacakları	Aktif
+121.H04	Halil	01	121 Nakliye Alacakları	Aktif
+121.H05	Hurdacı Zeki	01	121 Nakliye Alacakları	Aktif
+121.H06	Hıdır Güneş	01	121 Nakliye Alacakları	Aktif
+121.H07	Hasan Bozyel	01	121 Nakliye Alacakları	Aktif
+121.H08	Harun	01	121 Nakliye Alacakları	Aktif
+121.H09	Hasan Dürücün	01	121 Nakliye Alacakları	Aktif
+121.H10	Hasan İssi	01	121 Nakliye Alacakları	Aktif
+121.H11	Hidrokar İnşaat A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.H12	Hasan Yönter	01	121 Nakliye Alacakları	Aktif
+121.H13	Hasan Çiçek	01	121 Nakliye Alacakları	Aktif
+121.H14	Hoca	01	121 Nakliye Alacakları	Aktif
+121.H15	Hasan İkizler-0533 290 61 47	01	121 Nakliye Alacakları	Aktif
+121.H16	Hasel İstif Mak.	01	320 Satıcılar	Pasif
+121.H17	Sampet	01	121 Nakliye 14AB010	Aktif
+121.H18	Hisar Asfalt-Yunus Kapan	01	120 Alacaklar	Aktif
+121.H19	Hüseyin Müdüroğlu	01	121 Nakliye Alacakları	Aktif
+121.H20	Hüseyin Türkmen	01	121 Nakliye Alacakları	Aktif
+121.H21	Hasan İkizler-Aytaş	01	121 Nakliye Alacakları	Aktif
+121.H22	Hacı Osman Avcı	01	121 Nakliye Alacakları	Aktif
+121.H23	Hamza Erdoğan	01	121 Nakliye Alacakları	Aktif
+121.H24	Hüseyin	01	121 Nakliye 14AB010	Aktif
+121.H25	Hak Zemin-Ferhat Güngören	01	121 Nakliye Alacakları	Aktif
+121.H26	Hakan Aydar	01	126 Tahsil Edilemeyenler	Aktif
+121.H27	Halil Ata İnşaat	01	121 Nakliye Alacakları	Aktif
+121.H28	Hüsamettin Sagun	01	121 Nakliye Alacakları	Aktif
+121.H29	Hüseyin Uğur	01	121 Nakliye Alacakları	Aktif
+121.I01	İlhan Delihasan	01	126 Tahsil Edilemeyenler	Aktif
+121.I02	İsmail Koşkan	01	121 Nakliye Alacakları	Aktif
+121.I03	İranlı Ali	01	121 Nakliye Alacakları	Aktif
+121.I04	İsmail Mail İnşaat	01	121 Nakliye Alacakları	Aktif
+121.I05	İdris Uzunay	01	121 Nakliye Alacakları	Aktif
+121.I06	İsmet Asfaltçı	01	121 Nakliye Alacakları	Aktif
+121.I07	İşmakser Mak.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.I08	İçkale Asfalt	01	121 Nakliye Alacakları	Aktif
+121.I09	İdris Alpaydın-As Teknik	01	121 Nakliye Alacakları	Aktif
+121.I10	İnterkar Yapı Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.I11	İstanbul Makina	01	121 Nakliye Alacakları	Aktif
+121.I12	İrem İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.I13	İbrahim Gültekin	01	121 Nakliye Alacakları	Aktif
+121.I14	İbrahim Tekin	01	121 Nakliye Alacakları	Aktif
+121.I15	İhsan Aslan	01	121 Nakliye 14AB010	Aktif
+121.I16	İshak Ateş 0532 749 43 20	01	126 Tahsil Edilemeyenler	Aktif
+121.I17	İsmail Varlı Zemin	01	121 Nakliye Alacakları	Aktif
+121.I18	İnt-Er Yapı A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.I19	İbrahim Düzgün	01	126 Tahsil Edilemeyenler	Aktif
+121.I20	İslam Aslan	01	121 Nakliye Alacakları	Aktif
+121.I21	İstanbul Zemin	01	121 Nakliye Alacakları	Aktif
+121.I22	İnciyol Asfalt	01	121 Nakliye Alacakları	Aktif
+121.I23	Global Zemin-İsmet Aydın	01	121 Nakliye Alacakları	Aktif
+121.I24	İbrahim Yerdelen	01	121 Nakliye Alacakları	Aktif
+121.I25	İsa Sönmez	01	121 Nakliye Alacakları	Aktif
+121.J01	Jeotaş Zemin 0541 576 25 80	01	121 Nakliye Alacakları	Aktif
+121.J02	Juraste Nakliye	01	121 Nakliye Alacakları	Aktif
+121.K01	Krom Yol	01	121 Nakliye 14AB010	Aktif
+121.K02	Karacayol İnşaat	01	120 Alacaklar	Aktif
+121.K04	Kutluyol	01	121 Nakliye Alacakları	Aktif
+121.K05	Kervan Nakliyat	01	121 Nakliye Alacakları	Aktif
+121.K06	Kapıdağ Korul Tünel	01	121 Nakliye Alacakları	Aktif
+121.K07	Kumcular Koop.	01	120 Alacaklar	Aktif
+121.K08	Kaya Tır	01	121 Nakliye Alacakları	Aktif
+121.K09	Küçükler İnşaat	01	121 Nakliye Alacakları	Aktif
+121.K10	KMC Sabiha	01	121 Nakliye Alacakları	Aktif
+121.K11	Kadir Akaryıldız 0532 685 96 10	01	121 Nakliye Alacakları	Aktif
+121.K12	Kırtur Turizm	01	121 Nakliye Alacakları	Aktif
+121.K13	Kaan	01	121 Nakliye Alacakları	Aktif
+121.K14	Kuvars Zemin	01	121 Nakliye Alacakları	Aktif
+121.K15	Kibritçi İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.K16	Karacabey Kılıç	01	121 Nakliye Alacakları	Aktif
+121.K17	Kuzu İnşaat A.Ş.	01	120 Alacaklar	Aktif
+121.K18	Küre İnşaat A.Ş.	01	126 Tahsil Edilemeyenler	Aktif
+121.K19	Krp Mühendislik Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.K20	Karsu Zemin	01	121 Nakliye Alacakları	Aktif
+121.K21	Karaman İnşaat	01	121 Nakliye Alacakları	Aktif
+121.K22	Kahraman Bali	01	121 Nakliye Alacakları	Aktif
+121.K23	Köroğlu Zemin-Niyazi Gürgöl	01	121 Nakliye Alacakları	Aktif
+121.K24	Kaplankaya İnş.	01	121 Nakliye Alacakları	Aktif
+121.K25	Karbin Gürsallar	01	121 Nakliye Alacakları	Aktif
+121.K26	Kemer Proje	01	121 Nakliye Alacakları	Aktif
+121.K27	Kadir Korkmaz 05325884193	01	121 Nakliye Alacakları	Aktif
+121.K28	Kuzey Zemin	01	121 Nakliye Alacakları	Aktif
+121.K29	Koray Yapı	01	121 Nakliye Alacakları	Aktif
+121.K30	Koza Asfalt	01	121 Nakliye Alacakları	Aktif
+121.K31	Kadir Tarandır	01	126 Tahsil Edilemeyenler	Aktif
+121.K32	Kemal Küğlü	01	121 Nakliye Alacakları	Aktif
+121.K33	Koç İskele	01	121 Nakliye Alacakları	Aktif
+121.K34	Karyap Zemin İnş.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.K35	Karataş Yol 0546 723 03 23	01	121 Nakliye Alacakları	Aktif
+121.K36	Kusa Yapı	01	121 Nakliye Alacakları	Aktif
+121.K37	Karzem Zemin-Selim	01	121 Nakliye Alacakları	Aktif
+121.L01	Lider Makina	01	121 Nakliye Alacakları	Aktif
+121.L02	Loder Mahmut	01	121 Nakliye Alacakları	Aktif
+121.L03	Livara Elektrik A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.L04	Leda Yapı Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.L05	Lokman Çelebi	01	121 Nakliye Alacakları	Aktif
+121.M01	Murtazaoğlu Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.M02	Makro Yol San.	01	121 Nakliye Alacakları	Aktif
+121.M03	Mahmut Tamirci	01	121 Nakliye Alacakları	Aktif
+121.M04	MDK Makina Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.M05	Menzil Makina-Nurettin	01	121 Nakliye Alacakları	Aktif
+121.M06	Buğra Şimşek	01	121 Nakliye Alacakları	Aktif
+121.M07	Mutlu Günaydın	01	121 Nakliye Alacakları	Aktif
+121.M08	Metin Pitocu	01	126 Tahsil Edilemeyenler	Aktif
+121.M09	Mehmet Darıca	01	121 Nakliye Alacakları	Aktif
+121.M10	Murat Öcal	01	121 Nakliye Alacakları	Aktif
+121.M11	Mehmet Küpeli	01	121 Nakliye Alacakları	Aktif
+121.M12	Mustafa Karataş	01	121 Nakliye Alacakları	Aktif
+121.M13	Mercedes	01	121 Nakliye Alacakları	Aktif
+121.M14	Mustafa Uluocak-Biryol Asfalt 0532 483 43 02	01	121 Nakliye Alacakları	Aktif
+121.M15	MÇ Yapı	01	121 Nakliye Alacakları	Aktif
+121.M16	Epona Maslak	01	121 Nakliye Alacakları	Aktif
+121.M17	Mudo İnşaat	01	121 Nakliye Alacakları	Aktif
+121.M18	Mehmet Fatih Emrehan	01	121 Nakliye Alacakları	Aktif
+121.M19	Mevlüt Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.M20	Mehmet Yılmaz	01	121 Nakliye Alacakları	Aktif
+121.M21	Nuryol Asfalt-Memik Şivğan	01	121 Nakliye Alacakları	Aktif
+121.M22	Mahmut Ejder	01	121 Nakliye Alacakları	Aktif
+121.M23	Mehmet Bünyamin	01	121 Nakliye Alacakları	Aktif
+121.M24	Murat Köseoğlu	01	121 Nakliye Alacakları	Aktif
+121.M25	Mehmet Ünal	01	121 Nakliye Alacakları	Aktif
+121.M26	Muharrem Metiner	01	121 Nakliye Alacakları	Aktif
+121.M27	Mehmet Olmalar	01	121 Nakliye Alacakları	Aktif
+121.M28	Mete Yahya Erdem	01	121 Nakliye Alacakları	Aktif
+121.M29	Murat Üztürk	01	121 Nakliye Alacakları	Aktif
+121.M30	Mustafa Şahin	01	121 Nakliye Alacakları	Aktif
+121.M31	Mehmet fabil	01	121 Nakliye Alacakları	Aktif
+121.M32	Mehmet Güler	01	121 Nakliye Alacakları	Aktif
+121.M33	Mehmet Murat Ketenci	01	121 Nakliye Alacakları	Aktif
+121.M34	Mehmet Salih Uzun-Zemtek	01	121 Nakliye Alacakları	Aktif
+121.M35	Marmara Yem	01	121 Nakliye Alacakları	Aktif
+121.M36	Mutlu Zemin-Harun Çelebi	01	121 Nakliye Alacakları	Aktif
+121.M37	Maşallah Turan	01	121 Nakliye Alacakları	Aktif
+121.M38	Mehmet Hasan	01	121 Nakliye Alacakları	Aktif
+121.M39	Mustafa Akpınar	01	121 Nakliye Alacakları	Aktif
+121.M40	Mürsel	01	121 Nakliye Alacakları	Aktif
+121.M41	Mrc Global Zemin	01	121 Nakliye Alacakları	Aktif
+121.M42	Mustafa Çınar	01	121 Nakliye Alacakları	Aktif
+121.M43	MK Zemin	01	121 Nakliye Alacakları	Aktif
+121.M45	Mdc Makina	01	121 Nakliye Alacakları	Aktif
+121.M46	Muhammed İkbal Altın	01	126 Tahsil Edilemeyenler	Aktif
+121.M47	Muhammed Bahşi	01	121 Nakliye Alacakları	Aktif
+121.M48	Mensaş Zemin-Turkuaz	01	121 Nakliye Alacakları	Aktif
+121.M49	Mustafa Öncel	01	121 Nakliye Alacakları	Aktif
+121.M50	Metin Frenci	01	121 Nakliye Alacakları	Aktif
+121.M51	Mehdi Kaya	01	121 Nakliye Alacakları	Aktif
+121.M52	Mehmet Tektaş	01	121 Nakliye Alacakları	Aktif
+121.M53	Mahmut Ekskavatör	01	121 Nakliye Alacakları	Aktif
+121.M54	Muhammet Ali	01	121 Nakliye Alacakları	Aktif
+121.M55	Murat Binici	01	126 Tahsil Edilemeyenler	Aktif
+121.M56	Marmara Asfalt	01	121 Nakliye Alacakları	Aktif
+121.M57	Misek İnşaat	01	120 Alacaklar	Aktif
+121.M58	Mücahit Akpınar	01	121 Nakliye Alacakları	Aktif
+121.M59	Madex Lojistik İnş.Taah.Tic.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.M60	Mehmet Ali Gül	01	121 Nakliye Alacakları	Aktif
+121.M61	Mustafa Kırat-Jeotaş	01	121 Nakliye Alacakları	Aktif
+121.M62	Mehmet Nalıma	01	121 Nakliye Alacakları	Aktif
+121.M63	Mep Endüstriyel	01	121 Nakliye Alacakları	Aktif
+121.M64	Mega Geoteknik	01	121 Nakliye Alacakları	Aktif
+121.M65	Mücahit Korkmaz	01	121 Nakliye Alacakları	Aktif
+121.M66	Mehmet Hanifi Uzunay	01	121 Nakliye Alacakları	Aktif
+121.M67	Mai Zemin	01	121 Nakliye Alacakları	Aktif
+121.M68	Murat Akın	01	121 Nakliye Alacakları	Aktif
+121.M69	Miroğlu Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.M70	Mertaş Zemin	01	121 Nakliye Alacakları	Aktif
+121.N01	Nurettin	01	121 Nakliye Alacakları	Aktif
+121.N02	Nursel Asfalt	01	121 Nakliye Alacakları	Aktif
+121.N03	Naif Yapı	01	120 Alacaklar	Aktif
+121.N04	Nuh Küpeli	01	121 Nakliye Alacakları	Aktif
+121.N05	Nedim	01	121 Nakliye Alacakları	Aktif
+121.N06	Nihat Örük-Cihat Yol Asfalt	01	121 Nakliye Alacakları	Aktif
+121.N07	Niltaş	01	121 Nakliye Alacakları	Aktif
+121.N08	Nevin Afacan Kılınç	01	121 Nakliye Alacakları	Aktif
+121.N09	Naci Macartay	01	121 Nakliye Alacakları	Aktif
+121.N10	Niltaş 14AB010	01	121 Nakliye Alacakları	Aktif
+121.N11	Nihat Gürsoy	01	121 Nakliye Alacakları	Aktif
+121.N12	Nesih Kabak	01	121 Nakliye Alacakları	Aktif
+121.N13	Nazmi Ceylan	01	121 Nakliye Alacakları	Aktif
+121.N14	Nurteks Halı A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.N15	Nuryol Asfalt 14AB010	01	121 Nakliye 14AB010	Aktif
+121.N16	Nihat Örük 14AB010	01	121 Nakliye 14AB010	Aktif
+121.N17	Nedimoğlu Asfalt 14AB010	01	121 Nakliye 14AB010	Aktif
+121.N18	NR Alt Yapı Ahmet 14AB010	01	121 Nakliye 14AB010	Aktif
+121.N19	Nurettin Usuklu	01	121 Nakliye Alacakları	Aktif
+121.N20	Nimet Durdu	01	121 Nakliye Alacakları	Aktif
+121.N21	Nesim Ekici	01	121 Nakliye Alacakları	Aktif
+121.N22	Necmi Gocak	01	121 Nakliye Alacakları	Aktif
+121.N23	Nurullah Onur	01	121 Nakliye Alacakları	Aktif
+121.N24	Nas Zemin-Selamet	01	121 Nakliye Alacakları	Aktif
+121.N25	Nuri Hidrolik	01	121 Nakliye Alacakları	Aktif
+121.N26	Namsa İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.N27	Nilüfer Zemin	01	121 Nakliye Alacakları	Aktif
+121.N28	Nuryol Emrah	01	121 Nakliye Alacakları	Aktif
+121.O01	Özdilek Yılmaz	01	121 Nakliye Alacakları	Aktif
+121.O02	Okan Yol	01	126 Tahsil Edilemeyenler	Aktif
+121.O03	Okan Sönmez Ateş	01	121 Nakliye Alacakları	Aktif
+121.O04	Özgen İnşaat	01	121 Nakliye Alacakları	Aktif
+121.O05	Onur İbicek	01	121 Nakliye Alacakları	Aktif
+121.O06	Osman Akyıldız-Hafriyatçı	01	121 Nakliye Alacakları	Aktif
+121.O07	Onan Makina	01	120 Alacaklar	Aktif
+121.O08	Özdemir Asfalt	01	121 Nakliye Alacakları	Aktif
+121.O09	Özdemireller Hafriyat	01	126 Tahsil Edilemeyenler	Aktif
+121.O10	Ömer Hamam	01	121 Nakliye Alacakları	Aktif
+121.O11	Osman Karaali	01	121 Nakliye Alacakları	Aktif
+121.O12	Onur Makina Ercan	01	121 Nakliye Alacakları	Aktif
+121.O13	Osman Kıray	01	320 Satıcılar	Pasif
+121.O14	Özbek İnş.Turizm Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.O15	Özdemireller 14AB010	01	121 Nakliye 14AB010	Aktif
+121.O16	Özdilek Yılmaz 14AB010	01	121 Nakliye 14AB010	Aktif
+121.O17	On Zemin Müh.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.O18	Ozan	01	121 Nakliye Alacakları	Aktif
+121.O19	Oğuzhan Altın	01	121 Nakliye Alacakları	Aktif
+121.O20	Onur Koçoğlu	01	121 Nakliye Alacakları	Aktif
+121.O21	Ömer Çiçek	01	121 Nakliye Alacakları	Aktif
+121.O22	Beyza Zemin	01	121 Nakliye Alacakları	Aktif
+121.O23	Okan Ayna	01	121 Nakliye Alacakları	Aktif
+121.O24	Ömer	01	121 Nakliye Alacakları	Aktif
+121.O25	Orhan Elmas	01	121 Nakliye Alacakları	Aktif
+121.O26	Ortadoğu Zemin	01	121 Nakliye Alacakları	Aktif
+121.O27	Öz Zenginler Asfalt	01	121 Nakliye Alacakları	Aktif
+121.O28	Öztaş İksa İnşaat A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.O29	Orhan Uyanık	01	121 Nakliye Alacakları	Aktif
+121.O30	Önemli Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.O31	Ozan Korukluoğlu	01	121 Nakliye Alacakları	Aktif
+121.O32	Özkan Kılıçarslan	01	121 Nakliye Alacakları	Aktif
+121.O33	Orkar Asfalt-Eyüp Muhlis Orman	01	121 Nakliye 14AB010	Aktif
+121.O34	Özgüven Zemin	01	121 Nakliye Alacakları	Aktif
+121.O35	On Teknik-Osman Aydın	01	121 Nakliye Alacakları	Aktif
+121.O36	Önder Zemin-Abdullah Önder	01	121 Nakliye Alacakları	Aktif
+121.O37	Özmaksan Forklift	01	121 Nakliye Alacakları	Aktif
+121.O38	Ömer Ünal Zemin	01	121 Nakliye Alacakları	Aktif
+121.O39	Ok Zemin	01	121 Nakliye Alacakları	Aktif
+121.O40	Orkar Asfalt	01	121 Nakliye Alacakları	Aktif
+121.O41	Orjin Mühendislik	01	121 Nakliye Alacakları	Aktif
+121.O42	Okan Niş	01	121 Nakliye Alacakları	Aktif
+121.P01	Piramit İnşaat	01	121 Nakliye Alacakları	Aktif
+121.P02	Prc Yapı	01	121 Nakliye Alacakları	Aktif
+121.P03	Panaroma İnşaat	01	121 Nakliye Alacakları	Aktif
+121.P04	PP Yapı	01	121 Nakliye Alacakları	Aktif
+121.P05	Pro Organizasyon	01	121 Nakliye Alacakları	Aktif
+121.P06	Parstaş Yol Nakliye	01	121 Nakliye Alacakları	Aktif
+121.R01	Refik Koç	01	121 Nakliye Alacakları	Aktif
+121.R02	Rıza Ceylan	01	121 Nakliye Alacakları	Aktif
+121.R03	RMİ Rönesans A.Ş.	01	120 Alacaklar	Aktif
+121.R04	Reşat Bey	01	121 Nakliye 14AB010	Aktif
+121.R05	Recep Salim	01	121 Nakliye Alacakları	Aktif
+121.R06	Rızaoğulları İnş-Muhtesim Asıllı	01	121 Nakliye Alacakları	Aktif
+121.R07	Remzi Dilek-Pasifik Zemin	01	121 Nakliye Alacakları	Aktif
+121.R08	Rıdvan Mert	01	121 Nakliye Alacakları	Aktif
+121.R09	Remzi Dilek 14AB010	01	121 Nakliye 14AB010	Aktif
+121.R10	Remzi Budak (Hayati tanıdığı)	01	121 Nakliye Alacakları	Aktif
+121.R11	Ran İnşaat	01	120 Alacaklar	Aktif
+121.R12	Reşat Teker	01	121 Nakliye Alacakları	Aktif
+121.R13	Royal İstif Mak.A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.S01	Sütçü Nakliyat	01	121 Nakliye Alacakları	Aktif
+121.S02	Sefer Aslanhan	01	121 Nakliye Alacakları	Aktif
+121.S03	Seyrani Tombik	01	121 Nakliye Alacakları	Aktif
+121.S04	Saral Nakliyat-Cavit Bey	01	121 Nakliye Alacakları	Aktif
+121.S05	Sadık Güneş-0535 105 42 17	01	121 Nakliye Alacakları	Aktif
+121.S06	Selim Eyüpoğlu	01	126 Tahsil Edilemeyenler	Aktif
+121.S07	Nivak Danışmanlık	01	121 Nakliye Alacakları	Aktif
+121.S08	Sancak Makina	01	126 Tahsil Edilemeyenler	Aktif
+121.S09	Sadettin Tamirci	01	121 Nakliye Alacakları	Aktif
+121.S10	Salman İnşaat	01	120 Alacaklar	Aktif
+121.S11	Şenbay-Kolin-Kalyon	01	121 Nakliye Alacakları	Aktif
+121.S12	Aytekin Şahin	01	320 Satıcılar	Pasif
+121.S13	Samyol Mühendislik	01	121 Nakliye Alacakları	Aktif
+121.S14	Süleyman Barak	01	121 Nakliye Alacakları	Aktif
+121.S15	Sinan Kuriş	01	121 Nakliye Alacakları	Aktif
+121.S16	Seda Makina 	01	121 Nakliye Alacakları	Aktif
+121.S17	Serkan Baldan	01	121 Nakliye Alacakları	Aktif
+121.S18	Sekvan İnşaat	01	120 Alacaklar	Aktif
+121.S19	Serkan Duman	01	121 Nakliye Alacakları	Aktif
+121.S20	Samet İş Mak.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.S21	Dkp Müh.5442608667	01	121 Nakliye Alacakları	Aktif
+121.S25	Selahattin Yaz Maden.	01	121 Nakliye Alacakları	Aktif
+121.S26	Samet	01	121 Nakliye Alacakları	Aktif
+121.S27	Geofen-Seyfullah Tekiş-0532 489 25 56	01	121 Nakliye Alacakları	Aktif
+121.S28	Asya Asfalt	01	121 Nakliye Alacakları	Aktif
+121.S29	Serdal Kut-0532 667 83 26	01	121 Nakliye Alacakları	Aktif
+121.S30	İrmen İnş-Sait Bey	01	121 Nakliye 14AB010	Aktif
+121.S31	Sancar İnşaat	01	121 Nakliye 14AB010	Aktif
+121.S32	Serra Mühendislik	01	120 Alacaklar	Aktif
+121.S33	Şaban Demirkol-Kardeşler Zemin	01	121 Nakliye Alacakları	Aktif
+121.S34	Fay Asfalt 14AB010	01	121 Nakliye 14AB010	Aktif
+121.S35	Selahattin Yeşilyurt	01	121 Nakliye Alacakları	Aktif
+121.S36	Sigun Madencilik Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.S37	Serdal Kadir	01	121 Nakliye Alacakları	Aktif
+121.S38	Serra Şahin	01	121 Nakliye Alacakları	Aktif
+121.S39	Serpil Meşale	01	121 Nakliye Alacakları	Aktif
+121.S40	Sakarya Erenler	01	121 Nakliye Alacakları	Aktif
+121.S41	80 Değişim	01	121 Nakliye Alacakları	Aktif
+121.S42	Simora Mühendislik Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.S43	Sağbi Yapı-Uğur Bey	01	121 Nakliye Alacakları	Aktif
+121.S44	Suat Bey-Kumcular	01	121 Nakliye Alacakları	Aktif
+121.S45	Selami Barutçu	01	126 Tahsil Edilemeyenler	Aktif
+121.S46	Sebat Asfalt	01	121 Nakliye Alacakları	Aktif
+121.S47	Şile Zemin	01	121 Nakliye Alacakları	Aktif
+121.S48	Kasis Zemin-Sedat Acar 0530 760 16 63	01	121 Nakliye Alacakları	Aktif
+121.S49	Sebat Asfalt 14AB010	01	126 Tahsil Edilemeyenler	Aktif
+121.S50	Serhat 0532 662 67 98	01	121 Nakliye Alacakları	Aktif
+121.S51	Süleyman Gezer	01	121 Nakliye Alacakları	Aktif
+121.S52	Sinan Sağlam	01	121 Nakliye Alacakları	Aktif
+121.S53	Sezai Çetin Zemin	01	121 Nakliye Alacakları	Aktif
+121.S54	Taşdemir Proje	01	121 Nakliye Alacakları	Aktif
+121.S55	Sinan Evrensel	01	121 Nakliye Alacakları	Aktif
+121.S56	Şenol Çakır	01	121 Nakliye Alacakları	Aktif
+121.S57	Sofistik Turizm Gıda Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.S58	Selami Tuncel-Köksel Vinç	01	121 Nakliye Alacakları	Aktif
+121.S59	Sedat Bobcat Operatörü	01	126 Tahsil Edilemeyenler	Aktif
+121.S60	Servet İcmen	01	121 Nakliye Alacakları	Aktif
+121.S61	Mersin-Samsun Boru	01	121 Nakliye 14AB010	Aktif
+121.S62	Serdar Erdem Zemin	01	121 Nakliye Alacakları	Aktif
+121.S63	Say Nakliyat-Ömer	01	121 Nakliye Alacakları	Aktif
+121.S64	Şükrü Akerik	01	121 Nakliye Alacakları	Aktif
+121.S65	Serkan Güneş	01	121 Nakliye Alacakları	Aktif
+121.S66	Şahin Geoteknik-Hasan Hüseyin Şahin	01	121 Nakliye Alacakları	Aktif
+121.S67	Selçuk Avcı	01	121 Nakliye Alacakları	Aktif
+121.S68	Selim Kartal	01	121 Nakliye Alacakları	Aktif
+121.S69	Şaban Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.S70	Salih Arık	01	121 Nakliye Alacakları	Aktif
+121.S71	Saf Hafriyat	01	121 Nakliye Alacakları	Aktif
+121.S72	Süleyman Usta boyacı	01	121 Nakliye Alacakları	Aktif
+121.S73	Serkan Topuz	01	121 Nakliye Alacakları	Aktif
+121.S74	Sy Global İnşaat-Juraste	01	121 Nakliye Alacakları	Aktif
+121.T01	Duran Kurt	01	121 Nakliye Alacakları	Aktif
+121.T02	Teknofor İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.T03	Tek Asfalt İnş.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.T04	Taşpa Antrepo	01	121 Nakliye Alacakları	Aktif
+121.T05	Turgut Müteahhitlik	01	121 Nakliye Alacakları	Aktif
+121.T06	Taşyapı İnşaat A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.T07	Tuncay Bey	01	121 Nakliye Alacakları	Aktif
+121.T08	Tuncay Makyol	01	121 Nakliye Alacakları	Aktif
+121.T09	Temel Makina	01	121 Nakliye Alacakları	Aktif
+121.T10	Temel Fidan	01	121 Nakliye Alacakları	Aktif
+121.T11	Torkam İnşaat A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.T12	Trend İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.T13	Tekden Film Yapı Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.T14	Tanınmış İnşaat	01	121 Nakliye Alacakları	Aktif
+121.T15	Geodenge Zemin-0532 543 63 49	01	121 Nakliye Alacakları	Aktif
+121.T16	Tek Kardeşler	01	121 Nakliye Alacakları	Aktif
+121.T17	Turkuaz Zemin	01	121 Nakliye Alacakları	Aktif
+121.T18	Trans-Of Ulus.Nak.	01	121 Nakliye Alacakları	Aktif
+121.T19	Ttm Test Tek.Merk.Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.T20	Torem Zemin Murat 0538 571 83 80	01	121 Nakliye Alacakları	Aktif
+121.T21	Tayyip Özkanca	01	121 Nakliye Alacakları	Aktif
+121.T22	Tekdem Zemin-Kurtuluş Uçar	01	121 Nakliye Alacakları	Aktif
+121.T23	Taktik Zemin-Fırat Doğan	01	121 Nakliye Alacakları	Aktif
+121.T26	Toraman Zemin	01	121 Nakliye Alacakları	Aktif
+121.T27	Tmk Hafriyat-Burhan Tacyıldız	01	121 Nakliye Alacakları	Aktif
+121.T28	Taşkın Çınar Bobcat	01	121 Nakliye Alacakları	Aktif
+121.T29	Turland Turizm	01	121 Nakliye Alacakları	Aktif
+121.T30	Talha Üstündağ	01	121 Nakliye Alacakları	Aktif
+121.T31	Taşkın Zemin	01	121 Nakliye Alacakları	Aktif
+121.U01	Ufuk Güneş	01	121 Nakliye Alacakları	Aktif
+121.U02	Uğurkar Yapı	01	121 Nakliye Alacakları	Aktif
+121.U03	Umutyol Asfalt	01	121 Nakliye Alacakları	Aktif
+121.U04	Ulusal İnşaat	01	121 Nakliye Alacakları	Aktif
+121.U05	Ümit Işık	01	121 Nakliye Alacakları	Aktif
+121.U06	Ümit Aksoy	01	121 Nakliye Alacakları	Aktif
+121.U07	Uğur İsta Asfalt-0541 421 83 59	01	121 Nakliye Alacakları	Aktif
+121.U08	Umut Nazlıcan	01	121 Nakliye Alacakları	Aktif
+121.U09	Ümit Muhammet Kabiloğlu	01	121 Nakliye Alacakları	Aktif
+121.U10	Uğur İsta Asfalt 14AB010	01	121 Nakliye 14AB010	Aktif
+121.U11	Üçgenay Harita Müh.	01	121 Nakliye Alacakları	Aktif
+121.U12	Ümit Bal	01	320 Satıcılar	Aktif
+121.U13	Uzunlar Katı Atık	01	121 Nakliye Alacakları	Aktif
+121.U14	Uçan Hafriyat-Cenap Uçan	01	121 Nakliye Alacakları	Aktif
+121.U15	Ufuk Işık	01	121 Nakliye Alacakları	Aktif
+121.U16	Ünal Akpolat	01	121 Nakliye Alacakları	Aktif
+121.V01	Vahap Kütükde	01	121 Nakliye Alacakları	Aktif
+121.V02	Veysel Gökhan-Dünya İnş.	01	121 Nakliye Alacakları	Aktif
+121.V03	Visionf Yatçılık	01	121 Nakliye Alacakları	Aktif
+121.V04	Varol Grup	01	121 Nakliye Alacakları	Aktif
+121.V05	Veysel Durmuş	01	121 Nakliye Alacakları	Aktif
+121.V06	Vedat Doğan	01	121 Nakliye Alacakları	Aktif
+121.Y01	Yolfen İnşaat Ltd.	01	121 Nakliye Alacakları	Aktif
+121.Y02	Yazlar İnşaat Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.Y03	Ybt İnşaat	01	121 Nakliye Alacakları	Aktif
+121.Y04	Yekta İnşaat Tem.	01	121 Nakliye Alacakları	Aktif
+121.Y05	Yıldız İnşaat	01	121 Nakliye Alacakları	Aktif
+121.Y06	Yafa Mühendislik Ltd.Şti.	01	121 Nakliye Alacakları	Aktif
+121.Y07	Yaşar Şahin	01	121 Nakliye Alacakları	Aktif
+121.Y08	Yahya Vinç	01	121 Nakliye Alacakları	Aktif
+121.Y09	Yıldırım Enver	01	121 Nakliye Alacakları	Aktif
+121.Y10	Yusuf Onan	01	121 Nakliye Alacakları	Aktif
+121.Y11	Yapı Yapı A.Ş.	01	120 Alacaklar	Aktif
+121.Y12	Yunus Uzunay	01	121 Nakliye Alacakları	Aktif
+121.Y13	Veysel Barutçu	01	121 Nakliye Alacakları	Aktif
+121.Y14	Yücel Özdemir	01	121 Nakliye Alacakları	Aktif
+121.Y15	Yunus Kapan	01	121 Nakliye Alacakları	Aktif
+121.Y16	Yasin Ceylan	01	121 Nakliye Alacakları	Aktif
+121.Y17	Yaylı Aracılık	01	121 Nakliye Alacakları	Aktif
+121.Y18	Yunus Polat	01	121 Nakliye Alacakları	Aktif
+121.Y20	Yaşar Bali	01	121 Nakliye Alacakları	Aktif
+121.Y21	Yaşar Eltutar	01	126 Tahsil Edilemeyenler	Aktif
+121.Y22	Yenia Lojistik A.Ş.	01	121 Nakliye Alacakları	Aktif
+121.Y23	Yusuf-Beykoz	01	121 Nakliye Alacakları	Aktif
+121.Y24	Yertek Müh.	01	121 Nakliye Alacakları	Aktif
+121.Y25	Yalova Zemin	01	121 Nakliye Alacakları	Aktif
+121.Y26	Yunus Kahraman	01	121 Nakliye Alacakları	Aktif
+121.Y27	Yusuf Tosun	01	121 Nakliye Alacakları	Aktif
+121.Y28	Yeşil Alanlar Kerestecilik	01	121 Nakliye Alacakları	Aktif
+121.Y29	Yunus Emre Terlemez	01	121 Nakliye Alacakları	Aktif
+121.Y30	Yücel Albayrak	01	121 Nakliye Alacakları	Aktif
+121.Z01	Zorlu Makina-0532 331 80 14	01	121 Nakliye Alacakları	Aktif
+121.Z02	Zorbeyler Asfalt-0530 820 57 07	01	121 Nakliye Alacakları	Aktif
+121.Z03	Zinde Müşavirlik	01	121 Nakliye Alacakları	Aktif
+121.Z04	Zemtek Zemin	01	121 Nakliye Alacakları	Aktif
+121.Z05	Nail Dilman	01	121 Nakliye Alacakları	Aktif
+121.Z06	Zemtek Zemin 14AB010	01	121 Nakliye 14AB010	Aktif
+121.Z07	Reşat Teker	01	121 Nakliye 14AB010	Aktif
+121.Z08	Zirve Zemin	01	121 Nakliye Alacakları	Aktif
+121.Z09	Ziya Şahin	01	121 Nakliye Alacakları	Aktif
+121.Z10	Zetaş Zemin	01	121 Nakliye Alacakları	Aktif
+121.Z11	Zemin Proje	01	121 Nakliye Alacakları	Aktif
+121.Z98	Çeşitli Nakliye Alacakları 14AB010	01	121 Nakliye 14AB010	Aktif
+121.Z99	Çeşitli Nakliye Alacakları	01	120 Alacaklar	Aktif
+126.01	Alınan Çekler1	01	126 Tahsil Edilemeyenler	Aktif
+126.02	Alınan Senet1	01	126 Tahsil Edilemeyenler	Aktif
+131.01	Teyfik Öztürk	01	131 Ortaklar	Aktif
+150.01	Hidrolik Yağ	01	150 Stoklar	Aktif
+150.02	Makina Yağı 1540	01	150 Stoklar	Aktif
+150.03	Silindir Lastik	01	150 Stoklar	Aktif
+150.04	Silindir Jant	01	150 Stoklar	Aktif
+150.05	Bobcat Kovası	01	150 Stoklar	Aktif
+150.06	Digital Takometre	01	150 Stoklar	Aktif
+150.07	Hava Filtresi	01	150 Stoklar	Aktif
+150.08	Bobcat Süpürge	01	253 Makinalar	Aktif
+150.09	Bobcat Çatal	01	253 Makinalar	Aktif
+150.10	Süpürge	01	253 Makinalar	Aktif
+150.11	Kamyon Lastik	01	150 Stoklar	Aktif
+150.12	Süpürge Fırça	01	150 Stoklar	Aktif
+150.13	Bobcat lastik 10x16,5	01	150 Stoklar	Aktif
+150.14	Bobcat lastik 12x16,5	01	150 Stoklar	Aktif
+150.15	Antifiriz	01	150 Stoklar	Aktif
+150.16	Makina Yağı Kamyon 1040	01	150 Stoklar	Aktif
+150.17	Parça	01	150 Stoklar	Aktif
+150.18	Kompresör	01	150 Stoklar	Aktif
+150.19	Gress Yağı	01	150 Stoklar	Aktif
+150.20	Bobcat fitil-hava saati	01	150 Stoklar	Aktif
+150.21	Bobcat Bıçak	01	150 Stoklar	Aktif
+150.22	El Aletleri - Tamir Setleri	01	150 Stoklar	Aktif
+150.23	Gehl Marş Motoru	01	150 Stoklar	Aktif
+150.24	Bomag Gergi Makarası	01	150 Stoklar	Aktif
+150.25	Kaynak makinası ve aletleri	01	150 Stoklar	Aktif
+150.26	Gress Pompası	01	150 Stoklar	Aktif
+150.27	Bomag Kontak	01	150 Stoklar	Aktif
+150.28	Bobcat Hava Saati	01	150 Stoklar	Aktif
+150.29	Mazot	01	150 Stoklar	Aktif
+150.30	Jant 12x16,5	01	150 Stoklar	Aktif
+150.31	Jant 10x16,5	01	150 Stoklar	Aktif
+150.32	Bobcat Jak	01	150 Stoklar	Aktif
+150.33	Amman silindir Kabin Takozu	01	150 Stoklar	Aktif
+150.34	Akü	01	150 Stoklar	Aktif
+150.35	Kabin Kilidi	01	150 Stoklar	Aktif
+150.36	Gehl Kapı	01	150 Stoklar	Aktif
+150.37	Bobcat Kova Tutucu Tırnak	01	150 Stoklar	Aktif
+150.38	Hidrolik Filtresi	01	150 Stoklar	Aktif
+150.39	Çorum Kaloriferi	01	150 Stoklar	Aktif
+150.40	Gehl G-183784 Seal Axle G-50351807	01	150 Stoklar	Aktif
+150.41	Gehl Coupler G-123114	01	150 Stoklar	Aktif
+150.42	Gazaltı kaynak Makinası	01	150 Stoklar	Aktif
+150.43	Kapı-Kabin Amortisör	01	150 Stoklar	Aktif
+150.44	Hava-Yakıt-Yağ filtreleri	01	150 Stoklar	Aktif
+150.45	Gehl Anakart	01	150 Stoklar	Aktif
+150.46	Koyo Rulman	01	150 Stoklar	Aktif
+150.47	"Gehl Kıt/Seal (Lıft Cylınder) G-134848	"	01	150 Stoklar	Aktif
+150.48	Gehl Cam	01	150 Stoklar	Aktif
+150.49	Gehl G-088101 Bushıng-G-184715 Pın/All-Tach	01	150 Stoklar	Aktif
+150.50	Gehl G-123093 Seal Shaft	01	150 Stoklar	Aktif
+150.51	Bomag Takoz	01	150 Stoklar	Aktif
+150.52	Gehl G-136013 Samandra	01	150 Stoklar	Aktif
+150.53	Rtrmax 6lt kompresör	01	150 Stoklar	Aktif
+150.54	Bobcat Çatal yapım	01	150 Stoklar	Aktif
+150.55	Bobcat Kova yapım	01	150 Stoklar	Aktif
+150.56	Gehl G-137063-G-189640 Isalator	01	150 Stoklar	Aktif
+150.57	Gehl Pin-Burç	01	150 Stoklar	Aktif
+150.58	Gehl G-193856 Selonoid	01	150 Stoklar	Aktif
+150.59	Şarj Dinamosu	01	150 Stoklar	Aktif
+150.60	Gehl G-131299 Kit-Seal Keçe	01	150 Stoklar	Aktif
+150.61	Süpürge Hidromotor	01	150 Stoklar	Aktif
+150.62	Gehl G-090-28749 Sender/Fuel	01	150 Stoklar	Aktif
+150.63	Ammann silindir enjektör	01	150 Stoklar	Aktif
+150.64	Gehl G-50350550 Display/Electronik	01	150 Stoklar	Aktif
+150.65	Gehl G-134849 Kıt/Seal (Tılt Cylınder)	01	150 Stoklar	Aktif
+150.66	Ersim Akü Şarj Redresörü 48v 24a	01	150 Stoklar	Aktif
+150.67	Gehl G-243249 Coil-Bobin	01	150 Stoklar	Aktif
+150.68	Gehl G-184104 Coil-Bobin	01	150 Stoklar	Aktif
+150.69	Gehl G-193206 Relay 20A-Röle	01	150 Stoklar	Aktif
+150.70	Ammann silindir turbo	01	150 Stoklar	Aktif
+150.71	Gehl G-091666 Switch	01	150 Stoklar	Aktif
+150.72	198461-52950 Role Ca Type C	01	150 Stoklar	Aktif
+150.73	Süpürge pompası	01	150 Stoklar	Aktif
+150.74	Gehl Actuator, Rack	01	150 Stoklar	Aktif
+150.75	Gehl Motor	01	150 Stoklar	Aktif
+150.76	Gehl Mil	01	150 Stoklar	Aktif
+150.77	Bobcat 10x16,5 Dolgu Lastik	01	150 Stoklar	Aktif
+150.78	Manitou 15,5/80-24 Lastik	01	150 Stoklar	Aktif
+150.79	Gehl Devir Daim	01	150 Stoklar	Aktif
+150.80	Süpürge yapım	01	150 Stoklar	Aktif
+150.81	Gehl radyatör	01	150 Stoklar	Aktif
+150.82	Gehl pompa	01	150 Stoklar	Aktif
+253.01	Cat Mini Yükleyici 246C	01	253 Makinalar	Aktif
+253.02	Bomag Silindir 2011	01	253 Makinalar	Aktif
+253.03	Vibromax Silindir 132 2006	01	253 Makinalar	Aktif
+253.04	Xcmg Silindir 1994	01	253 Makinalar	Aktif
+253.05	Bobcat s650 2014	01	253 Makinalar	Aktif
+253.06	34GR1481 Ford	01	253 Makinalar	Aktif
+253.07	Vibromax Silindir 1994	01	253 Makinalar	Aktif
+253.08	34LM1546 Clio	01	252 Gayrimenkul-Araba	Aktif
+253.09	Sancaktepe Ev	01	252 Gayrimenkul-Araba	Aktif
+253.10	Bomag Silindir 2009	01	253 Makinalar	Aktif
+253.11	Yeni Vibromax Silindir 132 2006	01	253 Makinalar	Aktif
+253.12	Xcmg Silindir 2007	01	253 Makinalar	Aktif
+253.13	Amman Asc110 2008	01	253 Makinalar	Aktif
+253.14	Bobcat s530	01	253 Makinalar	Aktif
+253.15	Gehl 6640 1 2011	01	253 Makinalar	Aktif
+253.16	Bobcat s175 2006 34-06-13914	01	253 Makinalar	Aktif
+253.17	Süpürge Bobcat s175	01	253 Makinalar	Aktif
+253.18	Amman Asc110 2007	01	253 Makinalar	Aktif
+253.20	34BV6816 Ford	01	253 Makinalar	Aktif
+253.21	Gehl 4640 2007	01	253 Makinalar	Aktif
+253.22	Süpürge Gehl 6640	01	253 Makinalar	Aktif
+253.23	14AB010 Ford	01	253 Makinalar	Aktif
+253.24	Hürsan Combo Kasa 34VR4841	01	253 Makinalar	Aktif
+253.25	Süpürge Gehl 4640	01	253 Makinalar	Aktif
+253.26	Gehl 4640 2012 34-00-12-10745	01	253 Makinalar	Aktif
+253.27	Bobcat s205 2012	01	253 Makinalar	Aktif
+253.28	Bobcat s175 2012	01	253 Makinalar	Aktif
+253.29	Amman Av23 2012	01	253 Makinalar	Aktif
+253.30	Süpürge	01	253 Makinalar	Aktif
+253.31	34HP8562	01	252 Gayrimenkul-Araba	Aktif
+253.32	Gehl 6640 2 2011	01	253 Makinalar	Aktif
+253.33	Bomag 2012 213D 34-00-12-6488	01	253 Makinalar	Aktif
+253.34	54SL511 Mercedes	01	253 Makinalar	Aktif
+253.35	34DB2639 Mercedes	01	253 Makinalar	Aktif
+253.36	Gehl r190 2015 34-00-15-9573	01	253 Makinalar	Aktif
+253.37	Bomag 2005 Bw120Ad4	01	253 Makinalar	Aktif
+253.38	Bomag 2018 Bw120 1 21915	01	253 Makinalar	Aktif
+253.39	Amman Asc110 2010	01	253 Makinalar	Aktif
+253.40	Gehl 6640 3 2008	01	253 Makinalar	Aktif
+253.41	Bomag 2018 Bw120 2 21934	01	253 Makinalar	Aktif
+253.42	Bomag 2018 Bw120 3 21939	01	253 Makinalar	Aktif
+253.43	34CRR039 Scania	01	253 Makinalar	Aktif
+253.44	Amman Asc110 2006	01	253 Makinalar	Aktif
+253.45	34CMA134	01	252 Gayrimenkul-Araba	Aktif
+253.46	Hamm HD12W 2009	01	253 Makinalar	Aktif
+253.47	Gehl 6640 4 2011	01	253 Makinalar	Aktif
+253.48	Süpürge yeni	01	253 Makinalar	Aktif
+253.49	Cat 262c 2010 06-00-12-0894	01	253 Makinalar	Aktif
+253.50	Süpürge Cat 262c	01	253 Makinalar	Aktif
+253.51	Hitachi zx48u 2022	01	253 Makinalar	Aktif
+253.52	Mustang SL2700 2014	01	253 Makinalar	Aktif
+253.53	Bobcat Kırıcı	01	253 Makinalar	Aktif
+253.54	Gehl 4640 2014	01	253 Makinalar	Aktif
+253.55	34KV6485 Ford 3232s	01	253 Makinalar	Aktif
+253.56	Bomag 2022 Bw120 423005	01	253 Makinalar	Aktif
+253.57	Gehl 5640 2012	01	253 Makinalar	Aktif
+253.58	Gehl v270 1 2013	01	253 Makinalar	Aktif
+253.59	Süpürgeler Gehl v270-5640 	01	253 Makinalar	Aktif
+253.60	20F4936 Isuzu	01	253 Makinalar	Aktif
+253.61	Gehl v270 2 2013	01	253 Makinalar	Aktif
+253.62	52ACY375	01	252 Gayrimenkul-Araba	Aktif
+253.63	34EPV134	01	252 Gayrimenkul-Araba	Aktif
+253.64	Gehl 6640 5 2010	01	253 Makinalar	Aktif
+253.65	Gehl v270 2015 1	01	253 Makinalar	Aktif
+253.66	Bobcat s550 2023	01	253 Makinalar	Aktif
+253.67	Bobcat s590 1 2023 11565	01	253 Makinalar	Aktif
+253.68	Süpürge Gemak	01	253 Makinalar	Aktif
+253.69	Bobcat s590 2 2023 11671	01	253 Makinalar	Aktif
+253.70	Kubota u17 2023 1 79254	01	253 Makinalar	Aktif
+253.71	Kubota u17 2023 2 79257	01	253 Makinalar	Aktif
+253.72	İmranlı Ev	01	252 Gayrimenkul-Araba	Aktif
+253.73	Bobcat s590 3 2023 11696	01	253 Makinalar	Aktif
+253.74	Bomag 2017 Bw120 1 421152	01	253 Makinalar	Aktif
+253.75	Bomag 2017 Bw120 2 421154	01	253 Makinalar	Aktif
+253.76	Gehl r220 2015	01	253 Makinalar	Aktif
+253.77	34BG2318 Mercedes 1840 LS36	01	253 Makinalar	Aktif
+253.78	34AEK260 Romork	01	253 Makinalar	Aktif
+253.79	34KKJ423 Ford 3233	01	253 Makinalar	Aktif
+253.80	Bobcat s250 2006	01	253 Makinalar	Aktif
+253.81	Bobcat 1840 2024	01	253 Makinalar	Aktif
+253.82	Gehl v270 2015 2	01	253 Makinalar	Aktif
+253.83	Manitou 1840 2024 1	01	253 Makinalar	Aktif
+253.84	34MLB375 Ford 3233s	01	253 Makinalar	Aktif
+253.85	34KEE44 Renault	01	252 Gayrimenkul-Araba	Aktif
+253.86	Manitou 1840 2024 2	01	253 Makinalar	Aktif
+253.87	Manitou 1840 2024 3	01	253 Makinalar	Aktif
+253.88	Bobcat 853	01	253 Makinalar	Aktif
+253.89	18AAP417 Traktör	01	253 Makinalar	Aktif
+253.90	Manitou Açılır Kova	01	253 Makinalar	Aktif
+253.91	Manito 625 2025	01	253 Makinalar	Aktif
+253.92	Bomag 213D-4 2013	01	253 Makinalar	Aktif
+253.93	34NIU279 Opel Combo	01	252 Gayrimenkul-Araba	Aktif
+253.94	Konteyner 3x5,50	01	253 Makinalar	Aktif
+253.95	34ECM293 Mercedes	01	253 Makinalar	Aktif
+253.96	34EDU911 Mercedes	01	253 Makinalar	Aktif
+253.97	34KDE409 Ford	01	253 Makinalar	Aktif
+253.98	Bomag 2022 Bw100	01	253 Makinalar	Aktif
+300.01	Garanti KI 7949033 20.000	05	300 Krediler	Pasif
+300.02	Garanti KI 7947983 100.000	05	300 Krediler	Pasif
+300.03	Garanti KI 7939549 35.000	05	300 Krediler	Pasif
+300.04	KoçFinans 23.966	05	300 Krediler	Pasif
+300.06	Garanti TO 7931351 40.000	05	300 Krediler	Pasif
+300.07	Garanti TO 7926020 30.000	05	300 Krediler	Pasif
+300.08	Garanti TO 7923868 150.000	05	300 Krediler	Pasif
+300.09	Garanti TO Konut 208.000	05	300 Krediler	Pasif
+300.10	Garanti TO 7945718 30.000	05	300 Krediler	Pasif
+300.11	Garanti TO 7917651 90.000	05	300 Krediler	Pasif
+300.12	Garanti KI 7811425 26.240	05	300 Krediler	Pasif
+300.13	AkBank Tayyar Öztürk 40.000	05	300 Krediler	Pasif
+300.14	Garanti KI 7818493 50.000	05	300 Krediler	Pasif
+300.15	İşBank KI Taşıt Kredisi 195.000 TL 14AB010	05	300 Krediler	Pasif
+300.16	İşBank KI Taşıt Kredisi 195.000 TL faiz	01	300 Krediler Faiz	Pasif
+300.17	Özcan Gümüştakım TEB 50.000	05	300 Krediler	Pasif
+300.18	İşBank KI Taşıt Kredisi 400.000 TL 54SL511	05	300 Krediler	Pasif
+300.19	İşBank KI Taşıt Kredisi 400.000 TL faiz	01	300 Krediler Faiz	Pasif
+300.20	AkBank Tayyar Öztürk	05	300 Krediler	Pasif
+300.21	Garanti TO 7827363 100.000 TL	05	300 Krediler	Pasif
+300.22	Garanti TO 7827363 Faiz 100.000 TL	01	300 Krediler Faiz	Pasif
+300.23	Özcan Gümüştakım AkBank 100.000	05	300 Krediler	Pasif
+300.24	Garanti KI 7828426 250.000	05	300 Krediler	Pasif
+300.25	Garanti KI 7828426 250.000 faiz	01	300 Krediler Faiz	Pasif
+300.26	İşBank KI Kredi 265783 150.000	05	300 Krediler	Pasif
+300.27	İşBank KI Kredi 265783 150.000 faiz	01	300 Krediler Faiz	Pasif
+300.28	VakıfKatılım Konut Kredisi 600.000 tl	05	300 Krediler	Pasif
+300.29	VakıfKatılım Konut Kredisi 600.000 tl faiz	01	300 Krediler Faiz	Pasif
+300.30	HalkBank KI Kredi 240.000 tl	05	300 Krediler	Pasif
+300.31	HalkBank KI Kredi 240.000 tl faiz	01	300 Krediler Faiz	Pasif
+300.32	YKB Leasing 98267 sözleşme Hitachi	05	300 Krediler	Pasif
+300.33	Burgan Leasing 22004270 sözleşme	05	300 Krediler	Pasif
+300.34	İşBank KI Taşıt Kredisi 287324 595.000 tl 34KV6485	05	300 Krediler	Pasif
+300.35	İşBank KI Taşıt Kredisi 287324 595.000 tl faiz	01	300 Krediler Faiz	Pasif
+300.36	Özcan Gümüştakım Garanti 200.000 TL	05	300 Krediler	Pasif
+300.37	Özcan Gümüştakım Garanti 200.000 TL faiz	01	300 Krediler Faiz	Pasif
+300.38	Garanti TO 7837316 250.000 TL	05	300 Krediler	Pasif
+300.39	Garanti TO 7837316 Faiz 250.000 TL	01	300 Krediler Faiz	Pasif
+300.40	İşBank KI Taşıt Kredisi 297175 320.000 TL 20F4936	05	300 Krediler	Pasif
+300.41	İşBank KI Taşıt Kredisi 297175 320.000 TL faiz	01	300 Krediler Faiz	Pasif
+300.42	YKB Leasing 100081B sözleşme s550+s590 1	05	300 Krediler	Pasif
+300.43	Tayyar Öztürk Garanti Taşıt Kredisi	05	300 Krediler	Pasif
+300.44	YKB Leasing 100081 sözleşme s590 3	05	300 Krediler	Pasif
+300.45	YKB Leasing 100081C sözleşme s590 2	05	300 Krediler	Pasif
+300.46	Garanti KI Taşıt Kredisi 2.400.000 TL	05	300 Krediler	Pasif
+300.47	İş Leasing 24002698  sözleşme bobcat 1840	05	300 Krediler	Pasif
+300.48	YKB Kredi Kartı Özcan	05	300 Krediler	Pasif
+300.49	Garanti KI Taşıt Kredisi 2.500.000 TL	05	300 Krediler	Pasif
+300.50	Kuveyt Leasing	01	300 Krediler	Pasif
+300.51	Kuveyt TL Taşıt Kredisi 770.000	05	300 Krediler	Pasif
+300.52	Kuveyt TL Taşıt Kredisi 3.000.000	05	300 Krediler	Pasif
+300.53	Garanti TO Kredi 1.000.000	05	300 Krediler	Pasif
+301.01	Garanti KI Kredi Kartı 1010	05	301 Kredi Kartı	Pasif
+301.02	Garanti TO Kredi Kartı 037	05	301 Kredi Kartı	Pasif
+301.03	Garanti TO Kredi Kartı 2012	05	301 Kredi Kartı	Pasif
+301.04	Qnb Finans TO Kredi Kartı 2700	05	301 Kredi Kartı	Pasif
+301.05	Garanti KI Kredi Kartı 5013	05	301 Kredi Kartı	Pasif
+301.06	İşBank KI Kredi Kartı 9975	05	301 Kredi Kartı	Pasif
+301.07	HalkBank KI Kredi Kartı 1381	05	301 Kredi Kartı	Pasif
+301.08	Garanti TO Kredi Kartı 7017	05	301 Kredi Kartı	Pasif
+301.09	DenizBank KI Kredi Kartı 0203	05	301 Kredi Kartı	Pasif
+301.10	Garanti TO Kredi Kartı 8047	05	301 Kredi Kartı	Pasif
+301.11	Garanti TO Kredi Kartı 8829	05	301 Kredi Kartı	Pasif
+301.12	Kuveyt KI Kredi Kartı 5239 20F	05	301 Kredi Kartı	Pasif
+301.13	Kuveyt KI Kredi Kartı 0650	05	301 Kredi Kartı	Pasif
+320.A01	Ayke Nakliye	01	320 Satıcılar	Pasif
+320.A02	Aydın Kardeşler	01	320 Satıcılar	Pasif
+320.A03	Akın Yalçın	01	320 Satıcılar	Pasif
+320.A04	Ali Bayraktar	01	320 Satıcılar	Pasif
+320.A05	Alemdar Oto	01	320 Satıcılar	Pasif
+320.A06	Akın Hakverdi	01	320 Satıcılar	Pasif
+320.A07	Abdul Samet Yıldız	01	320 Satıcılar	Pasif
+320.A08	Adıyaman Mega End.İnş.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.A09	Av.Ali Güvenç	01	320 Satıcılar	Pasif
+320.A10	Aysun Kaya	01	320 Satıcılar	Pasif
+320.A11	Alfa Filtre	01	320 Satıcılar	Pasif
+320.A12	Avio Makina	01	121 Nakliye Alacakları	Aktif
+320.A13	Ab Tahmil Tahliye İnşaat	01	320 Satıcılar	Pasif
+320.A14	Asten Jant	01	320 Satıcılar	Pasif
+320.A15	Adnan Köksal	01	320 Satıcılar	Pasif
+320.A16	Abdullah Arslan-Lastikçi	01	320 Satıcılar	Pasif
+320.B01	Burak Şafak Özdilek	01	320 Satıcılar	Pasif
+320.B02	Başak Filtre	01	320 Satıcılar	Pasif
+320.B03	Berk Hidrolik	01	320 Satıcılar	Pasif
+320.B04	Berkay Ağır Nak.	01	320 Satıcılar	Pasif
+320.B05	BSG Otomotiv	01	320 Satıcılar	Pasif
+320.B06	Başaran İş Mak.Tahsin Çelik	01	320 Satıcılar	Pasif
+320.B07	Baldan Asfalt Ltd.Şti.	01	320 Satıcılar	Pasif
+320.C01	Cengiz Kalyoncu	01	320 Satıcılar	Pasif
+320.C02	Çiftçi Yapı	01	320 Satıcılar	Pasif
+320.C03	Çm İnşaat Haf.A.Ş	01	320 Satıcılar	Pasif
+320.C04	Çiçek Nak.İnş.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.C05	Cemer İş Mak.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.C06	Çelik Dizel Otom.	01	320 Satıcılar	Pasif
+320.C07	Çözüm Makina	01	320 Satıcılar	Pasif
+320.D01	Durmuşlar Otomotiv Ltd.Şti.	01	320 Satıcılar	Pasif
+320.D02	Demircioğlu Otom.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.E01	Eminyol Nakliyat	01	121 Nakliye Alacakları	Aktif
+320.E02	Ender Fırça	01	320 Satıcılar	Pasif
+320.E03	Elifnur Nakliyat	01	320 Satıcılar	Pasif
+320.E04	Erçal Otomotiv	01	320 Satıcılar	Pasif
+320.E05	Onur Mak.Ercan Baran	01	320 Satıcılar	Pasif
+320.E06	ED Makina	01	320 Satıcılar	Pasif
+320.E07	Expert İSG Ltd.Şti.	01	320 Satıcılar	Pasif
+320.E08	Enka Pazarlama A.Ş.	01	320 Satıcılar	Pasif
+320.E09	Erk Petrol Ürün.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.E10	Eyüp Öztürk-Makina	01	320 Satıcılar	Pasif
+320.E11	Ekrem Akbulut	01	121 Nakliye Alacakları	Aktif
+320.F01	Fikret Özdemir	01	121 Nakliye Alacakları	Aktif
+320.F02	Ferdi Aslan	01	320 Satıcılar	Pasif
+320.F05	Filotim Yönetim A.Ş.	05	301 Kredi Kartı	Pasif
+320.F06	Fatih Ay-Avans Hesabı	01	320 Satıcılar	Pasif
+320.G01	Gülhan Yedek Parça	01	320 Satıcılar	Pasif
+320.G02	Gmk Makina	01	320 Satıcılar	Pasif
+320.G03	Gökhan Bülbüloğlu	01	320 Satıcılar	Pasif
+320.G04	Gökhan Doğan	01	320 Satıcılar	Pasif
+320.G05	Görele Petrol Ltd.	01	320 Satıcılar	Pasif
+320.G06	Güldür Döküm Metal Ltd.Şti.	01	320 Satıcılar	Pasif
+320.H01	Hamamcıooğlu Tic.	01	320 Satıcılar	Pasif
+320.H02	Hasan Işıldar	01	121 Nakliye Alacakları	Aktif
+320.H03	Hikmet Usta	01	121 Nakliye Alacakları	Aktif
+320.H04	Hedef Yapı	01	320 Satıcılar	Pasif
+320.H05	Hasan Kartal	01	320 Satıcılar	Pasif
+320.H06	Hasan Böyükelhan	01	320 Satıcılar	Pasif
+320.H07	Hilal Pompa	01	320 Satıcılar	Pasif
+320.H08	Hasan Ekiz	01	320 Satıcılar	Pasif
+320.H09	Hüseyin Torun	01	320 Satıcılar	Pasif
+320.H10	Halil Pekdemir Opet	05	301 Kredi Kartı	Pasif
+320.I01	İrfan Özdemir	01	335 Personel	Pasif
+320.I02	İmdat Tırcı	01	320 Satıcılar	Pasif
+320.I03	Ilgın Makina	01	320 Satıcılar	Pasif
+320.I04	İbrahim Öztürk	01	320 Satıcılar	Pasif
+320.I05	Intralog Nakliye Ltd.Şti.	01	320 Satıcılar	Pasif
+320.I06	İztop İnşaat Ltd.Şti.	01	320 Satıcılar	Pasif
+320.K01	Kubilay Öztürk	01	320 Satıcılar	Pasif
+320.K02	Kandemirler İnş.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.K03	Kumcular Beton A.Ş.	01	320 Satıcılar	Pasif
+320.K04	Karadeniz Un San.Tic.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.K05	Kale Makina A.Ş.	01	320 Satıcılar	Pasif
+320.K06	Kadosan Rektefiye 535 7659724	01	320 Satıcılar	Pasif
+320.L01	Lastik Tamirci	01	320 Satıcılar	Pasif
+320.M01	Mete Akmete	01	320 Satıcılar	Pasif
+320.M02	Murat Aslanhan	01	320 Satıcılar	Pasif
+320.M03	Murat Aslanhan 14AB010	01	320 Satıcılar	Pasif
+320.M04	Mega Lastik	01	320 Satıcılar	Pasif
+320.M05	Medine Mercan	01	320 Satıcılar	Pasif
+320.M06	Mustafa Atay	01	320 Satıcılar	Pasif
+320.M07	MKC Otomotiv A.Ş.	01	320 Satıcılar	Pasif
+320.M08	Marubeni Dağıtım A.Ş.	01	320 Satıcılar	Pasif
+320.M09	Murat Elma	01	320 Satıcılar	Pasif
+320.M10	Mehmet Taş-Avans	01	320 Satıcılar	Pasif
+320.N01	Nehir Makina	01	126 Tahsil Edilemeyenler	Aktif
+320.N02	Nura Makina	01	320 Satıcılar	Pasif
+320.O01	Özcan Gümüştakım	01	320 Satıcılar	Pasif
+320.O02	Osman Böyükelhan	01	121 Nakliye Alacakları	Aktif
+320.O03	Özcan Gümüştakım-Ort Mak.	01	320 Satıcılar	Pasif
+320.O04	Sadi Güneş-Orhanlı Bobcat	01	320 Satıcılar	Pasif
+320.O05	Ömer Yılmaz	01	121 Nakliye Alacakları	Aktif
+320.O06	Oğuzhan	01	320 Satıcılar	Pasif
+320.O07	Özdoğuş Orhan Demir-Kayar Kasa	01	320 Satıcılar	Pasif
+320.O08	Öktem Asfalt	01	320 Satıcılar	Pasif
+320.O09	Otokoç Otomotiv	01	320 Satıcılar	Pasif
+320.O10	Özcan Murat	01	320 Satıcılar	Pasif
+320.O11	Öztemel Makina	01	320 Satıcılar	Pasif
+320.O12	Özcan Murat-Makina	01	320 Satıcılar	Pasif
+320.P01	Platin İSG	01	320 Satıcılar	Pasif
+320.S01	Selçuk Köroğlu	01	320 Satıcılar	Pasif
+320.S02	Sentez Denetim İSG	01	320 Satıcılar	Pasif
+320.S03	Samet Öztürk	01	320 Satıcılar	Pasif
+320.S04	Sinan Öcal	01	120 Alacaklar	Aktif
+320.S05	Sultan Endüstriyel	01	320 Satıcılar	Pasif
+320.S06	Sif İş Mak.A.Ş.	01	320 Satıcılar	Pasif
+320.S07	Sunayi Güngör	01	320 Satıcılar	Pasif
+320.S08	Soylu Vinç Kiralama	01	320 Satıcılar	Pasif
+320.S09	Sultan Otomotiv Ltd.Şti.	01	320 Satıcılar	Pasif
+320.S10	Sizin Azim İnş.Ltd.Şti.	01	320 Satıcılar	Pasif
+320.S11	Sarılar İnşaat Ltd.Şti.	01	320 Satıcılar	Pasif
+320.S12	Av.Sefa Ertuğrul	01	320 Satıcılar	Pasif
+320.S13	Saffet Motorlu Araçlar	01	320 Satıcılar	Pasif
+320.T01	Tolga Öztürk	01	120 Alacaklar	Aktif
+320.T02	Teknik Cıvata	01	320 Satıcılar	Pasif
+320.T03	Tayfun Öztürk	01	120 Alacaklar	Aktif
+320.T04	Tayyar Öztürk	01	320 Satıcılar	Pasif
+320.T05	TMS Global	01	320 Satıcılar	Pasif
+320.T06	Türkkan Akkaya	01	320 Satıcılar	Pasif
+320.T07	Tayfun Öztürk-Masraf Hesabı	01	320 Satıcılar	Pasif
+320.V01	Vural Otomotiv	01	320 Satıcılar	Pasif
+320.V02	Vahit Örenkaya	01	320 Satıcılar	Pasif
+320.V03	Vedat Usta	01	320 Satıcılar	Pasif
+320.Y01	Yılmaz Dizel Otomotiv	01	320 Satıcılar	Pasif
+320.Y02	Yükselenler A.Ş.	01	320 Satıcılar	Pasif
+320.Y03	Yüksel Sürekli	01	320 Satıcılar	Pasif
+320.Y04	Yusuf Ündemir	01	320 Satıcılar	Pasif
+320.Y05	Yağcı Madeni Yağ	01	320 Satıcılar	Pasif
+320.Y06	Yüksel Akpınar	01	320 Satıcılar	Pasif
+320.Y07	Yiğittaşlar	01	320 Satıcılar	Pasif
+320.Y08	Yahya Akan	01	121 Nakliye Alacakları	Aktif
+320.Y09	Yeşiller Hidrolik	01	320 Satıcılar	Pasif
+320.Z01	Zehra Aslan-Masraf Avansı	01	320 Satıcılar	Pasif
+320.Z09	Diğer Çeşitli Borçlar	01	320 Satıcılar	Pasif
+321.01	Garanti KI Verilen Çek	05	101 Al.Çek-Senet	Pasif
+321.02	İşBank KI Verilen Çek	05	101 Al.Çek-Senet	Pasif
+335.A01	Ali Bayram	01	335 Personel	Pasif
+335.A02	Ali Bayram Taksitli Avans	01	335 Personel	Pasif
+335.A03	Ali Kılınç	01	335 Personel	Pasif
+335.A04	Ali Karayazı	01	335 Personel	Pasif
+335.A05	Aykut Demir	01	335 Personel	Pasif
+335.A06	Arda Aksöz	01	335 Personel	Pasif
+335.A07	Ahmet Yazgan	01	335 Personel	Pasif
+335.A08	Ahmet Kiyat	01	335 Personel	Pasif
+335.A09	Ahmet Kaynakçı	01	335 Personel	Pasif
+335.A10	Abdulkadir Bozdoğan	01	335 Personel	Pasif
+335.A11	Adem Sağlam	01	335 Personel	Pasif
+335.A12	Arslan Kurkmazlı	01	335 Personel	Pasif
+335.A13	Ahmet Tırpan	01	335 Personel	Pasif
+335.A14	Alican Köyünç	01	335 Personel	Pasif
+335.A15	Ahmet Can	01	335 Personel	Pasif
+335.B01	Bekir Yalçın	01	335 Personel	Pasif
+335.B02	Bülent Yılmaz	01	335 Personel	Pasif
+335.B03	Bekir Bolat	01	335 Personel	Pasif
+335.B04	Bekir Güray Yaman	01	335 Personel	Pasif
+335.B05	Beritan Açık	01	335 Personel	Pasif
+335.B06	Berkay Akça	01	335 Personel	Pasif
+335.B07	Berat Taş	01	335 Personel	Pasif
+335.B08	Burhan Ayrılmaz	01	335 Personel	Pasif
+335.B09	Batuhan Ateş	01	335 Personel	Pasif
+335.B10	Burak Demir	01	335 Personel	Pasif
+335.C01	Cemal Karaca	01	335 Personel	Pasif
+335.C02	Cihan Çelik	01	120 Alacaklar	Aktif
+335.C03	Cengiz Çağlar	01	335 Personel	Pasif
+335.C04	Caner Baydar	01	335 Personel	Pasif
+335.C05	Celal Bozkurt	01	335 Personel	Pasif
+335.D01	Duran Şahin	01	335 Personel	Pasif
+335.D02	Doğan Özkara	01	335 Personel	Pasif
+335.D03	Duran Aytaş	01	335 Personel	Pasif
+335.D04	Doğan Tokur	01	335 Personel	Pasif
+335.D05	Devrim Baran	01	335 Personel	Pasif
+335.E01	Ercan Karakaş	01	335 Personel	Pasif
+335.E02	Eyüp Öztürk	01	335 Personel	Pasif
+335.E03	Eren Yücel	01	335 Personel	Pasif
+335.E04	Enes Buğra Koç	01	335 Personel	Pasif
+335.E05	Erol Kaba	01	335 Personel	Pasif
+335.E06	Ensar Erikoğlu	01	335 Personel	Pasif
+335.E07	Emre Gündoğan	01	335 Personel	Pasif
+335.E08	Ersin Duramaz	01	335 Personel	Pasif
+335.E09	Efkan Karaçelebi	01	335 Personel	Pasif
+335.E10	Erdal Algül	01	335 Personel	Pasif
+335.E11	Efendi Çınar	01	335 Personel	Pasif
+335.E12	Emrah Demirtürk	01	335 Personel	Pasif
+335.E13	Enes Akyıldız	01	335 Personel	Pasif
+335.F01	Fahri Gündoğan	01	335 Personel	Pasif
+335.F02	Fatih Ay	01	335 Personel	Pasif
+335.F03	Ferhat Vural	01	335 Personel	Pasif
+335.F04	Ferhat Dadak	01	335 Personel	Pasif
+335.F05	Fatih Çiftçiçoğlu	01	335 Personel	Pasif
+335.F06	Fuat Boyraz	01	335 Personel	Pasif
+335.F07	Fazıl Saygılı	01	335 Personel	Pasif
+335.G01	Galip Güven	01	335 Personel	Pasif
+335.H01	Hayrettin Kaya	01	335 Personel	Pasif
+335.H02	Hayati Aydın	01	335 Personel	Pasif
+335.H03	Hüsamettin Çağlar	01	335 Personel	Pasif
+335.H04	Hasan Hüseyin Çiltepe	01	335 Personel	Pasif
+335.H05	Hogir Çetin	01	335 Personel	Pasif
+335.H06	Hüseyin Bayana	01	335 Personel	Pasif
+335.H07	Hüseyin Sevim	01	335 Personel	Pasif
+335.I01	İbrahim Polat	01	120 Alacaklar	Pasif
+335.I02	İsmail Polat	01	335 Personel	Pasif
+335.I03	İhsan Şeker	01	335 Personel	Pasif
+335.I04	İlyas Zengin	01	320 Satıcılar	Pasif
+335.I05	İlyas Erdem	01	335 Personel	Pasif
+335.I06	İlker Öksüz	01	335 Personel	Pasif
+335.I07	İbrahim Arslan	01	335 Personel	Pasif
+335.I08	İskender Akyol	01	335 Personel	Pasif
+335.I09	İbrahim Sanal	01	335 Personel	Pasif
+335.I10	İbrahim Halil Çalışkan	01	335 Personel	Pasif
+335.I11	İdris Bakırtaş	01	335 Personel	Pasif
+335.K01	Koray Dönmez	01	335 Personel	Pasif
+335.K02	Kadir Kısık	01	335 Personel	Pasif
+335.K03	Kasım Özcan	01	335 Personel	Pasif
+335.K04	Kadir Kaynakçı	01	335 Personel	Pasif
+335.L01	Levent Yılmaz	01	335 Personel	Pasif
+335.L02	Lokman Eren	01	335 Personel	Pasif
+335.L03	Lütfi Taş	01	335 Personel	Pasif
+335.L04	Lütfi Taş Avans	01	320 Satıcılar	Pasif
+335.M01	Mustafa Özdemir	01	121 Nakliye Alacakları	Aktif
+335.M02	Mustafa Demirezer	01	335 Personel	Pasif
+335.M03	Murat İleri	01	335 Personel	Pasif
+335.M04	Musa Toy	01	335 Personel	Pasif
+335.M05	Murat Ceylan	01	335 Personel	Pasif
+335.M06	Mehmet Akgün	01	335 Personel	Pasif
+335.M07	Medeni Aslan	01	335 Personel	Pasif
+335.M08	Mustafa Korkmaz	01	121 Nakliye Alacakları	Aktif
+335.M09	Mahsun Kahvecioğlu	01	335 Personel	Pasif
+335.M10	Mahsum Oğuz	01	335 Personel	Pasif
+335.M11	Muhammet Keskinkılıç	01	335 Personel	Pasif
+335.M12	Metin Uğun	01	335 Personel	Pasif
+335.M13	Metin Aşkın	01	335 Personel	Pasif
+335.M14	Muhammet Balkan	01	335 Personel	Pasif
+335.M15	Murat Çeçen	01	335 Personel	Pasif
+335.M16	Murat Köse	01	335 Personel	Pasif
+335.M17	Mesut Ergin	01	335 Personel	Pasif
+335.M18	Mehmet Taş	01	335 Personel	Pasif
+335.M19	Muhammed Sertkaya	01	335 Personel	Pasif
+335.M20	Müntaz Yüce	01	335 Personel	Pasif
+335.M21	Mehmet Toprak	01	335 Personel	Pasif
+335.M22	Mustafa Okuş	01	335 Personel	Pasif
+335.M23	Mehmet Babacan	01	335 Personel	Pasif
+335.M24	Mustafa Taşdemiroğlu	01	335 Personel	Pasif
+335.M25	Mehmet Bulut	01	335 Personel	Pasif
+335.M26	Mehmet Karahanlı	01	335 Personel	Pasif
+335.M27	Mahsun Tunç	01	335 Personel	Pasif
+335.M28	Mesut Köstekçi	01	335 Personel	Pasif
+335.M29	Mehmet Balkan	01	335 Personel	Pasif
+335.M30	Metin Erdem	01	335 Personel	Pasif
+335.M31	Mehmet Zafer Çam	01	335 Personel	Pasif
+335.N01	Nurettin Özlük	01	335 Personel	Pasif
+335.N02	Nail Altunboğa	01	335 Personel	Pasif
+335.N03	Nihat Akyol	01	335 Personel	Pasif
+335.N04	Nedim Yardım	01	335 Personel	Pasif
+335.N05	Nurullah Tuncay	01	335 Personel	Pasif
+335.O01	Okan Çiftçi	01	335 Personel	Pasif
+335.O02	Oğuz Çıracı	01	335 Personel	Pasif
+335.O03	Osman Alp	01	335 Personel	Pasif
+335.O04	Özcan Doğanay	01	335 Personel	Pasif
+335.O05	Ömer Koçan	01	335 Personel	Pasif
+335.O06	Ömer Özcan	01	335 Personel	Pasif
+335.O07	Özkan Ediz	01	335 Personel	Pasif
+335.O08	Onur Şimşek	01	335 Personel	Pasif
+335.O09	Osman İyar	01	335 Personel	Pasif
+335.O10	Ömer Öcal	01	335 Personel	Pasif
+335.O11	Ömer Faruk Altuğ	01	335 Personel	Pasif
+335.O12	Osman Kutlu	01	335 Personel	Pasif
+335.O13	Ömer Sancak	01	335 Personel	Pasif
+335.O14	Ömer Karahan	01	335 Personel	Pasif
+335.R01	Recep Atsız	01	335 Personel	Pasif
+335.R02	Ramazan Çelik	01	335 Personel	Pasif
+335.R03	Ramazan Kaya	01	335 Personel	Pasif
+335.R04	Recep Çelik	01	335 Personel	Pasif
+335.R05	Ramazan Zahman	01	335 Personel	Pasif
+335.R06	Remzi Taş	01	335 Personel	Pasif
+335.R07	Rüstem Tamirci	01	320 Satıcılar	Pasif
+335.R08	Remzi Taş-Avans	01	320 Satıcılar	Pasif
+335.S01	Suat Yıldız	01	335 Personel	Pasif
+335.S02	Şahin Temel	01	335 Personel	Pasif
+335.S03	Şükrü Kazan	01	335 Personel	Pasif
+335.S04	Savaş Oğuz	01	335 Personel	Pasif
+335.S05	Seyfettin Derin	01	335 Personel	Pasif
+335.S06	Şerif Taştan	01	335 Personel	Pasif
+335.S07	Şükrü Yayabaşı	01	335 Personel	Pasif
+335.S08	Sadık Bağatur	01	335 Personel	Pasif
+335.S09	Şiyar Kaysi	01	335 Personel	Pasif
+335.S10	Samet Taçyıldız	01	335 Personel	Pasif
+335.S11	Sefa Can	01	335 Personel	Pasif
+335.S12	Şaban Kahraman	01	335 Personel	Pasif
+335.S13	Serhat Ayna	01	335 Personel	Pasif
+335.S14	Şiar Tan	01	335 Personel	Pasif
+335.S15	Sercan Erdem	01	335 Personel	Pasif
+335.S16	Server Çağatay	01	335 Personel	Pasif
+335.S17	Sercan Kaçar	01	335 Personel	Pasif
+335.S18	Sadrettin Gaspak	01	335 Personel	Pasif
+335.S19	Serkan Balık	01	335 Personel	Pasif
+335.S20	Şahin Yıldırım	01	335 Personel	Pasif
+335.S21	Sinan Ertuğrul	01	335 Personel	Pasif
+335.S22	Samet Murat	01	335 Personel	Pasif
+335.S23	Seyitnur Yalçınkaya	01	335 Personel	Pasif
+335.S24	Sedat Şanver	01	335 Personel	Pasif
+335.T01	Tahir Gezici	01	335 Personel	Pasif
+335.T02	Tuncay Koğanaslan	01	335 Personel	Pasif
+335.T03	Taha Yasin Temiz	01	335 Personel	Pasif
+335.T04	Telat Kaya	01	335 Personel	Pasif
+335.T05	Tuncay-Esenyurt	01	335 Personel	Pasif
+335.T06	Tekin Ölmez	01	335 Personel	Pasif
+335.T07	Tekin Artan	01	335 Personel	Pasif
+335.T08	Tevfik Koşar	01	335 Personel	Pasif
+335.U01	Uğur Akpınar	01	335 Personel	Pasif
+335.U02	Umut Aycil	01	335 Personel	Pasif
+335.U03	Ufuk Yıldız	01	335 Personel	Pasif
+335.U04	Umut Çevik	01	335 Personel	Pasif
+335.U05	Ümit Taşpınar	01	335 Personel	Pasif
+335.U06	Ulaş Boyraz	01	335 Personel	Pasif
+335.V01	Vedat Alkan	01	335 Personel	Pasif
+335.Y01	Yakup Bingöl	01	121 Nakliye Alacakları	Aktif
+335.Y02	Yüksel Karataş	01	335 Personel	Pasif
+335.Y03	Yusuf Duru	01	335 Personel	Pasif
+335.Y04	Yakup Öztürk	01	335 Personel	Pasif
+335.Y05	Yusuf Şahin	01	335 Personel	Pasif
+335.Y06	Yıldıray Günal	01	335 Personel	Pasif
+335.Y07	Yakup Şimşek	01	335 Personel	Pasif
+335.Y08	Yunus Işık	01	335 Personel	Pasif
+335.Y09	Yasin Balaban	01	335 Personel	Pasif
+335.Z01	Zeynel Erdem	01	335 Personel	Pasif
+335.Z02	Zehra Aslan	01	335 Personel	Pasif
+360.01	Ücret Stopaj-Damga	01	360 Vergi-SSK	Pasif
+360.02	Kira-Diğer Stopaj	01	360 Vergi-SSK	Pasif
+360.03	SSK Prim	01	360 Vergi-SSK	Pasif
+360.04	6736 KI Vergi Taksit	01	360 Vergi-SSK	Pasif
+360.05	6736 TO Vergi Taksit-MA	01	360 Vergi-SSK	Pasif
+360.06	6552 TO SSK Taksit	01	360 Vergi-SSK	Pasif
+360.07	Geçici Vergi	01	360 Vergi-SSK	Pasif
+360.08	Ödenecek KDV	01	360 Vergi-SSK	Pasif
+360.09	7143 KI Vergi Taksit-MA	01	360 Vergi-SSK	Pasif
+360.10	7326 KI Vergi Taksit-MA	01	360 Vergi-SSK	Pasif
+360.11	7440 KI Vergi Taksit-MA	01	360 Vergi-SSK	Pasif
+500.01	Sermaye	01	500 Sermaye	Z Sermaye
+600.01	Kiralama-Çalıştırma Gelirleri	01	600 Gelirler	Gel/Gid
+600.02	Nakliye Gelirleri	01	600 Gelirler	Gel/Gid
+600.03	Makina-Parça Satış Gelirleri	01	600 Gelirler	Gel/Gid
+600.09	Ortak Makina Gelir Paylaşımı	01	600 Gelirler	Gel/Gid
+600.99	Fatura KDV si	01	600 Gelirler	Gel/Gid
+740.01.01	Ücret Giderleri	01	740 Giderler	Gel/Gid
+740.01.02	SSK-Bağkur Prim Giderleri	01	740 Giderler	Gel/Gid
+740.01.03	Yemek Giderleri	01	740 Giderler	Gel/Gid
+740.02.01	Makina Çaliştirma Giderleri	01	740 Giderler	Gel/Gid
+740.02.02	Bakım-Tamir Giderleri	01	740 Giderler	Gel/Gid
+740.02.03	Mazot Giderleri	01	740 Giderler	Gel/Gid
+740.02.04	Nakliye Giderleri	01	740 Giderler	Gel/Gid
+740.02.07	Trafik Cezası	01	740 Giderler	Gel/Gid
+740.02.08	Sigorta Giderleri	01	740 Giderler	Gel/Gid
+740.04.01	Kira Giderleri	01	740 Giderler	Gel/Gid
+740.04.02	Yol-Ulaşım Giderleri	01	740 Giderler	Gel/Gid
+740.04.03	Elektrik-Su Giderleri	01	740 Giderler	Gel/Gid
+740.04.04	Haberleşme-Telefon Giderleri	01	740 Giderler	Gel/Gid
+740.04.06	Noter Giderleri	01	740 Giderler	Gel/Gid
+740.04.07	Banka Giderleri	01	740 Giderler	Gel/Gid
+740.04.08	Faiz Giderleri	01	740 Giderler	Gel/Gid
+740.04.09	Mali Müşavir-Danışmanlık Giderleri	01	740 Giderler	Gel/Gid
+740.04.10	Vergi-Harçlar	01	740 Giderler	Gel/Gid
+740.04.88	Ortak Gider Yansıtma	01	740 Giderler	Gel/Gid
+740.04.89	Makina Satış Zararları	01	740 Giderler	Gel/Gid
+740.04.90	Ortak Makina Gider Paylaşımı	01	740 Giderler	Gel/Gid
+740.04.99	Genel Giderler	01	740 Giderler	Gel/Gid

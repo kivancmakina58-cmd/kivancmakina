@@ -1,0 +1,929 @@
+import { useMemo, useRef, useState } from 'react';
+import * as XLSX from 'xlsx';
+import {
+  ArrowRightCircle,
+  Download,
+  Edit2,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import {
+  deleteChartAccount,
+  importChartAccountsBatch,
+  upsertChartAccount,
+} from '../lib/firestoreActions';
+import {
+  formatNumber,
+  parseTsvChartText,
+  sanitizeStr,
+} from '../lib/format';
+import type { AccountBalanceStat } from '../hooks/useFinanceData';
+import {
+  FIELD_LIMITS,
+  type ChartAccount,
+  type ChartAccountAPType,
+  type UserPermissions,
+} from '../types/finance';
+
+interface ChartOfAccountsViewProps {
+  ownerId: string;
+  chartAccounts: ChartAccount[];
+  deletedChartAccounts: ChartAccount[];
+  seedAccountCodeSet: Set<string>;
+  persistedChartAccountIds: Set<string>;
+  accountBalancesByCode: Map<string, AccountBalanceStat>;
+  permissions: UserPermissions;
+  onQuickEntryForAccount: (account: ChartAccount) => void;
+  onToast: (msg: string) => void;
+}
+
+const AP_OPTIONS: ChartAccountAPType[] = ['Aktif', 'Pasif', 'Z Sermaye', 'Gel/Gid'];
+const PAGE_SIZE = 100;
+
+export function ChartOfAccountsView({
+  ownerId,
+  chartAccounts,
+  deletedChartAccounts,
+  seedAccountCodeSet,
+  persistedChartAccountIds,
+  accountBalancesByCode,
+  permissions,
+  onQuickEntryForAccount,
+  onToast,
+}: ChartOfAccountsViewProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [search, setSearch] = useState('');
+  const [shortCodeFilter, setShortCodeFilter] = useState('ALL');
+  const [apFilter, setApFilter] = useState<'ALL' | ChartAccountAPType>('ALL');
+  const [groupFilter, setGroupFilter] = useState('ALL');
+  const [onlyWithActivity, setOnlyWithActivity] = useState(false);
+  const [showDeleted, setShowDeleted] = useState(false);
+  const [page, setPage] = useState(1);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingCode, setEditingCode] = useState<string | null>(null);
+  const [formCode, setFormCode] = useState('');
+  const [formName, setFormName] = useState('');
+  const [formGroup, setFormGroup] = useState('01');
+  const [formShortCode, setFormShortCode] = useState('');
+  const [formApType, setFormApType] = useState<ChartAccountAPType>('Aktif');
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [confirmDeleteCode, setConfirmDeleteCode] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [shortPickerOpen, setShortPickerOpen] = useState(false);
+  const [shortActiveIndex, setShortActiveIndex] = useState(0);
+  const shortOptionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const shortCodeOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const acc of chartAccounts) {
+      counts.set(acc.shortCode, (counts.get(acc.shortCode) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) =>
+      a[0].localeCompare(b[0], 'tr', { numeric: true }),
+    );
+  }, [chartAccounts]);
+
+  const filteredShortCodeOptions = useMemo(() => {
+    const q = formShortCode.trim().toLocaleLowerCase('tr');
+    if (!q) return shortCodeOptions;
+    return shortCodeOptions.filter(([sc]) =>
+      sc.toLocaleLowerCase('tr').includes(q),
+    );
+  }, [shortCodeOptions, formShortCode]);
+
+  const groupOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const acc of chartAccounts) {
+      if (acc.group) set.add(acc.group);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
+  }, [chartAccounts]);
+
+  const activeList = showDeleted ? deletedChartAccounts : chartAccounts;
+
+  const filteredAccounts = useMemo(() => {
+    const q = search.trim().toLocaleLowerCase('tr');
+    return activeList.filter((acc) => {
+      if (shortCodeFilter !== 'ALL' && acc.shortCode !== shortCodeFilter) {
+        return false;
+      }
+      if (apFilter !== 'ALL' && acc.apType !== apFilter) {
+        return false;
+      }
+      if (groupFilter !== 'ALL' && acc.group !== groupFilter) {
+        return false;
+      }
+      if (onlyWithActivity && !accountBalancesByCode.has(acc.code)) {
+        return false;
+      }
+      if (q) {
+        const hay = `${acc.code} ${acc.name} ${acc.shortCode} ${acc.group}`.toLocaleLowerCase('tr');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [
+    activeList,
+    search,
+    shortCodeFilter,
+    apFilter,
+    groupFilter,
+    onlyWithActivity,
+    accountBalancesByCode,
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAccounts.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedAccounts = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredAccounts.slice(start, start + PAGE_SIZE);
+  }, [filteredAccounts, safePage]);
+
+  const summaryStats = useMemo(() => {
+    let customCount = 0;
+    let activeMovementCount = 0;
+    let totalDebit = 0;
+    let totalCredit = 0;
+    for (const acc of chartAccounts) {
+      if (acc.isCustom) customCount += 1;
+      const stat = accountBalancesByCode.get(acc.code);
+      if (stat && stat.entryCount > 0) {
+        activeMovementCount += 1;
+        totalDebit += stat.debit;
+        totalCredit += stat.credit;
+      }
+    }
+    return {
+      total: chartAccounts.length,
+      customCount,
+      activeMovementCount,
+      totalDebit,
+      totalCredit,
+    };
+  }, [chartAccounts, accountBalancesByCode]);
+
+  function openNewModal() {
+    if (!permissions.canCreate) return;
+    setEditingCode(null);
+    setFormCode('');
+    setFormName('');
+    setFormGroup('01');
+    setFormShortCode(shortCodeFilter !== 'ALL' ? shortCodeFilter : '120 Alacaklar');
+    setFormApType('Aktif');
+    setFormError('');
+    setModalOpen(true);
+  }
+
+  function openEditModal(acc: ChartAccount) {
+    if (!permissions.canEdit) return;
+    setEditingCode(acc.code);
+    setFormCode(acc.code);
+    setFormName(acc.name);
+    setFormGroup(acc.group);
+    setFormShortCode(acc.shortCode);
+    setFormApType(acc.apType);
+    setFormError('');
+    setModalOpen(true);
+  }
+
+  async function handleSaveAccount(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanCode = sanitizeStr(formCode, FIELD_LIMITS.chartCode);
+    const cleanName = sanitizeStr(formName, FIELD_LIMITS.chartName);
+    const cleanGroup = sanitizeStr(formGroup || '01', FIELD_LIMITS.chartGroup) || '01';
+    const cleanShort =
+      sanitizeStr(formShortCode || cleanCode, FIELD_LIMITS.chartShortCode) ||
+      cleanCode;
+
+    if (!cleanCode || !cleanName) {
+      setFormError('Hesap kodu ve hesap adı zorunludur.');
+      return;
+    }
+
+    if (
+      !editingCode &&
+      chartAccounts.some(
+        (a) => a.code.toLowerCase() === cleanCode.toLowerCase(),
+      )
+    ) {
+      setFormError(`"${cleanCode}" hesap kodu zaten mevcut.`);
+      return;
+    }
+
+    setSaving(true);
+    setFormError('');
+    try {
+      await upsertChartAccount(ownerId, {
+        code: cleanCode,
+        name: cleanName,
+        group: cleanGroup,
+        shortCode: cleanShort,
+        apType: formApType,
+        isDeleted: false,
+        isCustom: true,
+      });
+      setModalOpen(false);
+      onToast(
+        editingCode
+          ? `${cleanCode} hesabı güncellendi.`
+          : `${cleanCode} hesap planına eklendi.`,
+      );
+    } catch (err) {
+      let detail = '';
+      if (err instanceof Error && err.message) {
+        try {
+          const parsed = JSON.parse(err.message) as { error?: string };
+          detail = parsed.error || err.message;
+        } catch {
+          detail = err.message;
+        }
+      }
+      setFormError(
+        detail
+          ? `Kayıt sırasında hata oluştu: ${detail}`
+          : 'Kayıt sırasında hata oluştu. Lütfen tekrar deneyin.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(acc: ChartAccount) {
+    if (!permissions.canDelete) return;
+    await deleteChartAccount(ownerId, acc, seedAccountCodeSet.has(acc.code));
+    setConfirmDeleteCode(null);
+    onToast(`${acc.code} hesabı kaldırıldı.`);
+  }
+
+  async function handleRestore(acc: ChartAccount) {
+    if (!permissions.canEdit) return;
+    await upsertChartAccount(ownerId, {
+      code: acc.code,
+      name: acc.name,
+      group: acc.group,
+      shortCode: acc.shortCode,
+      apType: acc.apType,
+      isDeleted: false,
+      isCustom: false,
+    });
+    onToast(`${acc.code} hesabı tekrar etkinleştirildi.`);
+  }
+
+  async function handleImportTxt(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !permissions.canCreate) return;
+    setImporting(true);
+    try {
+      const text = await file.text();
+      const parsed = parseTsvChartText(text);
+      if (parsed.length === 0) {
+        onToast('Dosyada geçerli hesap planı satırı bulunamadı.');
+        return;
+      }
+      const count = await importChartAccountsBatch(
+        ownerId,
+        parsed,
+        persistedChartAccountIds,
+      );
+      onToast(`${count} hesap planı satırı içe aktarıldı.`);
+    } catch {
+      onToast('Hesap planı dosyası okunamadı.');
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  function handleExportExcel() {
+    const rows = filteredAccounts.map((acc) => {
+      const stat = accountBalancesByCode.get(acc.code);
+      return {
+        'HESAP KODU': acc.code,
+        'HESAP ADI': acc.name,
+        GRUP: acc.group,
+        KISA_KODU: acc.shortCode,
+        'A/P': acc.apType,
+        'BORÇ TOPLAM': stat?.debit ?? 0,
+        'ALACAK TOPLAM': stat?.credit ?? 0,
+        BAKİYE: stat?.balance ?? 0,
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Hesap Planı');
+    XLSX.writeFile(wb, 'hesap-plani.xlsx');
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Top Toolbar */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-display font-bold text-slate-900">
+            Tekdüzen Hesap Planı
+          </h2>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
+            <span>{summaryStats.total.toLocaleString('tr-TR')} Aktif Hesap</span>
+            <span aria-hidden="true">·</span>
+            <span>{shortCodeOptions.length} Ana Grup</span>
+            <span aria-hidden="true">·</span>
+            <span>{summaryStats.activeMovementCount} Hareketli Hesap</span>
+            {summaryStats.customCount > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-amber-700 font-medium">
+                  {summaryStats.customCount} Özel/Düzenlenmiş
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {permissions.canCreate && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".txt,.tsv,.csv"
+                onChange={(e) => void handleImportTxt(e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{importing ? 'Aktarılıyor...' : 'TXT İçe Aktar'}</span>
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Excel İndir</span>
+          </button>
+
+          {permissions.canCreate && (
+            <button
+              type="button"
+              onClick={openNewModal}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Yeni Hesap Ekle</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-5 relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Hesap kodu, hesap adı veya grup ara (ör. 100.01, Kasa, 253)..."
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+            />
+          </div>
+
+          <div className="md:col-span-4">
+            <select
+              value={shortCodeFilter}
+              onChange={(e) => {
+                setShortCodeFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+            >
+              <option value="ALL">Tüm Ana Hesap Grupları ({chartAccounts.length})</option>
+              {shortCodeOptions.map(([sc, cnt]) => (
+                <option key={sc} value={sc}>
+                  {sc} ({cnt})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-3">
+            <select
+              value={groupFilter}
+              onChange={(e) => {
+                setGroupFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+            >
+              <option value="ALL">Tüm Grup Kodları</option>
+              {groupOptions.map((g) => (
+                <option key={g} value={g}>
+                  Grup {g}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            {(['ALL', ...AP_OPTIONS] as const).map((ap) => (
+              <button
+                key={ap}
+                type="button"
+                onClick={() => {
+                  setApFilter(ap);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  apFilter === ap
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {ap === 'ALL' ? 'Tümü' : ap}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <label className="inline-flex items-center gap-2 text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={onlyWithActivity}
+                onChange={(e) => {
+                  setOnlyWithActivity(e.target.checked);
+                  setPage(1);
+                }}
+                className="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+              />
+              <span>Sadece hareket görenler</span>
+            </label>
+
+            {deletedChartAccounts.length > 0 && (
+              <label className="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showDeleted}
+                  onChange={(e) => {
+                    setShowDeleted(e.target.checked);
+                    setPage(1);
+                  }}
+                  className="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                />
+                <span>Kaldırılanları göster ({deletedChartAccounts.length})</span>
+              </label>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Ledger Table */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-900 text-white border-b border-slate-200">
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-28">
+                  HESAP KODU
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap">
+                  HESAP ADI
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-16 text-center">
+                  GRUP
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-48">
+                  KISA_KODU
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-24">
+                  A/P
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
+                  BORÇ
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
+                  ALACAK
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
+                  BAKİYE
+                </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
+                  İŞLEM
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {pagedAccounts.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={9}
+                    className="px-4 py-12 text-center text-slate-500"
+                  >
+                    Filtreye uygun hesap bulunamadı.
+                  </td>
+                </tr>
+              ) : (
+                pagedAccounts.map((acc) => {
+                  const stat = accountBalancesByCode.get(acc.code);
+                  const debit = stat?.debit ?? 0;
+                  const credit = stat?.credit ?? 0;
+                  const balance = stat?.balance ?? 0;
+                  const isConfirming = confirmDeleteCode === acc.code;
+
+                  return (
+                    <tr
+                      key={acc.code}
+                      className="hover:bg-slate-50/80 transition-colors"
+                    >
+                      <td className="px-3 py-2 font-mono font-semibold text-slate-900 whitespace-nowrap tabular-nums">
+                        {acc.code}
+                      </td>
+                      <td className="px-3 py-2 text-slate-800 font-medium">
+                        <span>{acc.name}</span>
+                        {acc.isCustom && (
+                          <span className="ml-2 text-[11px] text-amber-700 font-normal">
+                            · Özel
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-center font-mono text-slate-600 tabular-nums">
+                        {acc.group}
+                      </td>
+                      <td className="px-3 py-2 text-slate-600 whitespace-nowrap">
+                        {acc.shortCode}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <span
+                          className={`font-medium ${
+                            acc.apType === 'Aktif'
+                              ? 'text-emerald-700'
+                              : acc.apType === 'Pasif'
+                                ? 'text-rose-700'
+                                : acc.apType === 'Gel/Gid'
+                                  ? 'text-amber-700'
+                                  : 'text-slate-700'
+                          }`}
+                        >
+                          {acc.apType}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                        {debit > 0 ? formatNumber(debit) : '—'}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                        {credit > 0 ? formatNumber(credit) : '—'}
+                      </td>
+                      <td
+                        className={`px-3 py-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
+                          balance > 0
+                            ? 'text-emerald-700'
+                            : balance < 0
+                              ? 'text-rose-700'
+                              : 'text-slate-400'
+                        }`}
+                      >
+                        {balance !== 0 ? formatNumber(balance) : '0,00'}
+                      </td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap">
+                        {showDeleted ? (
+                          permissions.canEdit && (
+                            <button
+                              type="button"
+                              onClick={() => void handleRestore(acc)}
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50 rounded cursor-pointer"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Geri Al</span>
+                            </button>
+                          )
+                        ) : isConfirming ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void handleDelete(acc)}
+                              className="px-2 py-1 text-[11px] font-semibold bg-rose-600 text-white rounded hover:bg-rose-700 cursor-pointer"
+                            >
+                              Sil
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteCode(null)}
+                              className="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
+                            >
+                              İptal
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1">
+                            {permissions.canCreate && (
+                              <button
+                                type="button"
+                                title="Bu hesapla veri girişi yap"
+                                onClick={() => onQuickEntryForAccount(acc)}
+                                className="p-1.5 text-amber-700 hover:bg-amber-50 rounded cursor-pointer"
+                              >
+                                <ArrowRightCircle className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {permissions.canEdit && (
+                              <button
+                                type="button"
+                                title="Düzenle"
+                                onClick={() => openEditModal(acc)}
+                                className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {permissions.canDelete && (
+                              <button
+                                type="button"
+                                title="Sil / Kaldır"
+                                onClick={() => setConfirmDeleteCode(acc.code)}
+                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination Footer */}
+        <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-600 tabular-nums">
+          <div>
+            Toplam <strong>{filteredAccounts.length.toLocaleString('tr-TR')}</strong>{' '}
+            kayıttan{' '}
+            <strong>
+              {filteredAccounts.length === 0
+                ? 0
+                : (safePage - 1) * PAGE_SIZE + 1}
+              –{Math.min(safePage * PAGE_SIZE, filteredAccounts.length)}
+            </strong>{' '}
+            arası gösteriliyor
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="px-3 py-1.5 bg-white border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+            >
+              Önceki
+            </button>
+            <span className="px-2 font-medium text-slate-800">
+              Sayfa {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="px-3 py-1.5 bg-white border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+            >
+              Sonraki
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Add / Edit Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-xl w-full max-w-lg shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900">
+                {editingCode
+                  ? `Hesap Düzenle (${editingCode})`
+                  : 'Yeni Hesap Kartı Ekle'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-800 rounded cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={(e) => void handleSaveAccount(e)} className="p-5 space-y-4">
+              {formError && (
+                <div className="px-3 py-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    HESAP KODU *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    disabled={Boolean(editingCode)}
+                    maxLength={FIELD_LIMITS.chartCode}
+                    value={formCode}
+                    onChange={(e) => setFormCode(e.target.value)}
+                    placeholder="Örn: 120.A29"
+                    className="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    GRUP *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={FIELD_LIMITS.chartGroup}
+                    value={formGroup}
+                    onChange={(e) => setFormGroup(e.target.value)}
+                    placeholder="01"
+                    className="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    A/P TÜRÜ *
+                  </label>
+                  <select
+                    value={formApType}
+                    onChange={(e) =>
+                      setFormApType(e.target.value as ChartAccountAPType)
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  >
+                    {AP_OPTIONS.map((ap) => (
+                      <option key={ap} value={ap}>
+                        {ap}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  HESAP ADI *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={FIELD_LIMITS.chartName}
+                  value={formName}
+                  onChange={(e) => setFormName(e.target.value)}
+                  placeholder="Örn: ABC İnşaat Hafriyat Ltd."
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                />
+              </div>
+
+              <div className="relative">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  KISA_KODU (Ana Grup) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={FIELD_LIMITS.chartShortCode}
+                  value={formShortCode}
+                  onFocus={() => {
+                    setShortPickerOpen(true);
+                    setShortActiveIndex(0);
+                  }}
+                  onBlur={() => {
+                    window.setTimeout(() => setShortPickerOpen(false), 120);
+                  }}
+                  onChange={(e) => {
+                    setFormShortCode(e.target.value);
+                    setShortPickerOpen(true);
+                    setShortActiveIndex(0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setShortPickerOpen(true);
+                      setShortActiveIndex((prev) => {
+                        const next =
+                          filteredShortCodeOptions.length === 0
+                            ? 0
+                            : Math.min(filteredShortCodeOptions.length - 1, prev + 1);
+                        shortOptionRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+                        return next;
+                      });
+                    } else if (e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setShortPickerOpen(true);
+                      setShortActiveIndex((prev) => {
+                        const next = Math.max(0, prev - 1);
+                        shortOptionRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+                        return next;
+                      });
+                    } else if (e.key === 'Enter' && shortPickerOpen && filteredShortCodeOptions.length > 0) {
+                      e.preventDefault();
+                      const chosen =
+                        filteredShortCodeOptions[
+                          Math.min(shortActiveIndex, filteredShortCodeOptions.length - 1)
+                        ];
+                      if (chosen) {
+                        setFormShortCode(chosen[0]);
+                        setShortPickerOpen(false);
+                      }
+                    } else if (e.key === 'Escape' && shortPickerOpen) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setShortPickerOpen(false);
+                    }
+                  }}
+                  placeholder="Örn: 120 Alacaklar"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                />
+                {shortPickerOpen && filteredShortCodeOptions.length > 0 && (
+                  <div className="absolute left-0 right-0 top-full mt-1 z-20 bg-white border border-slate-300 rounded-lg shadow-xl max-h-44 overflow-y-auto divide-y divide-slate-100">
+                    {filteredShortCodeOptions.slice(0, 40).map(([sc, count], idx) => {
+                      const isActive = idx === Math.min(shortActiveIndex, filteredShortCodeOptions.length - 1);
+                      return (
+                        <button
+                          key={sc}
+                          ref={(el) => {
+                            shortOptionRefs.current[idx] = el;
+                          }}
+                          type="button"
+                          onMouseEnter={() => setShortActiveIndex(idx)}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setFormShortCode(sc);
+                            setShortPickerOpen(false);
+                          }}
+                          className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between cursor-pointer ${
+                            isActive ? 'bg-amber-100 text-slate-900 font-semibold' : 'hover:bg-amber-50 text-slate-700'
+                          }`}
+                        >
+                          <span className="truncate">{sc}</span>
+                          <span className="text-[10px] font-mono text-slate-400 shrink-0 ml-2">
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+                >
+                  İptal
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg disabled:opacity-50 cursor-pointer"
+                >
+                  {saving ? 'Kaydediliyor...' : 'Kaydet'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

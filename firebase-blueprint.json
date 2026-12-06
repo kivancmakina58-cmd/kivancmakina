@@ -1,0 +1,369 @@
+{
+  "entities": {
+    "Machine": {
+      "title": "Machine",
+      "description": "İş makinası tanımı, sınıflandırma, hisse oranı ve ortaklık dağılımı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "machineType": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "plateOrSerial": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "maintenance", "idle", "passive"] },
+        "hourlyRate": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "cins1": { "type": "string", "maxLength": 50 },
+        "cins2": { "type": "string", "maxLength": 50 },
+        "shareRate": { "type": "number" },
+        "seedKey": { "type": "string", "maxLength": 120 },
+        "isDeleted": { "type": "boolean" },
+        "partners": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "machineType", "plateOrSerial", "status", "hourlyRate", "notes", "partners", "createdAt", "updatedAt"]
+    },
+    "Cari": {
+      "title": "Cari",
+      "description": "Müşteri veya tedarikçi cari hesap kartı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "cariType": { "type": "string", "enum": ["customer", "supplier", "both"] },
+        "phone": { "type": "string", "maxLength": 30 },
+        "taxOffice": { "type": "string", "maxLength": 80 },
+        "taxNumber": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "cariType", "phone", "taxOffice", "taxNumber", "notes", "createdAt", "updatedAt"]
+    },
+    "PartnerSettlement": {
+      "title": "PartnerSettlement",
+      "description": "Araç ortaklarına yapılan kâr ödemesi veya ortaklardan alınan masraf tahsilatı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "machineId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "direction": { "type": "string", "enum": ["paid_to_partner", "received_from_partner"] },
+        "amount": { "type": "number" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "machineId", "partnerName", "direction", "amount", "accountId", "date", "description", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Nakit kasa veya banka hesabı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "accountType": { "type": "string", "enum": ["cash", "bank"] },
+        "bankName": { "type": "string", "maxLength": 80 },
+        "ibanLast4": { "type": "string", "maxLength": 32 },
+        "openingBalance": { "type": "number" },
+        "currentBalance": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "accountType", "bankName", "ibanLast4", "openingBalance", "currentBalance", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Peşin veya cari gelir, gider, virman ve cari tahsilat/ödeme kaydı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "txType": { "type": "string", "enum": ["income", "expense", "transfer", "cari_collection", "cari_payment"] },
+        "settlementMode": { "type": "string", "enum": ["cash_bank", "cari"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "targetAccountId": { "type": "string", "maxLength": 128 },
+        "cariId": { "type": "string", "maxLength": 128 },
+        "machineId": { "type": "string", "maxLength": 128 },
+        "counterparty": { "type": "string", "maxLength": 100 },
+        "isOfficial": { "type": "boolean" },
+        "invoiceNo": { "type": "string", "maxLength": 60 },
+        "vatRate": { "type": "number" },
+        "grossAmount": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "vatAmount": { "type": "number" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "txType", "settlementMode", "category", "accountId", "targetAccountId", "cariId", "machineId", "counterparty", "isOfficial", "invoiceNo", "vatRate", "grossAmount", "netAmount", "vatAmount", "date", "description", "createdAt", "updatedAt"]
+    },
+    "TaxPayment": {
+      "title": "TaxPayment",
+      "description": "Ödenen KDV veya Geçici Vergi tahakkuk/ödeme kaydı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taxType": { "type": "string", "enum": ["kdv", "gecici_vergi"] },
+        "periodLabel": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "amount": { "type": "number" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "receiptNo": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "taxType", "periodLabel", "amount", "accountId", "date", "receiptNo", "notes", "createdAt", "updatedAt"]
+    },
+    "CheckInstrument": {
+      "title": "CheckInstrument",
+      "description": "Alınan veya verilen çek/senet evrakı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "instrumentType": { "type": "string", "enum": ["check", "promissory_note"] },
+        "direction": { "type": "string", "enum": ["receivable", "payable"] },
+        "cariId": { "type": "string", "maxLength": 128 },
+        "partyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "bankName": { "type": "string", "maxLength": 80 },
+        "serialNumber": { "type": "string", "maxLength": 50 },
+        "amount": { "type": "number" },
+        "issueDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["portfolio", "collected", "paid", "endorsed", "bounced"] },
+        "machineId": { "type": "string", "maxLength": 128 },
+        "settledAccountId": { "type": "string", "maxLength": 128 },
+        "settledDate": { "type": "string", "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "instrumentType", "direction", "partyName", "bankName", "serialNumber", "amount", "issueDate", "dueDate", "status", "machineId", "settledAccountId", "settledDate", "notes", "createdAt", "updatedAt"]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "Vadeli makine veya işletme kredisi.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "bankName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "machineId": { "type": "string", "maxLength": 128 },
+        "principalAmount": { "type": "number" },
+        "totalRepayment": { "type": "number" },
+        "installmentCount": { "type": "number" },
+        "paidCount": { "type": "number" },
+        "monthlyAmount": { "type": "number" },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "bankName", "machineId", "principalAmount", "totalRepayment", "installmentCount", "paidCount", "monthlyAmount", "startDate", "status", "createdAt", "updatedAt"]
+    },
+    "LoanInstallment": {
+      "title": "LoanInstallment",
+      "description": "Vadeli kredi taksit satırı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "loanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "installmentNo": { "type": "number" },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid"] },
+        "paidDate": { "type": "string", "maxLength": 10 },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "loanId", "installmentNo", "dueDate", "amount", "status", "paidDate", "accountId", "createdAt", "updatedAt"]
+    },
+    "SubUserGrant": {
+      "title": "SubUserGrant",
+      "description": "Alt kullanıcı tanımı, görev yetkileri ve erişebileceği sayfalar.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "idPrefix": { "type": "string", "maxLength": 16 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "allowedTabs": { "type": "array" },
+        "allowedReports": { "type": "array" },
+        "canCreate": { "type": "boolean" },
+        "canEdit": { "type": "boolean" },
+        "canDelete": { "type": "boolean" },
+        "canExportPdf": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "displayName", "roleTitle", "status", "allowedTabs", "canCreate", "canEdit", "canDelete", "canExportPdf", "notes", "createdAt", "updatedAt"]
+    },
+    "Personnel": {
+      "title": "Personnel",
+      "description": "Şirket personeli, operatör veya şoför kartı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "tcNo": { "type": "string", "maxLength": 20 },
+        "assignedMachineId": { "type": "string", "maxLength": 128 },
+        "monthlySalary": { "type": "number" },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fullName", "roleTitle", "phone", "tcNo", "assignedMachineId", "monthlySalary", "startDate", "status", "notes", "createdAt", "updatedAt"]
+    },
+    "PersonnelTransaction": {
+      "title": "PersonnelTransaction",
+      "description": "Personel maaş tahakkuku, ödeme, avans, prim ve kesinti hareketi.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "personnelId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "txKind": { "type": "string", "enum": ["salary_accrual", "salary_payment", "advance", "bonus", "deduction"] },
+        "amount": { "type": "number" },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "machineId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "periodLabel": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "personnelId", "txKind", "amount", "accountId", "machineId", "date", "periodLabel", "description", "createdAt", "updatedAt"]
+    },
+    "ChartAccount": {
+      "title": "ChartAccount",
+      "description": "Tekdüzen hesap planı hesabı (hsp.txt bazlı özel ekleme veya güncelleme kaydı).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "group": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "shortCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "apType": { "type": "string", "enum": ["Aktif", "Pasif", "Z Sermaye", "Gel/Gid"] },
+        "isDeleted": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "name", "group", "shortCode", "apType", "isDeleted", "isCustom", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Otomatik artan fiş ID'li çok satırlı muhasebe fişi hareket satırı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entryNo": { "type": "number" },
+        "idPrefix": { "type": "string", "maxLength": 16 },
+        "lineOrder": { "type": "number" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "period": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
+        "docNo": { "type": "string", "maxLength": 60 },
+        "accountCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "accountName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ba": { "type": "string", "enum": ["Borç", "Alacak"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "machine": { "type": "string", "maxLength": 100 },
+        "baseAmount": { "type": "number" },
+        "vatAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 10 },
+        "subUnit": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "entryNo", "date", "docNo", "accountCode", "accountName", "ba", "description", "machine", "baseAmount", "vatAmount", "totalAmount", "dueDate", "subUnit", "createdAt", "updatedAt"]
+    },
+    "WorkspaceSetting": {
+      "title": "WorkspaceSetting",
+      "description": "Çalışma alanı ana yönetici ayarları ve ana yönetici Evrak ID başlığı.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mainOwnerIdPrefix": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mainOwnerIdPrefix", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/machines/{machineId}": {
+      "schema": { "$ref": "#/entities/Machine" },
+      "description": "İş makinaları ve ortaklık hisseleri"
+    },
+    "/caris/{cariId}": {
+      "schema": { "$ref": "#/entities/Cari" },
+      "description": "Müşteri ve tedarikçi cari hesap kartları"
+    },
+    "/partnerSettlements/{settlementId}": {
+      "schema": { "$ref": "#/entities/PartnerSettlement" },
+      "description": "Ortak hak ediş ödemeleri ve tahsilatları"
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "Kasa ve banka hesapları"
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Peşin ve cari gelir, gider, virman ve cari tahsilat işlemleri"
+    },
+    "/taxPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/TaxPayment" },
+      "description": "KDV ve Geçici Vergi ödeme kayıtları"
+    },
+    "/checks/{checkId}": {
+      "schema": { "$ref": "#/entities/CheckInstrument" },
+      "description": "Alınan ve verilen çek/senetler"
+    },
+    "/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Vadeli kredi tanımları"
+    },
+    "/loanInstallments/{installmentId}": {
+      "schema": { "$ref": "#/entities/LoanInstallment" },
+      "description": "Vadeli kredi taksit planı satırları"
+    },
+    "/subUserGrants/{grantId}": {
+      "schema": { "$ref": "#/entities/SubUserGrant" },
+      "description": "Alt kullanıcı e-posta bazlı görev ve sayfa yetkileri"
+    },
+    "/personnel/{personnelId}": {
+      "schema": { "$ref": "#/entities/Personnel" },
+      "description": "Personel, operatör ve şoför sicil kartları"
+    },
+    "/personnelTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/PersonnelTransaction" },
+      "description": "Personel maaş tahakkuk, ödeme, avans ve kesinti hareketleri"
+    },
+    "/chartAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/ChartAccount" },
+      "description": "Hesap planı özel ekleme, düzenleme ve gizleme kayıtları"
+    },
+    "/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Otomatik artan ID'li veri girişi hareket kayıtları"
+    },
+    "/workspaceSettings/{settingsId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSetting" },
+      "description": "Ana yönetici çalışma alanı ayarları ve ID başlığı"
+    }
+  }
+}
