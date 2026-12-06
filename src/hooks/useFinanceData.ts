@@ -860,12 +860,14 @@ export function useFinanceData(
         ownerId: uid ?? '',
         isDeleted: false,
         isCustom: false,
+        isSelectable: seed.isSelectable !== false,
         isPersisted: false,
       });
     }
     for (const custom of rawChartAccounts) {
       mergedMap.set(custom.code, {
         ...custom,
+        isSelectable: custom.isSelectable !== false,
         isPersisted: true,
       });
     }

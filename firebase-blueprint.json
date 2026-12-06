@@ -259,6 +259,7 @@
         "apType": { "type": "string", "enum": ["Aktif", "Pasif", "Z Sermaye", "Gel/Gid"] },
         "isDeleted": { "type": "boolean" },
         "isCustom": { "type": "boolean" },
+        "isSelectable": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

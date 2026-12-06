@@ -585,6 +585,7 @@ export interface ChartAccountSeed {
   group: string;
   shortCode: string;
   apType: ChartAccountAPType;
+  isSelectable?: boolean;
 }
 
 export interface ChartAccount extends ChartAccountSeed {
@@ -592,6 +593,7 @@ export interface ChartAccount extends ChartAccountSeed {
   ownerId: string;
   isDeleted: boolean;
   isCustom: boolean;
+  isSelectable?: boolean;
   isPersisted?: boolean;
   createdAt?: unknown;
   updatedAt?: unknown;

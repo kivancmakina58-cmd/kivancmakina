@@ -484,7 +484,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'ownerId', 'code', 'name', 'group', 'shortCode',
-          'apType', 'isDeleted', 'isCustom', 'createdAt', 'updatedAt'
+          'apType', 'isDeleted', 'isCustom', 'isSelectable', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.ownerId)
         && data.code is string && data.code.size() >= 1 && data.code.size() <= 24
@@ -494,6 +494,7 @@ service cloud.firestore {
         && data.apType in ['Aktif', 'Pasif', 'Z Sermaye', 'Gel/Gid']
         && data.isDeleted is bool
         && data.isCustom is bool
+        && (!('isSelectable' in data) || data.isSelectable is bool)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -934,7 +935,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'group', 'shortCode', 'apType', 'isDeleted', 'isCustom', 'updatedAt'
+          'name', 'group', 'shortCode', 'apType', 'isDeleted', 'isCustom', 'isSelectable', 'updatedAt'
         ]);
       allow delete: if isValidId(accountId) && canDeleteWorkspace(existing().ownerId);
     }

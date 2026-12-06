@@ -2,13 +2,18 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
   increment,
+  type WriteBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { DEFAULT_CHART_OF_ACCOUNTS } from '../data/defaultChartOfAccounts';
 import {
   addMonthsISO,
   buildChartAccountDocId,
@@ -2033,6 +2038,7 @@ export async function upsertChartAccount(
     apType: ChartAccountAPType;
     isDeleted?: boolean;
     isCustom?: boolean;
+    isSelectable?: boolean;
   },
 ) {
   const cleanCode = sanitizeStr(input.code, FIELD_LIMITS.chartCode);
@@ -2052,6 +2058,7 @@ export async function upsertChartAccount(
         apType: input.apType,
         isDeleted: Boolean(input.isDeleted),
         isCustom: input.isCustom ?? true,
+        isSelectable: input.isSelectable !== false,
         updatedAt: serverTimestamp(),
       });
     } else {
@@ -2066,6 +2073,7 @@ export async function upsertChartAccount(
         apType: input.apType,
         isDeleted: Boolean(input.isDeleted),
         isCustom: input.isCustom ?? true,
+        isSelectable: input.isSelectable !== false,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -2094,6 +2102,7 @@ export async function deleteChartAccount(
         apType: account.apType,
         isDeleted: true,
         isCustom: false,
+        isSelectable: account.isSelectable !== false,
       });
     } else {
       const batch = writeBatch(db);
@@ -2113,6 +2122,7 @@ export async function importChartAccountsBatch(
     group: string;
     shortCode: string;
     apType: ChartAccountAPType;
+    isSelectable?: boolean;
   }[],
   existingPersistedIds: Set<string>,
 ) {
@@ -2139,6 +2149,7 @@ export async function importChartAccountsBatch(
           apType: row.apType,
           isDeleted: false,
           isCustom: true,
+          isSelectable: row.isSelectable !== false,
           updatedAt: serverTimestamp(),
         };
         if (existingPersistedIds.has(docId)) {
@@ -2158,6 +2169,87 @@ export async function importChartAccountsBatch(
     return count;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'chartAccounts/batch-import');
+    return 0;
+  }
+}
+
+export async function deleteAllChartAccounts(ownerId: string): Promise<number> {
+  const CHUNK_SIZE = 350;
+  const seedByCode = new Map(
+    DEFAULT_CHART_OF_ACCOUNTS.map((s) => [s.code, s]),
+  );
+
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'chartAccounts'), where('ownerId', '==', ownerId)),
+    );
+
+    const existingById = new Map<string, Record<string, unknown>>();
+    for (const d of snap.docs) {
+      existingById.set(d.id, d.data() as Record<string, unknown>);
+    }
+
+    const ops: ((batch: WriteBatch) => void)[] = [];
+
+    for (const [docId, data] of existingById.entries()) {
+      const code = typeof data.code === 'string' ? data.code : '';
+      if (seedByCode.has(code)) {
+        if (!data.isDeleted) {
+          ops.push((batch) => {
+            batch.update(doc(db, 'chartAccounts', docId), {
+              isDeleted: true,
+              isCustom: false,
+              updatedAt: serverTimestamp(),
+            });
+          });
+        }
+      } else {
+        ops.push((batch) => {
+          batch.delete(doc(db, 'chartAccounts', docId));
+        });
+      }
+    }
+
+    for (const seed of DEFAULT_CHART_OF_ACCOUNTS) {
+      const docId = buildChartAccountDocId(ownerId, seed.code);
+      if (existingById.has(docId)) continue;
+      const cleanCode = sanitizeStr(seed.code, FIELD_LIMITS.chartCode);
+      const cleanName = sanitizeStr(seed.name, FIELD_LIMITS.chartName);
+      if (!cleanCode || !cleanName) continue;
+      ops.push((batch) => {
+        batch.set(doc(db, 'chartAccounts', docId), {
+          ownerId,
+          code: cleanCode,
+          name: cleanName,
+          group:
+            sanitizeStr(seed.group || '01', FIELD_LIMITS.chartGroup) || '01',
+          shortCode:
+            sanitizeStr(
+              seed.shortCode || cleanCode,
+              FIELD_LIMITS.chartShortCode,
+            ) || cleanCode,
+          apType: seed.apType,
+          isDeleted: true,
+          isCustom: false,
+          isSelectable: true,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      });
+    }
+
+    for (let offset = 0; offset < ops.length; offset += CHUNK_SIZE) {
+      const chunk = ops.slice(offset, offset + CHUNK_SIZE);
+      const batch = writeBatch(db);
+      for (const op of chunk) {
+        op(batch);
+      }
+      await batch.commit();
+    }
+
+    return ops.length;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, 'chartAccounts/delete-all');
     return 0;
   }
 }

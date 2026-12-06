@@ -574,6 +574,10 @@ export function DataEntryView({
   // Pre-fill from Hesap Planı into first empty line (or append a new line)
   useEffect(() => {
     if (!prefilledAccount) return;
+    if (prefilledAccount.isSelectable === false) {
+      onClearPrefilledAccount();
+      return;
+    }
     const suggestedBa: JournalBA =
       prefilledAccount.code.startsWith('600') || prefilledAccount.apType === 'Pasif'
         ? 'Alacak'
@@ -638,12 +642,22 @@ export function DataEntryView({
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
   }, [journalEntries]);
 
+  const selectableChartAccounts = useMemo(
+    () => chartAccounts.filter((acc) => acc.isSelectable !== false),
+    [chartAccounts],
+  );
+
+  const selectableChartAccountsByCode = useMemo(
+    () => new Map(selectableChartAccounts.map((acc) => [acc.code, acc])),
+    [selectableChartAccounts],
+  );
+
   const accountPickerMatches = useMemo(() => {
     if (!pickerState || pickerState.kind !== 'account') return [];
     const q = pickerState.query.trim().toLocaleLowerCase('tr');
-    if (!q) return chartAccounts.slice(0, 40);
+    if (!q) return selectableChartAccounts.slice(0, 40);
     const out: ChartAccount[] = [];
-    for (const acc of chartAccounts) {
+    for (const acc of selectableChartAccounts) {
       const hay = `${acc.code} ${acc.name} ${acc.shortCode}`.toLocaleLowerCase('tr');
       if (hay.includes(q)) {
         out.push(acc);
@@ -651,7 +665,7 @@ export function DataEntryView({
       }
     }
     return out;
-  }, [chartAccounts, pickerState]);
+  }, [selectableChartAccounts, pickerState]);
 
   const machinePickerMatches = useMemo(() => {
     if (
@@ -858,7 +872,7 @@ export function DataEntryView({
     val: string,
     el: HTMLInputElement,
   ) {
-    const exact = chartAccountsByCode.get(val.trim());
+    const exact = selectableChartAccountsByCode.get(val.trim());
     updateLine(line.key, {
       accountCode: val,
       accountName: exact ? exact.name : line.accountName,
@@ -1160,6 +1174,32 @@ export function DataEntryView({
       if (!l.accountCode.trim() || !l.accountName.trim()) {
         setFormWarning(`${rowNum}. satırda Hesap Kodu ve Hesap Adı seçilmelidir.`);
         return;
+      }
+      const matchedChartAcc =
+        chartAccountsByCode.get(l.accountCode.trim()) ??
+        chartAccounts.find(
+          (a) =>
+            a.name.trim().toLowerCase() === l.accountName.trim().toLowerCase(),
+        );
+      if (matchedChartAcc && matchedChartAcc.isSelectable === false) {
+        const originalLines =
+          editingVoucher !== null
+            ? entriesByVoucherKey.get(
+                getVoucherKey(editingVoucher.entryNo, editingVoucher.idPrefix),
+              ) ?? []
+            : [];
+        const wasOriginalLineAccount = originalLines.some(
+          (orig) =>
+            orig.accountCode.trim() === matchedChartAcc.code &&
+            orig.accountName.trim().toLowerCase() ===
+              l.accountName.trim().toLowerCase(),
+        );
+        if (!wasOriginalLineAccount) {
+          setFormWarning(
+            `Uyarı: ${rowNum}. satırdaki "${matchedChartAcc.code} - ${matchedChartAcc.name}" hesabı "Seçilemez" grubunda olduğu için hareketlerde seçilemez.`,
+          );
+          return;
+        }
       }
       if (isGroup05Account(l.accountCode, l.accountName) && !l.dueDate.trim()) {
         setFormWarning(

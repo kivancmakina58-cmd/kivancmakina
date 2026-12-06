@@ -260,6 +260,7 @@ function sanitizeChartAccounts(raw: unknown): {
       apType,
       isDeleted: Boolean(rec.isDeleted),
       isCustom: rec.isCustom !== undefined ? Boolean(rec.isCustom) : true,
+      isSelectable: rec.isSelectable !== undefined ? Boolean(rec.isSelectable) : true,
       isPersisted: Boolean(rec.isPersisted),
     });
   }
@@ -860,6 +861,7 @@ export async function restoreAccountingBackup(params: {
               apType: acc.apType,
               isDeleted: Boolean(acc.isDeleted),
               isCustom: Boolean(acc.isCustom),
+              isSelectable: acc.isSelectable !== false,
               updatedAt: serverTimestamp(),
             });
           });
@@ -871,7 +873,8 @@ export async function restoreAccountingBackup(params: {
             seedMatch.shortCode !== acc.shortCode ||
             seedMatch.apType !== acc.apType ||
             Boolean(acc.isDeleted) ||
-            Boolean(acc.isCustom);
+            Boolean(acc.isCustom) ||
+            acc.isSelectable === false;
           if (differsFromSeed) {
             ops.push((batch) => {
               batch.set(doc(db, 'chartAccounts', docId), {
@@ -883,6 +886,7 @@ export async function restoreAccountingBackup(params: {
                 apType: acc.apType,
                 isDeleted: Boolean(acc.isDeleted),
                 isCustom: Boolean(acc.isCustom),
+                isSelectable: acc.isSelectable !== false,
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
               });

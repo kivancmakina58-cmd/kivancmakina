@@ -18,7 +18,6 @@ import {
 } from '../lib/firestoreActions';
 import {
   formatNumber,
-  parseTsvChartText,
   sanitizeStr,
 } from '../lib/format';
 import type { AccountBalanceStat } from '../hooks/useFinanceData';
@@ -60,6 +59,9 @@ export function ChartOfAccountsView({
   const [search, setSearch] = useState('');
   const [shortCodeFilter, setShortCodeFilter] = useState('ALL');
   const [apFilter, setApFilter] = useState<'ALL' | ChartAccountAPType>('ALL');
+  const [selectableFilter, setSelectableFilter] = useState<
+    'ALL' | 'selectable' | 'non_selectable'
+  >('ALL');
   const [groupFilter, setGroupFilter] = useState('ALL');
   const [onlyWithActivity, setOnlyWithActivity] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
@@ -72,7 +74,9 @@ export function ChartOfAccountsView({
   const [formGroup, setFormGroup] = useState('01');
   const [formShortCode, setFormShortCode] = useState('');
   const [formApType, setFormApType] = useState<ChartAccountAPType>('Aktif');
+  const [formIsSelectable, setFormIsSelectable] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [togglingCode, setTogglingCode] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
   const [confirmDeleteCode, setConfirmDeleteCode] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -117,6 +121,12 @@ export function ChartOfAccountsView({
       if (apFilter !== 'ALL' && acc.apType !== apFilter) {
         return false;
       }
+      if (selectableFilter === 'selectable' && acc.isSelectable === false) {
+        return false;
+      }
+      if (selectableFilter === 'non_selectable' && acc.isSelectable !== false) {
+        return false;
+      }
       if (groupFilter !== 'ALL' && acc.group !== groupFilter) {
         return false;
       }
@@ -134,6 +144,7 @@ export function ChartOfAccountsView({
     search,
     shortCodeFilter,
     apFilter,
+    selectableFilter,
     groupFilter,
     onlyWithActivity,
     accountBalancesByCode,
@@ -148,11 +159,15 @@ export function ChartOfAccountsView({
 
   const summaryStats = useMemo(() => {
     let customCount = 0;
+    let selectableCount = 0;
+    let nonSelectableCount = 0;
     let activeMovementCount = 0;
     let totalDebit = 0;
     let totalCredit = 0;
     for (const acc of chartAccounts) {
       if (acc.isCustom) customCount += 1;
+      if (acc.isSelectable === false) nonSelectableCount += 1;
+      else selectableCount += 1;
       const stat = accountBalancesByCode.get(acc.code);
       if (stat && stat.entryCount > 0) {
         activeMovementCount += 1;
@@ -163,6 +178,8 @@ export function ChartOfAccountsView({
     return {
       total: chartAccounts.length,
       customCount,
+      selectableCount,
+      nonSelectableCount,
       activeMovementCount,
       totalDebit,
       totalCredit,
@@ -177,6 +194,7 @@ export function ChartOfAccountsView({
     setFormGroup('01');
     setFormShortCode(shortCodeFilter !== 'ALL' ? shortCodeFilter : '120 Alacaklar');
     setFormApType('Aktif');
+    setFormIsSelectable(selectableFilter === 'non_selectable' ? false : true);
     setFormError('');
     setModalOpen(true);
   }
@@ -189,6 +207,7 @@ export function ChartOfAccountsView({
     setFormGroup(acc.group);
     setFormShortCode(acc.shortCode);
     setFormApType(acc.apType);
+    setFormIsSelectable(acc.isSelectable !== false);
     setFormError('');
     setModalOpen(true);
   }
@@ -228,6 +247,7 @@ export function ChartOfAccountsView({
         apType: formApType,
         isDeleted: false,
         isCustom: true,
+        isSelectable: formIsSelectable,
       });
       setModalOpen(false);
       onToast(
@@ -272,20 +292,199 @@ export function ChartOfAccountsView({
       apType: acc.apType,
       isDeleted: false,
       isCustom: false,
+      isSelectable: acc.isSelectable !== false,
     });
     onToast(`${acc.code} hesabı tekrar etkinleştirildi.`);
   }
 
-  async function handleImportTxt(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleToggleSelectable(acc: ChartAccount) {
+    if (!permissions.canEdit || togglingCode) return;
+    const nextSelectable = acc.isSelectable === false;
+    setTogglingCode(acc.code);
+    try {
+      await upsertChartAccount(ownerId, {
+        code: acc.code,
+        name: acc.name,
+        group: acc.group,
+        shortCode: acc.shortCode,
+        apType: acc.apType,
+        isDeleted: false,
+        isCustom: true,
+        isSelectable: nextSelectable,
+      });
+      onToast(
+        `${acc.code} hesabı "${nextSelectable ? 'Seçilebilir' : 'Seçilemez'}" grubuna alındı.`,
+      );
+    } catch {
+      onToast('Hesap seçim grubu güncellenemedi.');
+    } finally {
+      setTogglingCode(null);
+    }
+  }
+
+  function normalizeExcelApType(rawAp: string): ChartAccountAPType {
+    const trimmed = rawAp.trim();
+    if (
+      trimmed === 'Aktif' ||
+      trimmed === 'Pasif' ||
+      trimmed === 'Z Sermaye' ||
+      trimmed === 'Gel/Gid'
+    ) {
+      return trimmed;
+    }
+    const lower = trimmed.toLocaleLowerCase('tr');
+    if (lower.includes('gel') || lower.includes('gid')) return 'Gel/Gid';
+    if (lower.includes('sermaye')) return 'Z Sermaye';
+    if (lower.includes('pasif')) return 'Pasif';
+    return 'Aktif';
+  }
+
+  function normalizeExcelSelectable(rawVal: string): boolean {
+    const lower = rawVal.trim().toLocaleLowerCase('tr');
+    if (!lower) return true;
+    if (
+      lower === 'seçilemez' ||
+      lower === 'secilemez' ||
+      lower === 'hayır' ||
+      lower === 'hayir' ||
+      lower === 'pasif' ||
+      lower === 'false' ||
+      lower === '0' ||
+      lower === 'no'
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  async function handleImportExcel(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file || !permissions.canCreate) return;
     setImporting(true);
     try {
-      const text = await file.text();
-      const parsed = parseTsvChartText(text);
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const firstSheetName = wb.SheetNames[0];
+      const firstSheet = firstSheetName ? wb.Sheets[firstSheetName] : undefined;
+      if (!firstSheet) {
+        onToast('Excel dosyasında geçerli sayfa bulunamadı.');
+        return;
+      }
+
+      const matrix = XLSX.utils.sheet_to_json<unknown[]>(firstSheet, {
+        header: 1,
+        defval: '',
+      });
+      const nonEmptyRows = matrix.filter((row) =>
+        Array.isArray(row) &&
+        row.some((cell) => String(cell ?? '').trim().length > 0),
+      );
+      if (nonEmptyRows.length === 0) {
+        onToast('Excel dosyasında geçerli hesap planı satırı bulunamadı.');
+        return;
+      }
+
+      const cleanCell = (val: unknown) =>
+        String(val ?? '')
+          .replace(/\u00A0/g, ' ')
+          .trim();
+
+      const headerCandidates = nonEmptyRows[0].map((c) =>
+        cleanCell(c).toLocaleUpperCase('tr'),
+      );
+      const isHeaderRow = headerCandidates.some(
+        (h) =>
+          h === 'HESAP KODU' ||
+          h === 'HESAP ADI' ||
+          h === 'KOD' ||
+          h === 'KODU' ||
+          h === 'CODE' ||
+          h === 'KISA_KODU' ||
+          h === 'A/P' ||
+          h.startsWith('HESAP K') ||
+          h.startsWith('HESAP A'),
+      );
+
+      let codeIdx = 0;
+      let nameIdx = 1;
+      let groupIdx = 2;
+      let shortCodeIdx = 3;
+      let apIdx = 4;
+      let selectableIdx = -1;
+      let startRow = 0;
+
+      if (isHeaderRow) {
+        startRow = 1;
+        const findCol = (...targets: string[]) =>
+          headerCandidates.findIndex((h) =>
+            targets.some((t) => h === t || h.startsWith(t)),
+          );
+        const detectedCode = findCol('HESAP KODU', 'HESAP_KODU', 'HESAP K', 'KODU', 'KOD', 'CODE');
+        const detectedName = findCol('HESAP ADI', 'HESAP_ADI', 'HESAP A', 'ADI', 'AD', 'NAME');
+        const detectedGroup = findCol('GRUP KODU', 'GRUP', 'GROUP');
+        const detectedShort = findCol('KISA_KODU', 'KISA KODU', 'KISA_KOD', 'KISA KOD', 'ANA GRUP', 'SHORT');
+        const detectedAp = findCol('A/P TÜRÜ', 'A/P TURU', 'A/P', 'AP', 'TÜR', 'TUR');
+        const detectedSelectable = findCol(
+          'SEÇİM GRUBU',
+          'SECIM GRUBU',
+          'SEÇİM DURUMU',
+          'SECIM DURUMU',
+          'SEÇİLEBİLİR',
+          'SECILEBILIR',
+          'SEÇİM',
+          'SECIM',
+        );
+
+        if (detectedCode !== -1) codeIdx = detectedCode;
+        if (detectedName !== -1) nameIdx = detectedName;
+        if (detectedGroup !== -1) groupIdx = detectedGroup;
+        if (detectedShort !== -1) shortCodeIdx = detectedShort;
+        if (detectedAp !== -1) apIdx = detectedAp;
+        if (detectedSelectable !== -1) selectableIdx = detectedSelectable;
+      } else {
+        selectableIdx = 5;
+      }
+
+      const deduped = new Map<
+        string,
+        {
+          code: string;
+          name: string;
+          group: string;
+          shortCode: string;
+          apType: ChartAccountAPType;
+          isSelectable: boolean;
+        }
+      >();
+
+      for (let i = startRow; i < nonEmptyRows.length; i++) {
+        const row = nonEmptyRows[i];
+        const code = sanitizeStr(cleanCell(row[codeIdx]), FIELD_LIMITS.chartCode);
+        const name = sanitizeStr(cleanCell(row[nameIdx]), FIELD_LIMITS.chartName);
+        if (!code || !name) continue;
+
+        const rawGroup = groupIdx >= 0 ? cleanCell(row[groupIdx]) : '';
+        const rawShort = shortCodeIdx >= 0 ? cleanCell(row[shortCodeIdx]) : '';
+        const rawAp = apIdx >= 0 ? cleanCell(row[apIdx]) : '';
+        const rawSelectable = selectableIdx >= 0 ? cleanCell(row[selectableIdx]) : '';
+
+        const group =
+          sanitizeStr(rawGroup || '01', FIELD_LIMITS.chartGroup) || '01';
+        const shortCode =
+          sanitizeStr(
+            rawShort || code.split('.')[0] || 'Genel',
+            FIELD_LIMITS.chartShortCode,
+          ) || 'Genel';
+        const apType = normalizeExcelApType(rawAp);
+        const isSelectable = normalizeExcelSelectable(rawSelectable);
+
+        deduped.set(code, { code, name, group, shortCode, apType, isSelectable });
+      }
+
+      const parsed = Array.from(deduped.values());
       if (parsed.length === 0) {
-        onToast('Dosyada geçerli hesap planı satırı bulunamadı.');
+        onToast('Excel dosyasında geçerli hesap planı satırı bulunamadı.');
         return;
       }
       const count = await importChartAccountsBatch(
@@ -293,9 +492,9 @@ export function ChartOfAccountsView({
         parsed,
         persistedChartAccountIds,
       );
-      onToast(`${count} hesap planı satırı içe aktarıldı.`);
+      onToast(`${count} hesap planı satırı Excel dosyasından içe aktarıldı.`);
     } catch {
-      onToast('Hesap planı dosyası okunamadı.');
+      onToast('Excel dosyası okunamadı.');
     } finally {
       setImporting(false);
     }
@@ -310,6 +509,7 @@ export function ChartOfAccountsView({
         GRUP: acc.group,
         KISA_KODU: acc.shortCode,
         'A/P': acc.apType,
+        'SEÇİM GRUBU': acc.isSelectable === false ? 'Seçilemez' : 'Seçilebilir',
         'BORÇ TOPLAM': stat?.debit ?? 0,
         'ALACAK TOPLAM': stat?.credit ?? 0,
         BAKİYE: stat?.balance ?? 0,
@@ -332,6 +532,14 @@ export function ChartOfAccountsView({
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
             <span>{summaryStats.total.toLocaleString('tr-TR')} Aktif Hesap</span>
             <span aria-hidden="true">·</span>
+            <span className="text-emerald-700 font-medium">
+              {summaryStats.selectableCount.toLocaleString('tr-TR')} Seçilebilir
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-rose-700 font-medium">
+              {summaryStats.nonSelectableCount.toLocaleString('tr-TR')} Seçilemez
+            </span>
+            <span aria-hidden="true">·</span>
             <span>{shortCodeOptions.length} Ana Grup</span>
             <span aria-hidden="true">·</span>
             <span>{summaryStats.activeMovementCount} Hareketli Hesap</span>
@@ -352,8 +560,8 @@ export function ChartOfAccountsView({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".txt,.tsv,.csv"
-                onChange={(e) => void handleImportTxt(e)}
+                accept=".xlsx,.xls,.csv"
+                onChange={(e) => void handleImportExcel(e)}
                 className="hidden"
               />
               <button
@@ -363,7 +571,7 @@ export function ChartOfAccountsView({
                 className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>{importing ? 'Aktarılıyor...' : 'TXT İçe Aktar'}</span>
+                <span>{importing ? 'Aktarılıyor...' : 'Excel İçe Aktar'}</span>
               </button>
             </>
           )}
@@ -445,24 +653,62 @@ export function ChartOfAccountsView({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
-            {(['ALL', ...AP_OPTIONS] as const).map((ap) => (
-              <button
-                key={ap}
-                type="button"
-                onClick={() => {
-                  setApFilter(ap);
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  apFilter === ap
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {ap === 'ALL' ? 'Tümü' : ap}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+              {(['ALL', ...AP_OPTIONS] as const).map((ap) => (
+                <button
+                  key={ap}
+                  type="button"
+                  onClick={() => {
+                    setApFilter(ap);
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    apFilter === ap
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {ap === 'ALL' ? 'Tümü' : ap}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+              {(
+                [
+                  { id: 'ALL', label: 'Tüm Seçim Grupları' },
+                  {
+                    id: 'selectable',
+                    label: `Seçilebilir (${summaryStats.selectableCount})`,
+                  },
+                  {
+                    id: 'non_selectable',
+                    label: `Seçilemez (${summaryStats.nonSelectableCount})`,
+                  },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectableFilter(opt.id);
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    selectableFilter === opt.id
+                      ? opt.id === 'selectable'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : opt.id === 'non_selectable'
+                          ? 'bg-rose-600 text-white shadow-sm'
+                          : 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
@@ -518,6 +764,9 @@ export function ChartOfAccountsView({
                 <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-24">
                   A/P
                 </th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-32 text-center">
+                  SEÇİM GRUBU
+                </th>
                 <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
                   BORÇ
                 </th>
@@ -536,7 +785,7 @@ export function ChartOfAccountsView({
               {pagedAccounts.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={10}
                     className="px-4 py-12 text-center text-slate-500"
                   >
                     Filtreye uygun hesap bulunamadı.
@@ -549,17 +798,22 @@ export function ChartOfAccountsView({
                   const credit = stat?.credit ?? 0;
                   const balance = stat?.balance ?? 0;
                   const isConfirming = confirmDeleteCode === acc.code;
+                  const isSelectable = acc.isSelectable !== false;
 
                   return (
                     <tr
                       key={acc.code}
-                      className="hover:bg-slate-50/80 transition-colors"
+                      className={`hover:bg-slate-50/80 transition-colors ${
+                        !isSelectable ? 'bg-slate-50/60' : ''
+                      }`}
                     >
                       <td className="px-3 py-2 font-mono font-semibold text-slate-900 whitespace-nowrap tabular-nums">
                         {acc.code}
                       </td>
                       <td className="px-3 py-2 text-slate-800 font-medium">
-                        <span>{acc.name}</span>
+                        <span className={!isSelectable ? 'text-slate-500' : ''}>
+                          {acc.name}
+                        </span>
                         {acc.isCustom && (
                           <span className="ml-2 text-[11px] text-amber-700 font-normal">
                             · Özel
@@ -586,6 +840,37 @@ export function ChartOfAccountsView({
                         >
                           {acc.apType}
                         </span>
+                      </td>
+                      <td className="px-3 py-2 text-center whitespace-nowrap">
+                        {permissions.canEdit && !showDeleted ? (
+                          <button
+                            type="button"
+                            disabled={togglingCode === acc.code}
+                            onClick={() => void handleToggleSelectable(acc)}
+                            title={
+                              isSelectable
+                                ? 'Tıklayarak "Seçilemez" grubuna alın'
+                                : 'Tıklayarak "Seçilebilir" grubuna alın'
+                            }
+                            className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
+                              isSelectable
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                            }`}
+                          >
+                            {isSelectable ? 'Seçilebilir' : 'Seçilemez'}
+                          </button>
+                        ) : (
+                          <span
+                            className={`inline-block px-2.5 py-1 text-[11px] font-semibold rounded-md border ${
+                              isSelectable
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                            }`}
+                          >
+                            {isSelectable ? 'Seçilebilir' : 'Seçilemez'}
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                         {debit > 0 ? formatNumber(debit) : '—'}
@@ -635,7 +920,7 @@ export function ChartOfAccountsView({
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1">
-                            {permissions.canCreate && (
+                            {permissions.canCreate && isSelectable && (
                               <button
                                 type="button"
                                 title="Bu hesapla veri girişi yap"
@@ -902,6 +1187,39 @@ export function ChartOfAccountsView({
                     })}
                   </div>
                 )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  HAREKET SEÇİM GRUBU *
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFormIsSelectable(true)}
+                    className={`px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                      formIsSelectable
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    Seçilebilir
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormIsSelectable(false)}
+                    className={`px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                      !formIsSelectable
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    Seçilemez
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Hareketler sayfasında hesap seçilirken yalnızca &quot;Seçilebilir&quot; gruptaki hesaplar listelenir.
+                </p>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
