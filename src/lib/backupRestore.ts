@@ -407,7 +407,7 @@ function sanitizeSettings(raw: unknown): ParsedBackupSettings | null {
       const rawTabs = Array.isArray(g.allowedTabs)
         ? g.allowedTabs
             .map((t) => asString(t) as NavTab)
-            .filter((t) => VALID_NAV_TABS.has(t) && t !== 'settings')
+            .filter((t) => VALID_NAV_TABS.has(t))
         : [];
       const allowedTabs: NavTab[] =
         rawTabs.length > 0 ? Array.from(new Set(rawTabs)) : ['data_entry'];

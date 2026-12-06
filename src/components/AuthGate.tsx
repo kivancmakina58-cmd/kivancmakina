@@ -40,9 +40,7 @@ export function AuthGate() {
         </div>
 
         <p className="text-sm text-slate-600 leading-relaxed mb-6">
-          Her iş makinanızın gelir-giderini, gayri resmi ortaklık hisselerini,
-          KDV ve geçici vergi hesaplarınızı, kasa-banka bakiyelerinizi,
-          çek-senet ve vadeli kredi taksitlerinizi tek panelden güvenle yönetin.
+          Kıvanç Makina Nakliyat
         </p>
 
         <div className="border-t border-slate-100 pt-5 mb-6 space-y-2.5 text-xs text-slate-600">

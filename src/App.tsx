@@ -253,7 +253,7 @@ function AppContent() {
     const validIds = new Set(ALL_NAV_TABS.map((t) => t.id));
     if (activeGrant) {
       const filtered = activeGrant.allowedTabs.filter((t) => {
-        if (t === 'settings' || !validIds.has(t)) return false;
+        if (!validIds.has(t)) return false;
         if (
           t === 'reports' &&
           Array.isArray(activeGrant.allowedReports) &&
@@ -407,7 +407,11 @@ function AppContent() {
               defaultVatRate={defaultVatRate}
               prefilledAccount={prefilledChartAccount}
               onClearPrefilledAccount={() => setPrefilledChartAccount(null)}
-              onOpenSettings={isMainOwner ? () => setActiveTab('settings') : undefined}
+              onOpenSettings={
+                allowedTabs.includes('settings')
+                  ? () => setActiveTab('settings')
+                  : undefined
+              }
               onToast={(msg) => setToast(msg)}
             />
           )}
@@ -472,7 +476,7 @@ function AppContent() {
             />
           )}
 
-          {activeTab === 'settings' && isMainOwner && (
+          {activeTab === 'settings' && allowedTabs.includes('settings') && (
             <SettingsView
               ownerId={effectiveOwnerId}
               userEmail={user.email ?? ''}

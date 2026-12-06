@@ -68,7 +68,7 @@ interface SettingsViewProps {
   onToast?: (msg: string) => void;
 }
 
-const ASSIGNABLE_TABS = ALL_NAV_TABS.filter((t) => t.id !== 'settings');
+const ASSIGNABLE_TABS = ALL_NAV_TABS;
 const ALL_REPORT_IDS: ReportSubPageId[] = REPORT_SUBPAGES.map((r) => r.id);
 const STANDARD_VAT_RATES = [0, 1, 8, 10, 18, 20];
 const LAST_BACKUP_STORAGE_KEY = 'lastAccountingBackupAt';
@@ -238,7 +238,7 @@ export function SettingsView({
       setIncludeJournalEntries(parsed.hasJournalEntries);
       setIncludeChartAccounts(parsed.hasChartAccounts);
       setIncludeMachines(parsed.hasMachines);
-      setIncludeSettings(parsed.hasSettings);
+      setIncludeSettings(parsed.hasSettings && isMainOwner);
     } catch (err) {
       setParsedBackup(null);
       setParseBackupError(
@@ -1049,15 +1049,15 @@ export function SettingsView({
 
                   <label
                     className={`flex items-start gap-2.5 p-3 rounded-lg border bg-white text-xs ${
-                      parsedBackup.hasSettings
+                      parsedBackup.hasSettings && isMainOwner
                         ? 'border-slate-200 cursor-pointer hover:border-slate-300'
                         : 'border-slate-100 opacity-50 cursor-not-allowed'
                     }`}
                   >
                     <input
                       type="checkbox"
-                      disabled={!parsedBackup.hasSettings || restoreBusy}
-                      checked={parsedBackup.hasSettings && includeSettings}
+                      disabled={!parsedBackup.hasSettings || !isMainOwner || restoreBusy}
+                      checked={parsedBackup.hasSettings && isMainOwner && includeSettings}
                       onChange={(e) => setIncludeSettings(e.target.checked)}
                       className="mt-0.5 w-3.5 h-3.5 accent-slate-900"
                     />
@@ -1066,9 +1066,11 @@ export function SettingsView({
                         Ayarlar &amp; Yetkiler
                       </div>
                       <div className="text-[11px] text-slate-500 tabular-nums">
-                        {parsedBackup.hasSettings && parsedBackup.settings
-                          ? `KDV, ID Başlık, ${parsedBackup.settings.subUserGrants.length} Alt Kullanıcı`
-                          : 'Yedekte yok'}
+                        {!isMainOwner
+                          ? 'Yalnızca ana yönetici'
+                          : parsedBackup.hasSettings && parsedBackup.settings
+                            ? `KDV, ID Başlık, ${parsedBackup.settings.subUserGrants.length} Alt Kullanıcı`
+                            : 'Yedekte yok'}
                       </div>
                     </div>
                   </label>
