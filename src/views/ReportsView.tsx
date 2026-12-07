@@ -4063,13 +4063,13 @@ export function ReportsView({
 
           {/* Muavin KPI Strip when selected */}
           {hasMuavinSelection && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-                <div className="text-xs font-medium text-slate-500">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-0.5">
+                <div className="text-[10px] font-medium text-slate-500">
                   Devreden Bakiye
                 </div>
                 <div
-                  className={`text-xl font-display font-bold font-mono tabular-nums ${
+                  className={`text-[15px] leading-tight font-display font-bold font-mono tabular-nums ${
                     getBalanceLabel(muavinResult.openingBalance).textColor
                   }`}
                 >
@@ -4077,49 +4077,49 @@ export function ReportsView({
                     ? getBalanceLabel(muavinResult.openingBalance).formatted
                     : '0,00'}
                 </div>
-                <div className="text-xs text-slate-400 tabular-nums">
+                <div className="text-[10px] text-slate-400 tabular-nums">
                   {muavinDateFrom
                     ? `${formatFullDateTR(muavinDateFrom)} öncesi (${muavinResult.priorCount} kayıt)`
                     : 'Tarih başlangıcı seçilmedi'}
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-                <div className="text-xs font-medium text-slate-500">
+              <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-0.5">
+                <div className="text-[10px] font-medium text-slate-500">
                   Dönem Borç Toplamı
                 </div>
-                <div className="text-xl font-display font-bold font-mono tabular-nums text-emerald-700">
+                <div className="text-[15px] leading-tight font-display font-bold font-mono tabular-nums text-emerald-700">
                   {formatNumber(muavinResult.periodDebit)} TL
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-[10px] text-slate-400">
                   Filtrelenen aralık
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-                <div className="text-xs font-medium text-slate-500">
+              <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-0.5">
+                <div className="text-[10px] font-medium text-slate-500">
                   Dönem Alacak Toplamı
                 </div>
-                <div className="text-xl font-display font-bold font-mono tabular-nums text-rose-700">
+                <div className="text-[15px] leading-tight font-display font-bold font-mono tabular-nums text-rose-700">
                   {formatNumber(muavinResult.periodCredit)} TL
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-[10px] text-slate-400">
                   Filtrelenen aralık
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-                <div className="text-xs font-medium text-slate-500">
+              <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-0.5">
+                <div className="text-[10px] font-medium text-slate-500">
                   Son Bakiye
                 </div>
                 <div
-                  className={`text-xl font-display font-bold font-mono tabular-nums ${
+                  className={`text-[15px] leading-tight font-display font-bold font-mono tabular-nums ${
                     getBalanceLabel(muavinResult.finalBalance).textColor
                   }`}
                 >
                   {getBalanceLabel(muavinResult.finalBalance).formatted}
                 </div>
-                <div className="text-xs text-slate-400 tabular-nums">
+                <div className="text-[10px] text-slate-400 tabular-nums">
                   {muavinResult.ledgers.length} hesap · {muavinResult.totalRows} muavin satırı
                 </div>
               </div>
