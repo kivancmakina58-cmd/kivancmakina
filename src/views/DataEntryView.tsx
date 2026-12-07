@@ -2777,7 +2777,7 @@ export function DataEntryView({
             </colgroup>
             <thead>
               <tr className="bg-blue-700 text-white border-b border-blue-800 select-none">
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden">
                   <button
                     type="button"
                     onClick={() => toggleSort('entryNo')}
@@ -2800,7 +2800,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-left">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-left">
                   EVRAK İŞLEM
                   <span
                     role="separator"
@@ -2816,7 +2816,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden">
                   <button
                     type="button"
                     onClick={() => toggleSort('date')}
@@ -2839,7 +2839,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
                   BELGE NO
                   <span
                     role="separator"
@@ -2855,7 +2855,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden">
                   <button
                     type="button"
                     onClick={() => toggleSort('accountCode')}
@@ -2878,7 +2878,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
                   HESAP ADI
                   <span
                     role="separator"
@@ -2894,7 +2894,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-center">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-center">
                   B/A
                   <span
                     role="separator"
@@ -2910,7 +2910,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
                   AÇIKLAMA
                   <span
                     role="separator"
@@ -2926,7 +2926,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
                   MAKİNA
                   <span
                     role="separator"
@@ -2942,7 +2942,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-right">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-right">
                   MATRAH
                   <span
                     role="separator"
@@ -2958,7 +2958,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-right">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-right">
                   KDV TUTAR
                   <span
                     role="separator"
@@ -2974,7 +2974,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-right">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-right">
                   <button
                     type="button"
                     onClick={() => toggleSort('totalAmount')}
@@ -2997,7 +2997,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden">
                   <button
                     type="button"
                     onClick={() => toggleSort('dueDate')}
@@ -3020,7 +3020,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
                   DÖNEM
                   <span
                     role="separator"
@@ -3036,7 +3036,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
                   ALT BİRİM
                   <span
                     role="separator"
@@ -3052,7 +3052,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden">
+                <th className="relative px-2.5 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden">
                   <button
                     type="button"
                     onClick={() => toggleSort('createdAt')}
@@ -3123,10 +3123,10 @@ export function DataEntryView({
                           : ''
                       }`}
                     >
-                      <td className="px-2.5 py-2 font-mono font-semibold text-center bg-amber-50/60 text-slate-900 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis border-r border-slate-100">
+                      <td className="px-2.5 py-1.5 font-mono font-semibold text-center bg-amber-50/60 text-slate-900 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis border-r border-slate-100">
                         {displayEntryId}
                       </td>
-                      <td className="px-2.5 py-2 text-left whitespace-nowrap overflow-hidden border-r border-slate-100">
+                      <td className="px-2.5 py-1.5 text-left whitespace-nowrap overflow-hidden border-r border-slate-100">
                         {isFirstOfVoucher ? (
                           isConfirming ? (
                             <div className="inline-flex items-center gap-1">
@@ -3135,14 +3135,14 @@ export function DataEntryView({
                                 onClick={() =>
                                   void handleDeleteVoucher(entry.entryNo, entry.idPrefix)
                                 }
-                                className="px-2 py-1 text-[11px] font-semibold bg-rose-600 text-white rounded hover:bg-rose-700 cursor-pointer"
+                                className="px-2 py-0.5 text-[11px] font-semibold bg-rose-600 text-white rounded hover:bg-rose-700 cursor-pointer"
                               >
                                 Evrakı Sil ({voucherLineCount})
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteVoucherKey(null)}
-                                className="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
+                                className="px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
                               >
                                 İptal
                               </button>
@@ -3156,7 +3156,7 @@ export function DataEntryView({
                                   onClick={() =>
                                     duplicateVoucherToNew(entry.entryNo, entry.idPrefix)
                                   }
-                                  className="p-1 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded cursor-pointer"
+                                  className="p-0.5 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded cursor-pointer"
                                 >
                                   <Plus className="w-3.5 h-3.5" />
                                 </button>
@@ -3168,7 +3168,7 @@ export function DataEntryView({
                                   onClick={() =>
                                     startEditVoucher(entry.entryNo, entry.idPrefix)
                                   }
-                                  className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
+                                  className="p-0.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
@@ -3178,7 +3178,7 @@ export function DataEntryView({
                                   type="button"
                                   title={`Evrak ${displayEntryIdHash} sil`}
                                   onClick={() => setConfirmDeleteVoucherKey(voucherKey)}
-                                  className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                                  className="p-0.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -3191,27 +3191,27 @@ export function DataEntryView({
                           </span>
                         )}
                       </td>
-                      <td className="px-2.5 py-2 font-mono text-slate-700 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-2.5 py-1.5 font-mono text-slate-700 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
                         {formatShortDateTR(entry.date)}
                       </td>
                       <td
                         title={entry.docNo || ''}
-                        className="px-2.5 py-2 font-mono text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="px-2.5 py-1.5 font-mono text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis"
                       >
                         {entry.docNo || ''}
                       </td>
-                      <td className="px-2.5 py-2 font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-2.5 py-1.5 font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
                         {entry.accountCode}
                       </td>
                       <td
                         title={entry.accountName}
-                        className="px-2.5 py-2 text-slate-800 whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="px-2.5 py-1.5 text-slate-800 whitespace-nowrap overflow-hidden text-ellipsis"
                       >
                         {entry.accountName}
                       </td>
                       <td
                         title={entry.ba}
-                        className={`px-2.5 py-2 font-bold text-center whitespace-nowrap overflow-hidden ${
+                        className={`px-2.5 py-1.5 font-bold text-center whitespace-nowrap overflow-hidden ${
                           entry.ba === 'Borç'
                             ? 'bg-emerald-50/60 text-emerald-800'
                             : 'bg-rose-50/60 text-rose-800'
@@ -3221,46 +3221,46 @@ export function DataEntryView({
                       </td>
                       <td
                         title={entry.description}
-                        className="px-2.5 py-2 text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="px-2.5 py-1.5 text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis"
                       >
                         {entry.description}
                       </td>
                       <td
                         title={entry.machine}
-                        className="px-2.5 py-2 text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="px-2.5 py-1.5 text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis"
                       >
                         {entry.machine}
                       </td>
                       <td
-                        className={`px-2.5 py-2 text-right font-mono tabular-nums bg-orange-50/40 whitespace-nowrap overflow-hidden text-ellipsis ${
+                        className={`px-2.5 py-1.5 text-right font-mono tabular-nums bg-orange-50/40 whitespace-nowrap overflow-hidden text-ellipsis ${
                           entry.ba === 'Alacak' ? 'text-rose-700' : 'text-slate-900'
                         }`}
                       >
                         {formatSignedAmount(entry.baseAmount, entry.ba)}
                       </td>
                       <td
-                        className={`px-2.5 py-2 text-right font-mono tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${
+                        className={`px-2.5 py-1.5 text-right font-mono tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${
                           entry.ba === 'Alacak' ? 'text-rose-700' : 'text-slate-700'
                         }`}
                       >
                         {formatSignedAmount(entry.vatAmount, entry.ba)}
                       </td>
                       <td
-                        className={`px-2.5 py-2 text-right font-mono font-semibold tabular-nums bg-orange-50/40 whitespace-nowrap overflow-hidden text-ellipsis ${
+                        className={`px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums bg-orange-50/40 whitespace-nowrap overflow-hidden text-ellipsis ${
                           entry.ba === 'Alacak' ? 'text-rose-700' : 'text-slate-900'
                         }`}
                       >
                         {formatSignedAmount(entry.totalAmount, entry.ba)}
                       </td>
-                      <td className="px-2.5 py-2 font-mono text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-2.5 py-1.5 font-mono text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
                         {entry.dueDate ? formatShortDateTR(entry.dueDate) : ''}
                       </td>
-                      <td className="px-2.5 py-2 font-mono text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-2.5 py-1.5 font-mono text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
                         {entry.period || entry.date.slice(0, 7)}
                       </td>
                       <td
                         title={entry.subUnit}
-                        className={`px-2.5 py-2 whitespace-nowrap overflow-hidden text-ellipsis ${
+                        className={`px-2.5 py-1.5 whitespace-nowrap overflow-hidden text-ellipsis ${
                           entry.ba === 'Alacak'
                             ? 'text-rose-700 font-medium'
                             : 'text-slate-700'
@@ -3273,7 +3273,7 @@ export function DataEntryView({
                           voucherCreatedAtByKey.get(voucherKey)?.formatted ||
                           'İlk kayıt zamanı'
                         }
-                        className="px-2.5 py-2 font-mono text-[11px] text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="px-2.5 py-1.5 font-mono text-[11px] text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis"
                       >
                         {voucherCreatedAtByKey.get(voucherKey)?.formatted || '—'}
                       </td>
@@ -3285,19 +3285,19 @@ export function DataEntryView({
             {filteredEntries.length > 0 && (
               <tfoot>
                 <tr className="bg-slate-100 border-t-2 border-slate-300 font-semibold text-slate-900 tabular-nums">
-                  <td colSpan={9} className="px-3 py-2.5 text-right text-xs">
+                  <td colSpan={9} className="px-3 py-2 text-right text-xs">
                     NET TOPLAM ({tableTotals.voucherCount} Evrak · {filteredEntries.length} Satır)
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-mono whitespace-nowrap">
+                  <td className="px-2.5 py-2 text-right font-mono whitespace-nowrap">
                     {formatNetSigned(tableTotals.signedBase)}
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-mono whitespace-nowrap">
+                  <td className="px-2.5 py-2 text-right font-mono whitespace-nowrap">
                     {formatNetSigned(tableTotals.signedVat)}
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-mono whitespace-nowrap">
+                  <td className="px-2.5 py-2 text-right font-mono whitespace-nowrap">
                     {formatNetSigned(tableTotals.signedTotal)}
                   </td>
-                  <td colSpan={4} className="px-2.5 py-2.5 text-right text-xs">
+                  <td colSpan={4} className="px-2.5 py-2 text-right text-xs">
                     Borç: {formatNumber(tableTotals.debit)} · Alacak: -
                     {formatNumber(tableTotals.credit)}
                   </td>

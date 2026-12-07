@@ -989,7 +989,7 @@ export function ChartOfAccountsView({
                   return (
                     <th
                       key={colKey}
-                      className={`relative px-3 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden ${alignClass}`}
+                      className={`relative px-3 pr-3.5 py-2 font-semibold whitespace-nowrap overflow-hidden ${alignClass}`}
                     >
                       {meta.sortable ? (
                         <button
@@ -1068,13 +1068,13 @@ export function ChartOfAccountsView({
                     >
                       <td
                         title={acc.code}
-                        className="px-3 py-2 font-mono font-semibold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis tabular-nums"
+                        className="px-3 py-1.5 font-mono font-semibold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis tabular-nums"
                       >
                         {acc.code}
                       </td>
                       <td
                         title={acc.name}
-                        className="px-3 py-2 text-slate-800 font-medium whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="px-3 py-1.5 text-slate-800 font-medium whitespace-nowrap overflow-hidden text-ellipsis"
                       >
                         <span className={!isSelectable ? 'text-slate-500' : ''}>
                           {acc.name}
@@ -1085,16 +1085,16 @@ export function ChartOfAccountsView({
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-center font-mono text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-3 py-1.5 text-center font-mono text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
                         {acc.group}
                       </td>
                       <td
                         title={acc.shortCode}
-                        className="px-3 py-2 text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="px-3 py-1.5 text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis"
                       >
                         {acc.shortCode}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-3 py-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
                         <span
                           className={`font-medium ${
                             acc.apType === 'Aktif'
@@ -1109,7 +1109,7 @@ export function ChartOfAccountsView({
                           {acc.apType}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-center whitespace-nowrap overflow-hidden">
+                      <td className="px-3 py-1.5 text-center whitespace-nowrap overflow-hidden">
                         {permissions.canEdit && !showDeleted ? (
                           <button
                             type="button"
@@ -1140,14 +1140,14 @@ export function ChartOfAccountsView({
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-3 py-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
                         {debit > 0 ? formatNumber(debit) : '—'}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
+                      <td className="px-3 py-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
                         {credit > 0 ? formatNumber(credit) : '—'}
                       </td>
                       <td
-                        className={`px-3 py-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${
+                        className={`px-3 py-1.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${
                           balance > 0
                             ? 'text-emerald-700'
                             : balance < 0
@@ -1157,7 +1157,7 @@ export function ChartOfAccountsView({
                       >
                         {balance !== 0 ? formatNumber(balance) : '0,00'}
                       </td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap overflow-hidden">
+                      <td className="px-3 py-1.5 text-right whitespace-nowrap overflow-hidden">
                         {showDeleted ? (
                           permissions.canEdit && (
                             <button
