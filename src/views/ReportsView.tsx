@@ -1178,7 +1178,7 @@ export function ReportsView({
           dateFrom: muavinDateFrom || undefined,
           dateTo: muavinDateTo || undefined,
         },
-        askDirectory: true,
+        askDirectory: format === 'all',
       });
       if (result.cancelled) return;
       if (result.usedFolderPicker) {
