@@ -1,7 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import {
-  ArrowRightCircle,
+  ArrowDown,
+  ArrowDownUp,
+  ArrowUp,
   Download,
   Edit2,
   Plus,
@@ -36,12 +38,69 @@ interface ChartOfAccountsViewProps {
   persistedChartAccountIds: Set<string>;
   accountBalancesByCode: Map<string, AccountBalanceStat>;
   permissions: UserPermissions;
-  onQuickEntryForAccount: (account: ChartAccount) => void;
   onToast: (msg: string) => void;
 }
 
 const AP_OPTIONS: ChartAccountAPType[] = ['Aktif', 'Pasif', 'Z Sermaye', 'Gel/Gid'];
 const PAGE_SIZE = 100;
+
+type ChartSortKey =
+  | 'code'
+  | 'name'
+  | 'group'
+  | 'shortCode'
+  | 'apType'
+  | 'selectable'
+  | 'debit'
+  | 'credit'
+  | 'balance';
+
+type ChartColKey = ChartSortKey | 'actions';
+type SortDir = 'asc' | 'desc';
+
+const CHART_COL_STORAGE_KEY = 'hesap_plani_col_widths_v1';
+
+const DEFAULT_CHART_COL_WIDTHS: Record<ChartColKey, number> = {
+  code: 118,
+  name: 265,
+  group: 78,
+  shortCode: 185,
+  apType: 96,
+  selectable: 124,
+  debit: 124,
+  credit: 124,
+  balance: 128,
+  actions: 112,
+};
+
+const CHART_COL_ORDER: ChartColKey[] = [
+  'code',
+  'name',
+  'group',
+  'shortCode',
+  'apType',
+  'selectable',
+  'debit',
+  'credit',
+  'balance',
+  'actions',
+];
+
+const CHART_COLUMN_META: Record<
+  ChartColKey,
+  { label: string; align: 'left' | 'center' | 'right'; sortable: boolean }
+> = {
+  code: { label: 'HESAP KODU', align: 'left', sortable: true },
+  name: { label: 'HESAP ADI', align: 'left', sortable: true },
+  group: { label: 'GRUP', align: 'center', sortable: true },
+  shortCode: { label: 'KISA_KODU', align: 'left', sortable: true },
+  apType: { label: 'A/P', align: 'left', sortable: true },
+  selectable: { label: 'SEÇİM GRUBU', align: 'center', sortable: true },
+  debit: { label: 'BORÇ', align: 'right', sortable: true },
+  credit: { label: 'ALACAK', align: 'right', sortable: true },
+  balance: { label: 'BAKİYE', align: 'right', sortable: true },
+  actions: { label: 'İŞLEM', align: 'right', sortable: false },
+};
 
 export function ChartOfAccountsView({
   ownerId,
@@ -51,7 +110,6 @@ export function ChartOfAccountsView({
   persistedChartAccountIds,
   accountBalancesByCode,
   permissions,
-  onQuickEntryForAccount,
   onToast,
 }: ChartOfAccountsViewProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -66,6 +124,102 @@ export function ChartOfAccountsView({
   const [onlyWithActivity, setOnlyWithActivity] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
   const [page, setPage] = useState(1);
+  const [sortKey, setSortKey] = useState<ChartSortKey>('code');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
+
+  const [colWidths, setColWidths] = useState<Record<ChartColKey, number>>(() => {
+    try {
+      const raw = window.localStorage.getItem(CHART_COL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<Record<ChartColKey, unknown>>;
+        const merged = { ...DEFAULT_CHART_COL_WIDTHS };
+        for (const key of CHART_COL_ORDER) {
+          const val = Number(parsed[key]);
+          if (Number.isFinite(val) && val >= 54 && val <= 700) {
+            merged[key] = Math.round(val);
+          }
+        }
+        return merged;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return { ...DEFAULT_CHART_COL_WIDTHS };
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CHART_COL_STORAGE_KEY,
+        JSON.stringify(colWidths),
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [colWidths]);
+
+  const totalTableWidth = useMemo(
+    () => CHART_COL_ORDER.reduce((sum, key) => sum + colWidths[key], 0),
+    [colWidths],
+  );
+
+  const hasCustomColWidths = useMemo(
+    () =>
+      CHART_COL_ORDER.some(
+        (key) => colWidths[key] !== DEFAULT_CHART_COL_WIDTHS[key],
+      ),
+    [colWidths],
+  );
+
+  function startColResize(col: ChartColKey, e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startW = colWidths[col];
+
+    const onMove = (ev: MouseEvent) => {
+      const nextW = Math.min(
+        700,
+        Math.max(54, Math.round(startW + (ev.clientX - startX))),
+      );
+      setColWidths((prev) =>
+        prev[col] === nextW ? prev : { ...prev, [col]: nextW },
+      );
+    };
+
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.classList.remove('select-none', 'cursor-col-resize');
+    };
+
+    document.body.classList.add('select-none', 'cursor-col-resize');
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
+  function resetColWidth(col: ChartColKey) {
+    setColWidths((prev) => ({
+      ...prev,
+      [col]: DEFAULT_CHART_COL_WIDTHS[col],
+    }));
+  }
+
+  function resetAllColWidths() {
+    setColWidths({ ...DEFAULT_CHART_COL_WIDTHS });
+  }
+
+  function toggleSort(key: ChartSortKey) {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      const isNumericCol =
+        key === 'debit' || key === 'credit' || key === 'balance';
+      setSortDir(isNumericCol ? 'desc' : 'asc');
+    }
+    setPage(1);
+  }
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCode, setEditingCode] = useState<string | null>(null);
@@ -150,12 +304,54 @@ export function ChartOfAccountsView({
     accountBalancesByCode,
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredAccounts.length / PAGE_SIZE));
+  const sortedAccounts = useMemo(() => {
+    const mult = sortDir === 'asc' ? 1 : -1;
+    const list = [...filteredAccounts];
+    list.sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === 'code') {
+        cmp = a.code.localeCompare(b.code, 'tr', { numeric: true });
+      } else if (sortKey === 'name') {
+        cmp = a.name.localeCompare(b.name, 'tr');
+      } else if (sortKey === 'group') {
+        cmp = a.group.localeCompare(b.group, 'tr', { numeric: true });
+      } else if (sortKey === 'shortCode') {
+        cmp = a.shortCode.localeCompare(b.shortCode, 'tr', { numeric: true });
+      } else if (sortKey === 'apType') {
+        cmp = a.apType.localeCompare(b.apType, 'tr');
+      } else if (sortKey === 'selectable') {
+        const av = a.isSelectable !== false ? 1 : 0;
+        const bv = b.isSelectable !== false ? 1 : 0;
+        cmp = bv - av;
+      } else {
+        const statA = accountBalancesByCode.get(a.code);
+        const statB = accountBalancesByCode.get(b.code);
+        const av =
+          sortKey === 'debit'
+            ? (statA?.debit ?? 0)
+            : sortKey === 'credit'
+              ? (statA?.credit ?? 0)
+              : (statA?.balance ?? 0);
+        const bv =
+          sortKey === 'debit'
+            ? (statB?.debit ?? 0)
+            : sortKey === 'credit'
+              ? (statB?.credit ?? 0)
+              : (statB?.balance ?? 0);
+        cmp = av - bv;
+      }
+      if (cmp !== 0) return cmp * mult;
+      return a.code.localeCompare(b.code, 'tr', { numeric: true });
+    });
+    return list;
+  }, [filteredAccounts, sortKey, sortDir, accountBalancesByCode]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedAccounts.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pagedAccounts = useMemo(() => {
     const start = (safePage - 1) * PAGE_SIZE;
-    return filteredAccounts.slice(start, start + PAGE_SIZE);
-  }, [filteredAccounts, safePage]);
+    return sortedAccounts.slice(start, start + PAGE_SIZE);
+  }, [sortedAccounts, safePage]);
 
   const summaryStats = useMemo(() => {
     let customCount = 0;
@@ -202,6 +398,19 @@ export function ChartOfAccountsView({
   function openEditModal(acc: ChartAccount) {
     if (!permissions.canEdit) return;
     setEditingCode(acc.code);
+    setFormCode(acc.code);
+    setFormName(acc.name);
+    setFormGroup(acc.group);
+    setFormShortCode(acc.shortCode);
+    setFormApType(acc.apType);
+    setFormIsSelectable(acc.isSelectable !== false);
+    setFormError('');
+    setModalOpen(true);
+  }
+
+  function openDuplicateModal(acc: ChartAccount) {
+    if (!permissions.canCreate) return;
+    setEditingCode(null);
     setFormCode(acc.code);
     setFormName(acc.name);
     setFormGroup(acc.group);
@@ -501,7 +710,7 @@ export function ChartOfAccountsView({
   }
 
   function handleExportExcel() {
-    const rows = filteredAccounts.map((acc) => {
+    const rows = sortedAccounts.map((acc) => {
       const stat = accountBalancesByCode.get(acc.code);
       return {
         'HESAP KODU': acc.code,
@@ -739,6 +948,16 @@ export function ChartOfAccountsView({
                 <span>Kaldırılanları göster ({deletedChartAccounts.length})</span>
               </label>
             )}
+
+            {hasCustomColWidths && (
+              <button
+                type="button"
+                onClick={resetAllColWidths}
+                className="text-[11px] font-medium text-amber-700 hover:underline cursor-pointer whitespace-nowrap"
+              >
+                Sütun Genişliklerini Sıfırla
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -746,39 +965,79 @@ export function ChartOfAccountsView({
       {/* Ledger Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+          <table
+            width={totalTableWidth}
+            className="table-fixed min-w-full text-xs text-left border-collapse"
+          >
+            <colgroup>
+              {CHART_COL_ORDER.map((colKey) => (
+                <col key={colKey} width={colWidths[colKey]} />
+              ))}
+            </colgroup>
             <thead>
-              <tr className="bg-slate-900 text-white border-b border-slate-200">
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-28">
-                  HESAP KODU
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap">
-                  HESAP ADI
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-16 text-center">
-                  GRUP
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-48">
-                  KISA_KODU
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-24">
-                  A/P
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-32 text-center">
-                  SEÇİM GRUBU
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
-                  BORÇ
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
-                  ALACAK
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
-                  BAKİYE
-                </th>
-                <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-32">
-                  İŞLEM
-                </th>
+              <tr className="bg-slate-900 text-white border-b border-slate-200 select-none">
+                {CHART_COL_ORDER.map((colKey) => {
+                  const meta = CHART_COLUMN_META[colKey];
+                  const isSorted = meta.sortable && sortKey === colKey;
+                  const alignClass =
+                    meta.align === 'right'
+                      ? 'text-right'
+                      : meta.align === 'center'
+                        ? 'text-center'
+                        : 'text-left';
+
+                  return (
+                    <th
+                      key={colKey}
+                      className={`relative px-3 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden ${alignClass}`}
+                    >
+                      {meta.sortable ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(colKey as ChartSortKey)}
+                          title={`${meta.label} sütununa göre sırala`}
+                          className={`inline-flex items-center gap-1 cursor-pointer max-w-full truncate transition-colors ${
+                            meta.align === 'right'
+                              ? 'justify-end w-full'
+                              : meta.align === 'center'
+                                ? 'justify-center w-full'
+                                : ''
+                          } ${
+                            isSorted
+                              ? 'text-amber-300'
+                              : 'text-white hover:text-amber-200'
+                          }`}
+                        >
+                          <span className="truncate">{meta.label}</span>
+                          {isSorted ? (
+                            sortDir === 'asc' ? (
+                              <ArrowUp className="w-3 h-3 shrink-0" />
+                            ) : (
+                              <ArrowDown className="w-3 h-3 shrink-0" />
+                            )
+                          ) : (
+                            <ArrowDownUp className="w-3 h-3 opacity-55 shrink-0" />
+                          )}
+                        </button>
+                      ) : (
+                        <span className="block truncate">{meta.label}</span>
+                      )}
+                      <span
+                        role="separator"
+                        aria-orientation="vertical"
+                        title="Sütun genişliğini sürükleyerek ayarlayın (çift tık: sıfırla)"
+                        onMouseDown={(e) => startColResize(colKey, e)}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          resetColWidth(colKey);
+                        }}
+                        className="absolute top-0 right-0 h-full w-2.5 cursor-col-resize flex items-center justify-center group z-10"
+                      >
+                        <span className="w-[2px] h-4 rounded-full bg-slate-600/70 group-hover:bg-amber-400 transition-colors" />
+                      </span>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -807,10 +1066,16 @@ export function ChartOfAccountsView({
                         !isSelectable ? 'bg-slate-50/60' : ''
                       }`}
                     >
-                      <td className="px-3 py-2 font-mono font-semibold text-slate-900 whitespace-nowrap tabular-nums">
+                      <td
+                        title={acc.code}
+                        className="px-3 py-2 font-mono font-semibold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis tabular-nums"
+                      >
                         {acc.code}
                       </td>
-                      <td className="px-3 py-2 text-slate-800 font-medium">
+                      <td
+                        title={acc.name}
+                        className="px-3 py-2 text-slate-800 font-medium whitespace-nowrap overflow-hidden text-ellipsis"
+                      >
                         <span className={!isSelectable ? 'text-slate-500' : ''}>
                           {acc.name}
                         </span>
@@ -820,13 +1085,16 @@ export function ChartOfAccountsView({
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-center font-mono text-slate-600 tabular-nums">
+                      <td className="px-3 py-2 text-center font-mono text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
                         {acc.group}
                       </td>
-                      <td className="px-3 py-2 text-slate-600 whitespace-nowrap">
+                      <td
+                        title={acc.shortCode}
+                        className="px-3 py-2 text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis"
+                      >
                         {acc.shortCode}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      <td className="px-3 py-2 whitespace-nowrap overflow-hidden text-ellipsis">
                         <span
                           className={`font-medium ${
                             acc.apType === 'Aktif'
@@ -841,7 +1109,7 @@ export function ChartOfAccountsView({
                           {acc.apType}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-center whitespace-nowrap">
+                      <td className="px-3 py-2 text-center whitespace-nowrap overflow-hidden">
                         {permissions.canEdit && !showDeleted ? (
                           <button
                             type="button"
@@ -872,14 +1140,14 @@ export function ChartOfAccountsView({
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
                         {debit > 0 ? formatNumber(debit) : '—'}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
                         {credit > 0 ? formatNumber(credit) : '—'}
                       </td>
                       <td
-                        className={`px-3 py-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
+                        className={`px-3 py-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${
                           balance > 0
                             ? 'text-emerald-700'
                             : balance < 0
@@ -889,7 +1157,7 @@ export function ChartOfAccountsView({
                       >
                         {balance !== 0 ? formatNumber(balance) : '0,00'}
                       </td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap">
+                      <td className="px-3 py-2 text-right whitespace-nowrap overflow-hidden">
                         {showDeleted ? (
                           permissions.canEdit && (
                             <button
@@ -920,14 +1188,14 @@ export function ChartOfAccountsView({
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1">
-                            {permissions.canCreate && isSelectable && (
+                            {permissions.canCreate && (
                               <button
                                 type="button"
-                                title="Bu hesapla veri girişi yap"
-                                onClick={() => onQuickEntryForAccount(acc)}
-                                className="p-1.5 text-amber-700 hover:bg-amber-50 rounded cursor-pointer"
+                                title={`${acc.code} bilgilerini yeni hesap kartına kopyala`}
+                                onClick={() => openDuplicateModal(acc)}
+                                className="p-1.5 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded cursor-pointer"
                               >
-                                <ArrowRightCircle className="w-3.5 h-3.5" />
+                                <Plus className="w-3.5 h-3.5" />
                               </button>
                             )}
                             {permissions.canEdit && (

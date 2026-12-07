@@ -425,10 +425,6 @@ function AppContent() {
               persistedChartAccountIds={data.persistedChartAccountIds}
               accountBalancesByCode={data.accountBalancesByCode}
               permissions={permissions}
-              onQuickEntryForAccount={(acc) => {
-                setPrefilledChartAccount(acc);
-                setActiveTab('data_entry');
-              }}
               onToast={(msg) => setToast(msg)}
             />
           )}

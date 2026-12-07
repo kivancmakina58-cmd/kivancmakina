@@ -116,7 +116,7 @@ const DEFAULT_SAVED_COL_WIDTHS: Record<SavedColKey, number> = {
   dueDate: 96,
   period: 84,
   subUnit: 115,
-  actions: 96,
+  actions: 108,
 };
 
 const SAVED_COL_ORDER: SavedColKey[] = [
@@ -1135,6 +1135,57 @@ export function DataEntryView({
       }),
     );
     setFormWarning('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function duplicateVoucherToNew(entryNo: number, idPrefix?: string) {
+    if (!permissions.canCreate) return;
+    const cleanPrefix = (idPrefix ?? '').trim();
+    const voucherDocs = entriesByVoucherKey.get(getVoucherKey(entryNo, cleanPrefix));
+    if (!voucherDocs || voucherDocs.length === 0) return;
+
+    const first = voucherDocs[0];
+    const allSameDesc = voucherDocs.every(
+      (d) => d.description === first.description,
+    );
+    const stamp = Date.now();
+    setEditingVoucher(null);
+    setVoucherDate(first.date);
+    setHeaderDocNo(first.docNo);
+    setHeaderDescription(allSameDesc ? first.description : '');
+    setHeaderMachine(first.machine || '');
+    setLines(
+      voucherDocs.map((e, lineIdx) => {
+        const fallbackYm = /^\d{4}-\d{2}-\d{2}$/.test(e.date)
+          ? e.date.slice(0, 7)
+          : getCurrentPeriodYM();
+        const entryPeriod =
+          e.period && /^\d{4}-(0[1-9]|1[0-2])$/.test(e.period)
+            ? e.period
+            : fallbackYm;
+        return {
+          key: `dup_${stamp}_${lineIdx}_${Math.random().toString(36).slice(2, 7)}`,
+          date: e.date,
+          period: entryPeriod,
+          periodCustomized: entryPeriod !== fallbackYm,
+          docNo: e.docNo,
+          accountCode: e.accountCode,
+          accountName: e.accountName,
+          ba: e.ba,
+          description: e.description,
+          machine: e.machine,
+          baseAmountStr: formatInputNum(e.baseAmount),
+          vatAmountStr: formatInputNum(e.vatAmount),
+          totalAmountStr: formatInputNum(e.totalAmount),
+          dueDate: e.dueDate,
+          subUnit: e.subUnit,
+        };
+      }),
+    );
+    setFormWarning('');
+    onToast(
+      `Evrak ${formatEntryId(entryNo, (first.idPrefix ?? cleanPrefix).trim(), true)} kopyası yeni evrak formuna aktarıldı.`,
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -3160,6 +3211,18 @@ export function DataEntryView({
                             </div>
                           ) : (
                             <div className="inline-flex items-center gap-1">
+                              {permissions.canCreate && (
+                                <button
+                                  type="button"
+                                  title={`Evrak ${displayEntryIdHash} kopyasını yeni evraka aktar`}
+                                  onClick={() =>
+                                    duplicateVoucherToNew(entry.entryNo, entry.idPrefix)
+                                  }
+                                  className="p-1 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
+                              )}
                               {permissions.canEdit && (
                                 <button
                                   type="button"
