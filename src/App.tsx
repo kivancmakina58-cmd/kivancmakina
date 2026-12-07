@@ -407,11 +407,6 @@ function AppContent() {
               defaultVatRate={defaultVatRate}
               prefilledAccount={prefilledChartAccount}
               onClearPrefilledAccount={() => setPrefilledChartAccount(null)}
-              onOpenSettings={
-                allowedTabs.includes('settings')
-                  ? () => setActiveTab('settings')
-                  : undefined
-              }
               onToast={(msg) => setToast(msg)}
             />
           )}
