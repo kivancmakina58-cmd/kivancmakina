@@ -8,6 +8,7 @@ import {
   Download,
   Edit2,
   Filter,
+  Lock,
   Minus,
   Plus,
   Scale,
@@ -25,6 +26,7 @@ import {
   updateJournalVoucher,
 } from '../lib/firestoreActions';
 import {
+  formatDateTimeTR,
   formatEntryId,
   formatNumber,
   formatShortDateTR,
@@ -32,6 +34,7 @@ import {
   getVoucherKey,
   parseFlexibleDateISO,
   todayISO,
+  toTimestampMillis,
 } from '../lib/format';
 import {
   FIELD_LIMITS,
@@ -78,7 +81,7 @@ interface DraftLine {
   subUnit: string;
 }
 
-type SortKey = 'entryNo' | 'date' | 'accountCode' | 'totalAmount' | 'dueDate';
+type SortKey = 'entryNo' | 'date' | 'accountCode' | 'totalAmount' | 'dueDate' | 'createdAt';
 type SortDir = 'asc' | 'desc';
 type PickerKind = 'account' | 'headerMachine' | 'lineMachine' | 'lineSubUnit';
 
@@ -97,6 +100,7 @@ type SavedColKey =
   | 'dueDate'
   | 'period'
   | 'subUnit'
+  | 'createdAt'
   | 'actions';
 
 const SAVED_COL_STORAGE_KEY = 'hareketler_saved_col_widths_v1';
@@ -116,11 +120,13 @@ const DEFAULT_SAVED_COL_WIDTHS: Record<SavedColKey, number> = {
   dueDate: 96,
   period: 84,
   subUnit: 115,
+  createdAt: 138,
   actions: 108,
 };
 
 const SAVED_COL_ORDER: SavedColKey[] = [
   'entryNo',
+  'actions',
   'date',
   'docNo',
   'accountCode',
@@ -134,7 +140,7 @@ const SAVED_COL_ORDER: SavedColKey[] = [
   'dueDate',
   'period',
   'subUnit',
-  'actions',
+  'createdAt',
 ];
 
 type BuilderColKey =
@@ -731,6 +737,26 @@ export function DataEntryView({
     }
     return map;
   }, [journalEntries]);
+
+  const voucherCreatedAtByKey = useMemo(() => {
+    const map = new Map<string, { ms: number; formatted: string }>();
+    for (const [k, docs] of entriesByVoucherKey.entries()) {
+      let earliestMs: number | null = null;
+      for (const d of docs) {
+        const ms = toTimestampMillis(d.createdAt);
+        if (ms !== null && (earliestMs === null || ms < earliestMs)) {
+          earliestMs = ms;
+        }
+      }
+      if (earliestMs !== null) {
+        map.set(k, {
+          ms: earliestMs,
+          formatted: formatDateTimeTR(earliestMs),
+        });
+      }
+    }
+    return map;
+  }, [entriesByVoucherKey]);
 
   const nextEntryNoForPrefix = useMemo(() => {
     const computed = getNextEntryNoForPrefix(journalEntries, userIdPrefix);
@@ -1572,6 +1598,16 @@ export function DataEntryView({
         cmp = (a.dueDate || '9999-99-99').localeCompare(
           b.dueDate || '9999-99-99',
         );
+      } else if (sortKey === 'createdAt') {
+        const ams =
+          voucherCreatedAtByKey.get(getVoucherKey(a.entryNo, a.idPrefix))?.ms ??
+          toTimestampMillis(a.createdAt) ??
+          0;
+        const bms =
+          voucherCreatedAtByKey.get(getVoucherKey(b.entryNo, b.idPrefix))?.ms ??
+          toTimestampMillis(b.createdAt) ??
+          0;
+        cmp = ams - bms;
       }
       if (cmp !== 0) return sortDir === 'asc' ? cmp : -cmp;
       const vkA = getVoucherKey(a.entryNo, a.idPrefix);
@@ -1590,6 +1626,7 @@ export function DataEntryView({
     return list;
   }, [
     journalEntries,
+    voucherCreatedAtByKey,
     entryIdFilter,
     search,
     machineFilter,
@@ -1631,7 +1668,7 @@ export function DataEntryView({
       setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortKey(key);
-      setSortDir(key === 'entryNo' ? 'desc' : 'asc');
+      setSortDir(key === 'entryNo' || key === 'createdAt' ? 'desc' : 'asc');
     }
   }
 
@@ -1646,6 +1683,9 @@ export function DataEntryView({
       })
       .map((e) => {
         const sign = e.ba === 'Alacak' ? -1 : 1;
+        const createdLabel =
+          voucherCreatedAtByKey.get(getVoucherKey(e.entryNo, e.idPrefix))
+            ?.formatted ?? '';
         return {
           ID: formatEntryId(e.entryNo, e.idPrefix),
           TARİH: formatShortDateTR(e.date),
@@ -1661,6 +1701,7 @@ export function DataEntryView({
           VADE: e.dueDate ? formatShortDateTR(e.dueDate) : '',
           DÖNEM: e.period || e.date.slice(0, 7),
           'ALT BİRİM': formatSignedSubUnit(e.subUnit, e.ba),
+          'KAYIT TARİHİ / SAATİ': createdLabel,
         };
       });
     const ws = XLSX.utils.json_to_sheet(rows);
@@ -1984,6 +2025,18 @@ export function DataEntryView({
                   Tek ID: {formatEntryId(activeEntryNo, effectiveIdPrefix, true)} (Otomatik
                   {effectiveIdPrefix ? ` · Başlık: ${effectiveIdPrefix}` : ''})
                 </span>
+
+                {editingVoucherKey && voucherCreatedAtByKey.get(editingVoucherKey)?.formatted && (
+                  <span
+                    title="Evrağın ilk kaydedildiği tarih ve saat güncellemede değiştirilemez"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono text-slate-700 bg-slate-200/80 border border-slate-300 rounded-md tabular-nums"
+                  >
+                    <Lock className="w-3 h-3 text-slate-500 shrink-0" />
+                    <span>
+                      İlk Kayıt: {voucherCreatedAtByKey.get(editingVoucherKey)?.formatted} (Sabit)
+                    </span>
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
@@ -2809,6 +2862,22 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
+                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-center">
+                  EVRAK İŞLEM
+                  <span
+                    role="separator"
+                    aria-orientation="vertical"
+                    title="Sütun genişliğini sürükleyerek ayarlayın (çift tık: sıfırla)"
+                    onMouseDown={(e) => startColResize('actions', e)}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      resetColWidth('actions');
+                    }}
+                    className="absolute top-0 right-0 h-full w-2.5 cursor-col-resize flex items-center justify-center group z-10"
+                  >
+                    <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
+                  </span>
+                </th>
                 <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden">
                   <button
                     type="button"
@@ -3045,16 +3114,24 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-right">
-                  EVRAK İŞLEM
+                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('createdAt')}
+                    title="Evrağın ilk kayıt tarih ve saatine göre sırala (güncellemede değişmez)"
+                    className="inline-flex items-center gap-1 cursor-pointer hover:text-amber-200 max-w-full truncate"
+                  >
+                    <span className="truncate">KAYIT TARİH/SAAT</span>
+                    <ArrowDownUp className="w-3 h-3 opacity-80 shrink-0" />
+                  </button>
                   <span
                     role="separator"
                     aria-orientation="vertical"
                     title="Sütun genişliğini sürükleyerek ayarlayın (çift tık: sıfırla)"
-                    onMouseDown={(e) => startColResize('actions', e)}
+                    onMouseDown={(e) => startColResize('createdAt', e)}
                     onDoubleClick={(e) => {
                       e.stopPropagation();
-                      resetColWidth('actions');
+                      resetColWidth('createdAt');
                     }}
                     className="absolute top-0 right-0 h-full w-2.5 cursor-col-resize flex items-center justify-center group z-10"
                   >
@@ -3067,7 +3144,7 @@ export function DataEntryView({
               {filteredEntries.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={15}
+                    colSpan={16}
                     className="px-4 py-12 text-center text-slate-500"
                   >
                     Henüz kaydedilmiş evrak bulunmuyor. Yukarıdan Borç ve
@@ -3110,6 +3187,71 @@ export function DataEntryView({
                     >
                       <td className="px-2.5 py-2 font-mono font-semibold text-center bg-amber-50/60 text-slate-900 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis border-r border-slate-100">
                         {displayEntryId}
+                      </td>
+                      <td className="px-2.5 py-2 text-center whitespace-nowrap overflow-hidden border-r border-slate-100">
+                        {isFirstOfVoucher ? (
+                          isConfirming ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleDeleteVoucher(entry.entryNo, entry.idPrefix)
+                                }
+                                className="px-2 py-1 text-[11px] font-semibold bg-rose-600 text-white rounded hover:bg-rose-700 cursor-pointer"
+                              >
+                                Evrakı Sil ({voucherLineCount})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteVoucherKey(null)}
+                                className="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
+                              >
+                                İptal
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="inline-flex items-center gap-1">
+                              {permissions.canCreate && (
+                                <button
+                                  type="button"
+                                  title={`Evrak ${displayEntryIdHash} kopyasını yeni evraka aktar`}
+                                  onClick={() =>
+                                    duplicateVoucherToNew(entry.entryNo, entry.idPrefix)
+                                  }
+                                  className="p-1 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                              {permissions.canEdit && (
+                                <button
+                                  type="button"
+                                  title={`Evrak ${displayEntryIdHash} düzenle`}
+                                  onClick={() =>
+                                    startEditVoucher(entry.entryNo, entry.idPrefix)
+                                  }
+                                  className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                              {permissions.canDelete && (
+                                <button
+                                  type="button"
+                                  title={`Evrak ${displayEntryIdHash} sil`}
+                                  onClick={() => setConfirmDeleteVoucherKey(voucherKey)}
+                                  className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          )
+                        ) : (
+                          <span className="text-[11px] text-slate-400">
+                            Evrak {displayEntryIdHash}
+                          </span>
+                        )}
                       </td>
                       <td className="px-2.5 py-2 font-mono text-slate-700 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
                         {formatShortDateTR(entry.date)}
@@ -3188,70 +3330,14 @@ export function DataEntryView({
                       >
                         {formatSignedSubUnit(entry.subUnit, entry.ba)}
                       </td>
-                      <td className="px-2.5 py-2 text-right whitespace-nowrap overflow-hidden">
-                        {isFirstOfVoucher ? (
-                          isConfirming ? (
-                            <div className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleDeleteVoucher(entry.entryNo, entry.idPrefix)
-                                }
-                                className="px-2 py-1 text-[11px] font-semibold bg-rose-600 text-white rounded hover:bg-rose-700 cursor-pointer"
-                              >
-                                Evrakı Sil ({voucherLineCount})
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteVoucherKey(null)}
-                                className="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
-                              >
-                                İptal
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="inline-flex items-center gap-1">
-                              {permissions.canCreate && (
-                                <button
-                                  type="button"
-                                  title={`Evrak ${displayEntryIdHash} kopyasını yeni evraka aktar`}
-                                  onClick={() =>
-                                    duplicateVoucherToNew(entry.entryNo, entry.idPrefix)
-                                  }
-                                  className="p-1 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded cursor-pointer"
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                              {permissions.canEdit && (
-                                <button
-                                  type="button"
-                                  title={`Evrak ${displayEntryIdHash} düzenle`}
-                                  onClick={() =>
-                                    startEditVoucher(entry.entryNo, entry.idPrefix)
-                                  }
-                                  className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
-                                >
-                                  <Edit2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                              {permissions.canDelete && (
-                                <button
-                                  type="button"
-                                  title={`Evrak ${displayEntryIdHash} sil`}
-                                  onClick={() => setConfirmDeleteVoucherKey(voucherKey)}
-                                  className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          )
-                        ) : (
-                          <span className="text-[11px] text-slate-400">
-                            Evrak {displayEntryIdHash}
-                          </span>
-                        )}
+                      <td
+                        title={
+                          voucherCreatedAtByKey.get(voucherKey)?.formatted ||
+                          'İlk kayıt zamanı'
+                        }
+                        className="px-2.5 py-2 font-mono text-[11px] text-slate-600 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis"
+                      >
+                        {voucherCreatedAtByKey.get(voucherKey)?.formatted || '—'}
                       </td>
                     </tr>
                   );
@@ -3261,7 +3347,7 @@ export function DataEntryView({
             {filteredEntries.length > 0 && (
               <tfoot>
                 <tr className="bg-slate-100 border-t-2 border-slate-300 font-semibold text-slate-900 tabular-nums">
-                  <td colSpan={8} className="px-3 py-2.5 text-right text-xs">
+                  <td colSpan={9} className="px-3 py-2.5 text-right text-xs">
                     NET TOPLAM ({tableTotals.voucherCount} Evrak · {filteredEntries.length} Satır)
                   </td>
                   <td className="px-2.5 py-2.5 text-right font-mono whitespace-nowrap">

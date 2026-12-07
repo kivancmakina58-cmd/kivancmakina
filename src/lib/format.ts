@@ -271,3 +271,59 @@ export function getNextEntryNoForPrefix(
   }
   return maxNo + 1;
 }
+
+export function toTimestampMillis(value: unknown): number | null {
+  if (value == null) return null;
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === 'string') {
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof value === 'object') {
+    const obj = value as {
+      toDate?: () => Date;
+      toMillis?: () => number;
+      seconds?: number;
+      nanoseconds?: number;
+    };
+    if (typeof obj.toMillis === 'function') {
+      try {
+        const ms = obj.toMillis();
+        if (Number.isFinite(ms)) return ms;
+      } catch {
+        // ignore
+      }
+    }
+    if (typeof obj.toDate === 'function') {
+      try {
+        const ms = obj.toDate().getTime();
+        if (Number.isFinite(ms)) return ms;
+      } catch {
+        // ignore
+      }
+    }
+    if (typeof obj.seconds === 'number' && Number.isFinite(obj.seconds)) {
+      const ns = typeof obj.nanoseconds === 'number' ? obj.nanoseconds : 0;
+      return Math.round(obj.seconds * 1000 + ns / 1_000_000);
+    }
+  }
+  return null;
+}
+
+export function formatDateTimeTR(value: unknown): string {
+  const ms = toTimestampMillis(value);
+  if (ms === null) return '';
+  const d = new Date(ms);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
+}

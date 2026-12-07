@@ -20,6 +20,7 @@ import {
   buildMachineSeedDocId,
   sanitizeStr,
   splitGrossAmountWithVat,
+  toTimestampMillis,
 } from './format';
 import {
   FIELD_LIMITS,
@@ -2355,11 +2356,17 @@ export async function updateJournalVoucher(
   const safeEntryNo = Math.max(1, Math.round(Number(entryNo) || 1));
 
   try {
+    const orderedExisting = [...existingDocs].sort((a, b) => {
+      const ams = toTimestampMillis(a.createdAt) ?? Number.MAX_SAFE_INTEGER;
+      const bms = toTimestampMillis(b.createdAt) ?? Number.MAX_SAFE_INTEGER;
+      return ams - bms;
+    });
+
     const batch = writeBatch(db);
-    const overlap = Math.min(existingDocs.length, nextLines.length);
+    const overlap = Math.min(orderedExisting.length, nextLines.length);
 
     for (let i = 0; i < overlap; i++) {
-      const ref = doc(db, 'journalEntries', existingDocs[i].id);
+      const ref = doc(db, 'journalEntries', orderedExisting[i].id);
       const clean = buildJournalLinePayload(nextLines[i], i + 1);
       batch.update(ref, {
         entryNo: safeEntryNo,
@@ -2380,8 +2387,8 @@ export async function updateJournalVoucher(
       });
     }
 
-    for (let i = overlap; i < existingDocs.length; i++) {
-      batch.delete(doc(db, 'journalEntries', existingDocs[i].id));
+    for (let i = overlap; i < orderedExisting.length; i++) {
+      batch.delete(doc(db, 'journalEntries', orderedExisting[i].id));
     }
 
     await batch.commit();
