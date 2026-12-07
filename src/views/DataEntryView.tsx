@@ -420,14 +420,6 @@ export function DataEntryView({
     [savedColWidths],
   );
 
-  const hasCustomColWidths = useMemo(
-    () =>
-      SAVED_COL_ORDER.some(
-        (key) => savedColWidths[key] !== DEFAULT_SAVED_COL_WIDTHS[key],
-      ),
-    [savedColWidths],
-  );
-
   function startColResize(col: SavedColKey, e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
@@ -460,10 +452,6 @@ export function DataEntryView({
       ...prev,
       [col]: DEFAULT_SAVED_COL_WIDTHS[col],
     }));
-  }
-
-  function resetAllColWidths() {
-    setSavedColWidths({ ...DEFAULT_SAVED_COL_WIDTHS });
   }
 
   // Manual column widths for Evrak Builder table
@@ -506,14 +494,6 @@ export function DataEntryView({
     [builderColWidths],
   );
 
-  const hasCustomBuilderColWidths = useMemo(
-    () =>
-      BUILDER_COL_ORDER.some(
-        (key) => builderColWidths[key] !== DEFAULT_BUILDER_COL_WIDTHS[key],
-      ),
-    [builderColWidths],
-  );
-
   function startBuilderColResize(col: BuilderColKey, e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
@@ -547,10 +527,6 @@ export function DataEntryView({
       ...prev,
       [col]: DEFAULT_BUILDER_COL_WIDTHS[col],
     }));
-  }
-
-  function resetAllBuilderColWidths() {
-    setBuilderColWidths({ ...DEFAULT_BUILDER_COL_WIDTHS });
   }
 
   // Close floating picker on outside click
@@ -1839,189 +1815,92 @@ export function DataEntryView({
   const editingVoucherKey = editingVoucher
     ? getVoucherKey(editingVoucher.entryNo, editingVoucher.idPrefix)
     : null;
+  const canShowVoucherForm =
+    permissions.canCreate || (editingVoucher !== null && permissions.canEdit);
 
-  return (
-    <div className="space-y-5">
-      {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-end gap-2.5">
-        {onOpenSettings && (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span>KDV &amp; Ayarlar</span>
-          </button>
-        )}
-        {permissions.canCreate && (
-          <>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={(e) => void handleImportExcel(e)}
-              className="hidden"
-            />
-            <button
-              type="button"
-              disabled={importing}
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>{importing ? 'Aktarılıyor...' : 'Excel İçe Aktar'}</span>
-            </button>
-          </>
-        )}
+  const actionButtons = (
+    <>
+      {onOpenSettings && (
         <button
           type="button"
-          onClick={handleExportExcel}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+          onClick={onOpenSettings}
+          className="inline-flex items-center gap-1 px-2 py-[5px] text-[11px] font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
         >
-          <Download className="w-3.5 h-3.5" />
-          <span>Excel İndir</span>
+          <Settings className="w-3 h-3" />
+          <span>KDV &amp; Ayarlar</span>
         </button>
-        {permissions.canDelete && journalEntries.length > 0 && (
+      )}
+      {permissions.canCreate && (
+        <>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            onChange={(e) => void handleImportExcel(e)}
+            className="hidden"
+          />
           <button
             type="button"
-            onClick={() => setRangeDeleteOpen((v) => !v)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border cursor-pointer whitespace-nowrap shrink-0 ${
-              rangeDeleteOpen
-                ? 'bg-rose-600 text-white border-rose-600'
-                : 'text-rose-700 bg-white border-rose-300 hover:bg-rose-50'
-            }`}
+            disabled={importing}
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1 px-2 py-[5px] text-[11px] font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
           >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>ID Aralığı Sil</span>
+            <Upload className="w-3 h-3" />
+            <span>{importing ? 'Aktarılıyor...' : 'Excel İçe Aktar'}</span>
           </button>
-        )}
-      </div>
+        </>
+      )}
+      <button
+        type="button"
+        onClick={handleExportExcel}
+        className="inline-flex items-center gap-1 px-2 py-[5px] text-[11px] font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+      >
+        <Download className="w-3 h-3" />
+        <span>Excel İndir</span>
+      </button>
+      {permissions.canDelete && journalEntries.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setRangeDeleteOpen((v) => !v)}
+          className={`inline-flex items-center gap-1 px-2 py-[5px] text-[11px] font-semibold rounded-md border cursor-pointer whitespace-nowrap shrink-0 ${
+            rangeDeleteOpen
+              ? 'bg-rose-600 text-white border-rose-600'
+              : 'text-rose-700 bg-white border-rose-300 hover:bg-rose-50'
+          }`}
+        >
+          <Trash2 className="w-3 h-3" />
+          <span>ID Aralığı Sil</span>
+        </button>
+      )}
+    </>
+  );
 
-      {/* ID Range Delete Bar */}
-      {permissions.canDelete && rangeDeleteOpen && journalEntries.length > 0 && (
-        <div className="bg-rose-50/70 border border-rose-200 rounded-xl p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-xs font-bold text-rose-950">
-                Evrak ID Aralığına Göre Toplu Silme
-              </h3>
-              <p className="text-[11px] text-rose-800">
-                Silmek istediğiniz Evrak ID başlangıç ve bitiş numarasını girin (ör. Başlangıç: 1, Bitiş: 25 veya KM-1, KM-25).
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setRangeDeleteOpen(false)}
-              className="p-1 text-rose-700 hover:bg-rose-100 rounded cursor-pointer"
-              aria-label="Kapat"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-2.5">
-            <div>
-              <label className="block text-[11px] font-semibold text-rose-900 mb-1">
-                Başlangıç ID
-              </label>
-              <input
-                type="text"
-                value={rangeStartId}
-                onChange={(e) => setRangeStartId(e.target.value)}
-                placeholder="Örn: 1"
-                className="w-32 px-3 py-1.5 text-xs font-mono bg-white border border-rose-300 rounded-lg focus:outline-none focus:border-rose-600"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold text-rose-900 mb-1">
-                Bitiş ID
-              </label>
-              <input
-                type="text"
-                value={rangeEndId}
-                onChange={(e) => setRangeEndId(e.target.value)}
-                placeholder="Örn: 25"
-                className="w-32 px-3 py-1.5 text-xs font-mono bg-white border border-rose-300 rounded-lg focus:outline-none focus:border-rose-600"
-              />
-            </div>
-
-            {distinctEntryPrefixes.length > 1 && (
-              <div>
-                <label className="block text-[11px] font-semibold text-rose-900 mb-1">
-                  ID Başlığı
-                </label>
-                <select
-                  value={rangePrefixFilter}
-                  onChange={(e) => setRangePrefixFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs font-mono bg-white border border-rose-300 rounded-lg focus:outline-none focus:border-rose-600"
-                >
-                  <option value="ALL">Tümü</option>
-                  {distinctEntryPrefixes.map((pref) => (
-                    <option key={pref || '__empty__'} value={pref}>
-                      {pref ? pref : 'Başlıksız (#1, #2...)'}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={
-                deletingRange ||
-                !rangeMatchInfo.ready ||
-                rangeMatchInfo.entries.length === 0
-              }
-              onClick={() => setConfirmRangeDeleteOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>
-                {rangeMatchInfo.ready && rangeMatchInfo.voucherCount > 0
-                  ? `Seçili Aralığı Sil (${rangeMatchInfo.voucherCount} Evrak)`
-                  : 'Seçili Aralığı Sil'}
-              </span>
-            </button>
-
-            <div className="text-xs font-medium tabular-nums ml-auto">
-              {rangeMatchInfo.error ? (
-                <span className="text-rose-700">{rangeMatchInfo.error}</span>
-              ) : rangeMatchInfo.ready ? (
-                rangeMatchInfo.voucherCount > 0 ? (
-                  <span className="text-rose-900 font-semibold">
-                    {rangeMatchInfo.rangeLabel}: {rangeMatchInfo.voucherCount} evrak ·{' '}
-                    {rangeMatchInfo.entries.length} satır eşleşti
-                  </span>
-                ) : (
-                  <span className="text-slate-600">
-                    Bu ID aralığında kayıtlı evrak bulunamadı.
-                  </span>
-                )
-              ) : null}
-            </div>
-          </div>
+  return (
+    <div className="space-y-1.5 -mt-2 sm:-mt-5">
+      {/* Fallback Action Bar when form is hidden (read-only users) */}
+      {!canShowVoucherForm && (
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {actionButtons}
         </div>
       )}
 
       {/* Multi-Line Evrak Builder */}
-      {(permissions.canCreate || (editingVoucher !== null && permissions.canEdit)) && (
+      {canShowVoucherForm && (
         <form
           onSubmit={(e) => void handleSaveVoucher(e)}
           className="bg-white border border-slate-200 rounded-xl overflow-hidden"
         >
           {/* Evrak Header Row */}
-          <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 className="text-sm font-bold text-slate-900">
+          <div className="px-3 py-2 border-b border-slate-200 bg-slate-50/70 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-xs font-bold text-slate-900">
                   {editingVoucher !== null
                     ? `Evrakı Düzenle · Evrak ID ${formatEntryId(editingVoucher.entryNo, effectiveIdPrefix, true)}`
                     : 'Yeni Evrak'}
                 </h3>
 
-                <span className="text-xs font-mono font-semibold text-amber-700 tabular-nums">
+                <span className="text-[11px] font-mono font-semibold text-amber-700 tabular-nums">
                   Tek ID: {formatEntryId(activeEntryNo, effectiveIdPrefix, true)} (Otomatik
                   {effectiveIdPrefix ? ` · Başlık: ${effectiveIdPrefix}` : ''})
                 </span>
@@ -2029,9 +1908,9 @@ export function DataEntryView({
                 {editingVoucherKey && voucherCreatedAtByKey.get(editingVoucherKey)?.formatted && (
                   <span
                     title="Evrağın ilk kaydedildiği tarih ve saat güncellemede değiştirilemez"
-                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono text-slate-700 bg-slate-200/80 border border-slate-300 rounded-md tabular-nums"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono text-slate-700 bg-slate-200/80 border border-slate-300 rounded tabular-nums"
                   >
-                    <Lock className="w-3 h-3 text-slate-500 shrink-0" />
+                    <Lock className="w-2.5 h-2.5 text-slate-500 shrink-0" />
                     <span>
                       İlk Kayıt: {voucherCreatedAtByKey.get(editingVoucherKey)?.formatted} (Sabit)
                     </span>
@@ -2039,30 +1918,128 @@ export function DataEntryView({
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
-                {hasCustomBuilderColWidths && (
-                  <button
-                    type="button"
-                    onClick={resetAllBuilderColWidths}
-                    className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline cursor-pointer whitespace-nowrap"
-                  >
-                    Sütun Genişliklerini Sıfırla
-                  </button>
-                )}
+              <div className="flex flex-wrap items-center gap-1">
+                {actionButtons}
                 <button
                   type="button"
                   onClick={addRow}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-[5px] text-[11px] font-semibold text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-100 cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3 h-3" />
                   <span>Satır Ekle</span>
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {permissions.canDelete && rangeDeleteOpen && journalEntries.length > 0 && (
+              <div className="bg-rose-50/70 border border-rose-200 rounded-xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold text-rose-950">
+                      Evrak ID Aralığına Göre Toplu Silme
+                    </h3>
+                    <p className="text-[11px] text-rose-800">
+                      Silmek istediğiniz Evrak ID başlangıç ve bitiş numarasını girin (ör. Başlangıç: 1, Bitiş: 25 veya KM-1, KM-25).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRangeDeleteOpen(false)}
+                    className="p-1 text-rose-700 hover:bg-rose-100 rounded cursor-pointer"
+                    aria-label="Kapat"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-end gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-rose-900 mb-1">
+                      Başlangıç ID
+                    </label>
+                    <input
+                      type="text"
+                      value={rangeStartId}
+                      onChange={(e) => setRangeStartId(e.target.value)}
+                      placeholder="Örn: 1"
+                      className="w-32 px-3 py-1.5 text-xs font-mono bg-white border border-rose-300 rounded-lg focus:outline-none focus:border-rose-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-rose-900 mb-1">
+                      Bitiş ID
+                    </label>
+                    <input
+                      type="text"
+                      value={rangeEndId}
+                      onChange={(e) => setRangeEndId(e.target.value)}
+                      placeholder="Örn: 25"
+                      className="w-32 px-3 py-1.5 text-xs font-mono bg-white border border-rose-300 rounded-lg focus:outline-none focus:border-rose-600"
+                    />
+                  </div>
+
+                  {distinctEntryPrefixes.length > 1 && (
+                    <div>
+                      <label className="block text-[11px] font-semibold text-rose-900 mb-1">
+                        ID Başlığı
+                      </label>
+                      <select
+                        value={rangePrefixFilter}
+                        onChange={(e) => setRangePrefixFilter(e.target.value)}
+                        className="px-3 py-1.5 text-xs font-mono bg-white border border-rose-300 rounded-lg focus:outline-none focus:border-rose-600"
+                      >
+                        <option value="ALL">Tümü</option>
+                        {distinctEntryPrefixes.map((pref) => (
+                          <option key={pref || '__empty__'} value={pref}>
+                            {pref ? pref : 'Başlıksız (#1, #2...)'}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={
+                      deletingRange ||
+                      !rangeMatchInfo.ready ||
+                      rangeMatchInfo.entries.length === 0
+                    }
+                    onClick={() => setConfirmRangeDeleteOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>
+                      {rangeMatchInfo.ready && rangeMatchInfo.voucherCount > 0
+                        ? `Seçili Aralığı Sil (${rangeMatchInfo.voucherCount} Evrak)`
+                        : 'Seçili Aralığı Sil'}
+                    </span>
+                  </button>
+
+                  <div className="text-xs font-medium tabular-nums ml-auto">
+                    {rangeMatchInfo.error ? (
+                      <span className="text-rose-700">{rangeMatchInfo.error}</span>
+                    ) : rangeMatchInfo.ready ? (
+                      rangeMatchInfo.voucherCount > 0 ? (
+                        <span className="text-rose-900 font-semibold">
+                          {rangeMatchInfo.rangeLabel}: {rangeMatchInfo.voucherCount} evrak ·{' '}
+                          {rangeMatchInfo.entries.length} satır eşleşti
+                        </span>
+                      ) : (
+                        <span className="text-slate-600">
+                          Bu ID aralığında kayıtlı evrak bulunamadı.
+                        </span>
+                      )
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                   EVRAK TARİHİ *
                 </label>
                 <input
@@ -2070,12 +2047,12 @@ export function DataEntryView({
                   required
                   value={voucherDate}
                   onChange={(e) => applyHeaderDate(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2 py-[5px] text-xs font-mono bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                   BELGE NO (ORTAK)
                 </label>
                 <input
@@ -2084,12 +2061,12 @@ export function DataEntryView({
                   value={headerDocNo}
                   onChange={(e) => applyHeaderDocNo(e.target.value)}
                   placeholder="Opsiyonel"
-                  className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2 py-[5px] text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                   VARSAYILAN AÇIKLAMA
                 </label>
                 <input
@@ -2098,12 +2075,12 @@ export function DataEntryView({
                   value={headerDescription}
                   onChange={(e) => applyHeaderDescription(e.target.value)}
                   placeholder="Tüm satırlara uygula..."
-                  className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2 py-[5px] text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                   VARSAYILAN MAKİNA
                 </label>
                 <input
@@ -2122,7 +2099,7 @@ export function DataEntryView({
                     handlePickerKeyDown(e, 'headerMachine', headerMachine)
                   }
                   placeholder="Aktif iş makinası seçin..."
-                  className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  className="w-full px-2 py-[5px] text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
                 />
               </div>
             </div>
@@ -2130,14 +2107,14 @@ export function DataEntryView({
 
           {/* Warning Banner when unbalanced or incomplete */}
           {formWarning && (
-            <div className="mx-4 sm:mx-5 mt-4 px-4 py-3 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2.5">
+            <div className="mx-3 mt-2 px-3 py-2 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span className="font-medium leading-relaxed">{formWarning}</span>
             </div>
           )}
 
           {/* Editable Multi-Line Table (Tight column gaps & manually resizable columns) */}
-          <div className="overflow-x-auto mt-2">
+          <div className="overflow-x-auto">
             <table
               width={totalBuilderTableWidth}
               className="table-fixed min-w-full text-xs text-left border-collapse"
@@ -2525,31 +2502,31 @@ export function DataEntryView({
           </div>
 
           {/* Live Borç/Alacak Equilibrium Footer & Save CTA */}
-          <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs tabular-nums">
+          <div className="px-3 py-2 border-t border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums">
               <div>
                 <span className="text-slate-500">Borç Toplamı: </span>
-                <strong className="font-mono text-sm text-emerald-700">
+                <strong className="font-mono text-xs text-emerald-700">
                   {formatNumber(voucherStats.debit)} TL
                 </strong>
               </div>
               <div>
                 <span className="text-slate-500">Alacak Toplamı: </span>
-                <strong className="font-mono text-sm text-rose-700">
+                <strong className="font-mono text-xs text-rose-700">
                   -{formatNumber(voucherStats.credit)} TL
                 </strong>
               </div>
               <div className="flex items-center gap-1.5">
                 {voucherStats.isBalanced ? (
                   <>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     <span className="font-semibold text-emerald-700">
                       Borç ve Alacak Eşit · Kaydedilebilir
                     </span>
                   </>
                 ) : (
                   <>
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span className="font-semibold text-amber-700">
                       {voucherStats.debit === 0 && voucherStats.credit === 0
                         ? 'Tutar bekleniyor'
@@ -2567,7 +2544,7 @@ export function DataEntryView({
                 <button
                   type="button"
                   onClick={() => resetVoucher(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Düzenlemeyi İptal Et</span>
@@ -2576,9 +2553,9 @@ export function DataEntryView({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg disabled:opacity-50 cursor-pointer whitespace-nowrap"
               >
-                <Check className="w-4 h-4" />
+                <Check className="w-3.5 h-3.5" />
                 <span>
                   {saving
                     ? 'Kaydediliyor...'
@@ -2709,29 +2686,29 @@ export function DataEntryView({
       )}
 
       {/* Filter Toolbar for Saved Entries */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-2.5">
+      <div className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 space-y-1.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-1.5">
           <div className="xl:col-span-2 relative min-w-0">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={entryIdFilter}
               onChange={(e) => setEntryIdFilter(e.target.value)}
               placeholder="Evrak ID ara..."
               aria-label="Evrak ID filtresi"
-              className="w-full pl-9 pr-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+              className="w-full pl-8 pr-2.5 py-1 text-xs font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
             />
           </div>
 
           <div className="xl:col-span-4 relative min-w-0">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Belge no, hesap kodu/adı, açıklama ara..."
               aria-label="Belge no, hesap kodu/adı, açıklama filtresi"
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+              className="w-full pl-8 pr-2.5 py-1 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
             />
           </div>
 
@@ -2739,7 +2716,7 @@ export function DataEntryView({
             value={machineFilter}
             onChange={(e) => setMachineFilter(e.target.value)}
             aria-label="Makina filtresi"
-            className="xl:col-span-2 min-w-0 px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+            className="xl:col-span-2 min-w-0 px-2.5 py-1 text-xs border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
           >
             <option value="ALL">Makina: Tümü</option>
             {usedMachinesInEntries.map((m) => (
@@ -2756,7 +2733,7 @@ export function DataEntryView({
               onChange={(e) => setDateFrom(e.target.value)}
               title="Başlangıç tarihi"
               aria-label="Başlangıç tarihi"
-              className="w-full min-w-0 px-2 py-2 text-[11px] font-mono border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+              className="w-full min-w-0 px-2 py-1 text-[11px] font-mono border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
             />
             <input
               type="date"
@@ -2764,7 +2741,7 @@ export function DataEntryView({
               onChange={(e) => setDateTo(e.target.value)}
               title="Bitiş tarihi"
               aria-label="Bitiş tarihi"
-              className="w-full min-w-0 px-2 py-2 text-[11px] font-mono border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+              className="w-full min-w-0 px-2 py-1 text-[11px] font-mono border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
             />
           </div>
         </div>
@@ -2773,54 +2750,28 @@ export function DataEntryView({
           search ||
           machineFilter !== 'ALL' ||
           dateFrom ||
-          dateTo ||
-          hasCustomColWidths) && (
+          dateTo) && (
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5">
-              {(entryIdFilter ||
-                search ||
-                machineFilter !== 'ALL' ||
-                dateFrom ||
-                dateTo) && (
-                <>
-                  <Filter className="w-3.5 h-3.5" />
-                  <span>
-                    {tableTotals.voucherCount} evrak · {filteredEntries.length} satır
-                    filtrelendi
-                  </span>
-                </>
-              )}
+              <Filter className="w-3.5 h-3.5" />
+              <span>
+                {tableTotals.voucherCount} evrak · {filteredEntries.length} satır
+                filtrelendi
+              </span>
             </span>
-            <div className="flex items-center gap-3">
-              {hasCustomColWidths && (
-                <button
-                  type="button"
-                  onClick={resetAllColWidths}
-                  className="text-slate-600 hover:text-slate-900 hover:underline font-medium cursor-pointer"
-                >
-                  Sütun Genişliklerini Sıfırla
-                </button>
-              )}
-              {(entryIdFilter ||
-                search ||
-                machineFilter !== 'ALL' ||
-                dateFrom ||
-                dateTo) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEntryIdFilter('');
-                    setSearch('');
-                    setMachineFilter('ALL');
-                    setDateFrom('');
-                    setDateTo('');
-                  }}
-                  className="text-amber-700 hover:underline font-medium cursor-pointer"
-                >
-                  Filtreleri Temizle
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEntryIdFilter('');
+                setSearch('');
+                setMachineFilter('ALL');
+                setDateFrom('');
+                setDateTo('');
+              }}
+              className="text-amber-700 hover:underline font-medium cursor-pointer"
+            >
+              Filtreleri Temizle
+            </button>
           </div>
         )}
       </div>
@@ -2862,7 +2813,7 @@ export function DataEntryView({
                     <span className="w-[2px] h-4 rounded-full bg-blue-400/50 group-hover:bg-amber-300 transition-colors" />
                   </span>
                 </th>
-                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-center">
+                <th className="relative px-2.5 pr-3.5 py-2.5 font-semibold whitespace-nowrap overflow-hidden text-ellipsis text-left">
                   EVRAK İŞLEM
                   <span
                     role="separator"
@@ -3188,7 +3139,7 @@ export function DataEntryView({
                       <td className="px-2.5 py-2 font-mono font-semibold text-center bg-amber-50/60 text-slate-900 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis border-r border-slate-100">
                         {displayEntryId}
                       </td>
-                      <td className="px-2.5 py-2 text-center whitespace-nowrap overflow-hidden border-r border-slate-100">
+                      <td className="px-2.5 py-2 text-left whitespace-nowrap overflow-hidden border-r border-slate-100">
                         {isFirstOfVoucher ? (
                           isConfirming ? (
                             <div className="inline-flex items-center gap-1">
