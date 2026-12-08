@@ -18,10 +18,7 @@ import {
   importChartAccountsBatch,
   upsertChartAccount,
 } from '../lib/firestoreActions';
-import {
-  formatNumber,
-  sanitizeStr,
-} from '../lib/format';
+import { sanitizeStr } from '../lib/format';
 import type { AccountBalanceStat } from '../hooks/useFinanceData';
 import {
   FIELD_LIMITS,
@@ -50,10 +47,7 @@ type ChartSortKey =
   | 'group'
   | 'shortCode'
   | 'apType'
-  | 'selectable'
-  | 'debit'
-  | 'credit'
-  | 'balance';
+  | 'selectable';
 
 type ChartColKey = ChartSortKey | 'actions';
 type SortDir = 'asc' | 'desc';
@@ -67,9 +61,6 @@ const DEFAULT_CHART_COL_WIDTHS: Record<ChartColKey, number> = {
   shortCode: 185,
   apType: 96,
   selectable: 124,
-  debit: 124,
-  credit: 124,
-  balance: 128,
   actions: 112,
 };
 
@@ -80,9 +71,6 @@ const CHART_COL_ORDER: ChartColKey[] = [
   'shortCode',
   'apType',
   'selectable',
-  'debit',
-  'credit',
-  'balance',
   'actions',
 ];
 
@@ -96,9 +84,6 @@ const CHART_COLUMN_META: Record<
   shortCode: { label: 'KISA_KODU', align: 'left', sortable: true },
   apType: { label: 'A/P', align: 'left', sortable: true },
   selectable: { label: 'SEÇİM GRUBU', align: 'center', sortable: true },
-  debit: { label: 'BORÇ', align: 'right', sortable: true },
-  credit: { label: 'ALACAK', align: 'right', sortable: true },
-  balance: { label: 'BAKİYE', align: 'right', sortable: true },
   actions: { label: 'İŞLEM', align: 'right', sortable: false },
 };
 
@@ -214,9 +199,7 @@ export function ChartOfAccountsView({
       setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortKey(key);
-      const isNumericCol =
-        key === 'debit' || key === 'credit' || key === 'balance';
-      setSortDir(isNumericCol ? 'desc' : 'asc');
+      setSortDir('asc');
     }
     setPage(1);
   }
@@ -323,28 +306,12 @@ export function ChartOfAccountsView({
         const av = a.isSelectable !== false ? 1 : 0;
         const bv = b.isSelectable !== false ? 1 : 0;
         cmp = bv - av;
-      } else {
-        const statA = accountBalancesByCode.get(a.code);
-        const statB = accountBalancesByCode.get(b.code);
-        const av =
-          sortKey === 'debit'
-            ? (statA?.debit ?? 0)
-            : sortKey === 'credit'
-              ? (statA?.credit ?? 0)
-              : (statA?.balance ?? 0);
-        const bv =
-          sortKey === 'debit'
-            ? (statB?.debit ?? 0)
-            : sortKey === 'credit'
-              ? (statB?.credit ?? 0)
-              : (statB?.balance ?? 0);
-        cmp = av - bv;
       }
       if (cmp !== 0) return cmp * mult;
       return a.code.localeCompare(b.code, 'tr', { numeric: true });
     });
     return list;
-  }, [filteredAccounts, sortKey, sortDir, accountBalancesByCode]);
+  }, [filteredAccounts, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(sortedAccounts.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -358,8 +325,6 @@ export function ChartOfAccountsView({
     let selectableCount = 0;
     let nonSelectableCount = 0;
     let activeMovementCount = 0;
-    let totalDebit = 0;
-    let totalCredit = 0;
     for (const acc of chartAccounts) {
       if (acc.isCustom) customCount += 1;
       if (acc.isSelectable === false) nonSelectableCount += 1;
@@ -367,8 +332,6 @@ export function ChartOfAccountsView({
       const stat = accountBalancesByCode.get(acc.code);
       if (stat && stat.entryCount > 0) {
         activeMovementCount += 1;
-        totalDebit += stat.debit;
-        totalCredit += stat.credit;
       }
     }
     return {
@@ -377,8 +340,6 @@ export function ChartOfAccountsView({
       selectableCount,
       nonSelectableCount,
       activeMovementCount,
-      totalDebit,
-      totalCredit,
     };
   }, [chartAccounts, accountBalancesByCode]);
 
@@ -710,20 +671,14 @@ export function ChartOfAccountsView({
   }
 
   function handleExportExcel() {
-    const rows = sortedAccounts.map((acc) => {
-      const stat = accountBalancesByCode.get(acc.code);
-      return {
-        'HESAP KODU': acc.code,
-        'HESAP ADI': acc.name,
-        GRUP: acc.group,
-        KISA_KODU: acc.shortCode,
-        'A/P': acc.apType,
-        'SEÇİM GRUBU': acc.isSelectable === false ? 'Seçilemez' : 'Seçilebilir',
-        'BORÇ TOPLAM': stat?.debit ?? 0,
-        'ALACAK TOPLAM': stat?.credit ?? 0,
-        BAKİYE: stat?.balance ?? 0,
-      };
-    });
+    const rows = sortedAccounts.map((acc) => ({
+      'HESAP KODU': acc.code,
+      'HESAP ADI': acc.name,
+      GRUP: acc.group,
+      KISA_KODU: acc.shortCode,
+      'A/P': acc.apType,
+      'SEÇİM GRUBU': acc.isSelectable === false ? 'Seçilemez' : 'Seçilebilir',
+    }));
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Hesap Planı');
@@ -1044,7 +999,7 @@ export function ChartOfAccountsView({
               {pagedAccounts.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={CHART_COL_ORDER.length}
                     className="px-4 py-12 text-center text-slate-500"
                   >
                     Filtreye uygun hesap bulunamadı.
@@ -1052,10 +1007,6 @@ export function ChartOfAccountsView({
                 </tr>
               ) : (
                 pagedAccounts.map((acc) => {
-                  const stat = accountBalancesByCode.get(acc.code);
-                  const debit = stat?.debit ?? 0;
-                  const credit = stat?.credit ?? 0;
-                  const balance = stat?.balance ?? 0;
                   const isConfirming = confirmDeleteCode === acc.code;
                   const isSelectable = acc.isSelectable !== false;
 
@@ -1139,23 +1090,6 @@ export function ChartOfAccountsView({
                             {isSelectable ? 'Seçilebilir' : 'Seçilemez'}
                           </span>
                         )}
-                      </td>
-                      <td className="px-3 py-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
-                        {debit > 0 ? formatNumber(debit) : '—'}
-                      </td>
-                      <td className="px-3 py-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis">
-                        {credit > 0 ? formatNumber(credit) : '—'}
-                      </td>
-                      <td
-                        className={`px-3 py-1.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${
-                          balance > 0
-                            ? 'text-emerald-700'
-                            : balance < 0
-                              ? 'text-rose-700'
-                              : 'text-slate-400'
-                        }`}
-                      >
-                        {balance !== 0 ? formatNumber(balance) : '0,00'}
                       </td>
                       <td className="px-3 py-1.5 text-right whitespace-nowrap overflow-hidden">
                         {showDeleted ? (

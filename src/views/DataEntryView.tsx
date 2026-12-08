@@ -11,6 +11,7 @@ import {
   Lock,
   Minus,
   Plus,
+  RotateCcw,
   Scale,
   Search,
   Trash2,
@@ -774,10 +775,29 @@ export function DataEntryView({
     setLines((prev) =>
       prev.map((l) => {
         if (l.key !== lineKey) return l;
+        const vatAllowed = acc.apType === 'Gel/Gid';
+        const dueDateAllowed = isAccountGroup05(acc);
+        const prevVat = parseNum(l.vatAmountStr);
+        const nextDueDate = dueDateAllowed ? l.dueDate : '';
+        if (!vatAllowed && prevVat > 0) {
+          const base = parseNum(l.baseAmountStr);
+          const total = parseNum(l.totalAmountStr);
+          const nextAmount = base > 0 ? base : total;
+          return {
+            ...l,
+            accountCode: acc.code,
+            accountName: acc.name,
+            dueDate: nextDueDate,
+            vatAmountStr: '',
+            baseAmountStr: nextAmount > 0 ? formatInputNum(nextAmount) : '',
+            totalAmountStr: nextAmount > 0 ? formatInputNum(nextAmount) : '',
+          };
+        }
         return {
           ...l,
           accountCode: acc.code,
           accountName: acc.name,
+          dueDate: nextDueDate,
         };
       }),
     );
@@ -872,10 +892,28 @@ export function DataEntryView({
     el: HTMLInputElement,
   ) {
     const exact = selectableChartAccountsByCode.get(val.trim());
-    updateLine(line.key, {
-      accountCode: val,
-      accountName: exact ? exact.name : line.accountName,
-    });
+    const prevVat = parseNum(line.vatAmountStr);
+    const dueDateAllowed = isAccountGroup05(exact);
+    const nextDueDate = dueDateAllowed ? line.dueDate : '';
+    if ((!exact || exact.apType !== 'Gel/Gid') && prevVat > 0) {
+      const base = parseNum(line.baseAmountStr);
+      const total = parseNum(line.totalAmountStr);
+      const nextAmount = base > 0 ? base : total;
+      updateLine(line.key, {
+        accountCode: val,
+        accountName: exact ? exact.name : line.accountName,
+        dueDate: nextDueDate,
+        vatAmountStr: '',
+        baseAmountStr: nextAmount > 0 ? formatInputNum(nextAmount) : '',
+        totalAmountStr: nextAmount > 0 ? formatInputNum(nextAmount) : '',
+      });
+    } else {
+      updateLine(line.key, {
+        accountCode: val,
+        accountName: exact ? exact.name : line.accountName,
+        ...(nextDueDate !== line.dueDate ? { dueDate: nextDueDate } : {}),
+      });
+    }
     openPicker('account', val, el, line.key);
   }
 
@@ -884,7 +922,27 @@ export function DataEntryView({
     val: string,
     el: HTMLInputElement,
   ) {
-    updateLine(line.key, { accountName: val });
+    const matched = getMatchedChartAccount(line.accountCode, val);
+    const prevVat = parseNum(line.vatAmountStr);
+    const dueDateAllowed = isAccountGroup05(matched);
+    const nextDueDate = dueDateAllowed ? line.dueDate : '';
+    if ((!matched || matched.apType !== 'Gel/Gid') && prevVat > 0) {
+      const base = parseNum(line.baseAmountStr);
+      const total = parseNum(line.totalAmountStr);
+      const nextAmount = base > 0 ? base : total;
+      updateLine(line.key, {
+        accountName: val,
+        dueDate: nextDueDate,
+        vatAmountStr: '',
+        baseAmountStr: nextAmount > 0 ? formatInputNum(nextAmount) : '',
+        totalAmountStr: nextAmount > 0 ? formatInputNum(nextAmount) : '',
+      });
+    } else {
+      updateLine(line.key, {
+        accountName: val,
+        ...(nextDueDate !== line.dueDate ? { dueDate: nextDueDate } : {}),
+      });
+    }
     openPicker('account', val, el, line.key);
   }
 
@@ -899,6 +957,7 @@ export function DataEntryView({
   }
 
   function handleVatChange(line: DraftLine, val: string) {
+    if (!isVatAllowedForLine(line.accountCode, line.accountName)) return;
     const base = parseNum(line.baseAmountStr);
     const vat = parseNum(val);
     const sum = round2(base + vat);
@@ -919,6 +978,7 @@ export function DataEntryView({
   }
 
   function applyLineVatRate(line: DraftLine, rate: number) {
+    if (!isVatAllowedForLine(line.accountCode, line.accountName)) return;
     const base = parseNum(line.baseAmountStr);
     const total = parseNum(line.totalAmountStr);
     if (base > 0) {
@@ -1087,6 +1147,31 @@ export function DataEntryView({
     setFormWarning('');
   }
 
+  function clearNewVoucherForm() {
+    const today = todayISO();
+    setEditingVoucher(null);
+    setVoucherDate(today);
+    setHeaderDocNo('');
+    setHeaderDescription('');
+    setHeaderMachine('');
+    setLines([
+      makeDraftLine('Borç', {
+        date: today,
+        docNo: '',
+        description: '',
+        machine: '',
+      }),
+      makeDraftLine('Alacak', {
+        date: today,
+        docNo: '',
+        description: '',
+        machine: '',
+      }),
+    ]);
+    setPickerState(null);
+    setFormWarning('');
+  }
+
   function startEditVoucher(entryNo: number, idPrefix?: string) {
     if (!permissions.canEdit) return;
     const cleanPrefix = (idPrefix ?? '').trim();
@@ -1188,17 +1273,33 @@ export function DataEntryView({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function isGroup05Account(accountCode: string, accountName: string): boolean {
+  function getMatchedChartAccount(
+    accountCode: string,
+    accountName: string,
+  ): ChartAccount | undefined {
     const code = accountCode.trim();
     const nameLower = accountName.trim().toLowerCase();
-    const matched =
+    return (
       (code ? chartAccountsByCode.get(code) : undefined) ??
       (nameLower
         ? chartAccounts.find((a) => a.name.trim().toLowerCase() === nameLower)
-        : undefined);
-    if (!matched) return false;
-    const g = (matched.group || '').trim();
+        : undefined)
+    );
+  }
+
+  function isAccountGroup05(acc: ChartAccount | undefined): boolean {
+    if (!acc) return false;
+    const g = (acc.group || '').trim();
     return g === '05' || g === '5';
+  }
+
+  function isGroup05Account(accountCode: string, accountName: string): boolean {
+    return isAccountGroup05(getMatchedChartAccount(accountCode, accountName));
+  }
+
+  function isVatAllowedForLine(accountCode: string, accountName: string): boolean {
+    const matched = getMatchedChartAccount(accountCode, accountName);
+    return matched?.apType === 'Gel/Gid';
   }
 
   async function handleSaveVoucher(e: React.FormEvent) {
@@ -1256,6 +1357,49 @@ export function DataEntryView({
           `Uyarı: ${rowNum}. satırdaki "${l.accountName.trim()}" hesabının grup kodu 05 olduğu için vade tarihi yazılması zorunludur. Evrak kaydedilmedi.`,
         );
         return;
+      }
+      if (!isGroup05Account(l.accountCode, l.accountName) && l.dueDate.trim()) {
+        const originalLines =
+          editingVoucher !== null
+            ? entriesByVoucherKey.get(
+                getVoucherKey(editingVoucher.entryNo, editingVoucher.idPrefix),
+              ) ?? []
+            : [];
+        const wasOriginalDueDateLine =
+          editingVoucher !== null &&
+          originalLines.some(
+            (orig) =>
+              orig.accountCode.trim() === l.accountCode.trim() &&
+              orig.dueDate.trim() === l.dueDate.trim(),
+          );
+        if (!wasOriginalDueDateLine) {
+          setFormWarning(
+            `Uyarı: ${rowNum}. satırdaki "${l.accountCode.trim()} - ${l.accountName.trim()}" hesabının grup kodu 05 olmadığı için vade tarihi girilemez.`,
+          );
+          return;
+        }
+      }
+      const vatNum = parseNum(l.vatAmountStr);
+      if (vatNum > 0 && !isVatAllowedForLine(l.accountCode, l.accountName)) {
+        const originalLines =
+          editingVoucher !== null
+            ? entriesByVoucherKey.get(
+                getVoucherKey(editingVoucher.entryNo, editingVoucher.idPrefix),
+              ) ?? []
+            : [];
+        const wasOriginalVatLine =
+          editingVoucher !== null &&
+          originalLines.some(
+            (orig) =>
+              orig.accountCode.trim() === l.accountCode.trim() &&
+              Math.abs(orig.vatAmount - vatNum) < 0.01,
+          );
+        if (!wasOriginalVatLine) {
+          setFormWarning(
+            `Uyarı: ${rowNum}. satırdaki "${l.accountCode.trim()} - ${l.accountName.trim()}" hesabının A/P grubu "Gel/Gid" olmadığı için KDV tutarı girilemez.`,
+          );
+          return;
+        }
       }
       if (getLineTotal(l) <= 0) {
         setFormWarning(`${rowNum}. satırda Matrah veya Toplam Tutar 0’dan büyük olmalıdır.`);
@@ -2160,6 +2304,10 @@ export function DataEntryView({
                     line.accountName,
                   );
                   const missingDueDate = needsDueDate && !line.dueDate.trim();
+                  const vatAllowed = isVatAllowedForLine(
+                    line.accountCode,
+                    line.accountName,
+                  );
                   return (
                     <tr
                       key={line.key}
@@ -2290,7 +2438,18 @@ export function DataEntryView({
 
                       <td className="px-0.5 py-1">
                         <div className="flex items-center gap-0.5 min-w-0">
-                          <div className="flex-1 min-w-0 flex items-center border border-slate-300 rounded bg-white focus-within:border-amber-600 px-1.5">
+                          <div
+                            className={`flex-1 min-w-0 flex items-center border rounded px-1.5 ${
+                              vatAllowed
+                                ? 'border-slate-300 bg-white focus-within:border-amber-600'
+                                : 'border-slate-200 bg-slate-100 cursor-not-allowed'
+                            }`}
+                            title={
+                              vatAllowed
+                                ? undefined
+                                : 'KDV girişi sadece A/P grubu Gel/Gid olan hesaplarda yapılabilir'
+                            }
+                          >
                             {isCredit && line.vatAmountStr && (
                               <span className="text-xs font-mono font-bold text-rose-700 select-none">
                                 -
@@ -2299,24 +2458,32 @@ export function DataEntryView({
                             <input
                               type="text"
                               inputMode="decimal"
+                              disabled={!vatAllowed}
                               value={line.vatAmountStr}
                               onChange={(e) => handleVatChange(line, e.target.value)}
-                              placeholder={isCredit ? '-0,00' : '0,00'}
-                              className={`w-full min-w-0 py-1.5 text-xs font-mono text-right bg-transparent tabular-nums focus:outline-none ${
+                              placeholder={
+                                vatAllowed ? (isCredit ? '-0,00' : '0,00') : '—'
+                              }
+                              className={`w-full min-w-0 py-1.5 text-xs font-mono text-right bg-transparent tabular-nums focus:outline-none disabled:text-slate-400 disabled:cursor-not-allowed ${
                                 isCredit ? 'text-rose-700' : 'text-slate-900'
                               }`}
                             />
                           </div>
                           <select
                             aria-label="KDV Oranı Uygula"
+                            disabled={!vatAllowed}
                             value=""
                             onChange={(e) => {
                               if (e.target.value !== '') {
                                 applyLineVatRate(line, Number(e.target.value));
                               }
                             }}
-                            className="w-11 shrink-0 px-0.5 py-1.5 text-[10px] font-mono border border-slate-300 rounded bg-slate-50 cursor-pointer"
-                            title={`KDV oranı seçin (Varsayılan: %${defaultVatRate})`}
+                            className="w-11 shrink-0 px-0.5 py-1.5 text-[10px] font-mono border border-slate-300 rounded bg-slate-50 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                            title={
+                              vatAllowed
+                                ? `KDV oranı seçin (Varsayılan: %${defaultVatRate})`
+                                : 'KDV girişi sadece A/P grubu Gel/Gid olan hesaplarda yapılabilir'
+                            }
                           >
                             <option value="">%{defaultVatRate}</option>
                             {vatRates.map((rate) => (
@@ -2351,8 +2518,10 @@ export function DataEntryView({
                       <td className="px-0.5 py-1">
                         <input
                           type="date"
+                          disabled={!needsDueDate}
                           value={line.dueDate}
                           onChange={(e) => {
+                            if (!needsDueDate) return;
                             const val = e.target.value;
                             updateLine(line.key, { dueDate: val });
                             if (val && formWarning.includes('vade tarihi')) {
@@ -2362,9 +2531,9 @@ export function DataEntryView({
                           title={
                             needsDueDate
                               ? 'Grup kodu 05 hesaplar için vade tarihi zorunludur'
-                              : undefined
+                              : 'Vade tarihi sadece grup kodu 05 olan hesaplarda girilebilir'
                           }
-                          className={`w-full min-w-0 px-1 py-1.5 text-[11px] font-mono border rounded focus:outline-none ${
+                          className={`w-full min-w-0 px-1 py-1.5 text-[11px] font-mono border rounded focus:outline-none disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed ${
                             missingDueDate
                               ? 'border-amber-500 bg-amber-50/50 focus:border-amber-600'
                               : 'border-slate-300 bg-white focus:border-amber-600'
@@ -2527,7 +2696,7 @@ export function DataEntryView({
             </div>
 
             <div className="flex items-center justify-end gap-2">
-              {editingVoucher !== null && (
+              {editingVoucher !== null ? (
                 <button
                   type="button"
                   onClick={() => resetVoucher(true)}
@@ -2535,6 +2704,17 @@ export function DataEntryView({
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Düzenlemeyi İptal Et</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={clearNewVoucherForm}
+                  title="Yeni evrakta girilen ve kaydedilmeyen tüm verileri temizle"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Temizle</span>
                 </button>
               )}
               <button

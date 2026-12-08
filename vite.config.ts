@@ -9,7 +9,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
-    base: '/kivancmakina/',
+    base: process.env.GITHUB_ACTIONS === 'true' ? '/kivancmakina/' : '/',
     plugins: [
       react(),
       tailwindcss(),
