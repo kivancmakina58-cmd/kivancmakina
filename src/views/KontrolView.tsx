@@ -13,11 +13,18 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { formatDateTR, formatEntryId, formatNumber } from '../lib/format';
+import {
+  cleanAmount,
+  formatDateTR,
+  formatEntryId,
+  formatNumber,
+  getVoucherKey,
+} from '../lib/format';
 import { triggerBrowserDownload } from '../lib/muavinExport';
 import {
   buildFaturaKesilmeyenlerPdf,
   buildTutariBilgisiOlmayanlarPdf,
+  buildYinelemeKontrolPdf,
   type ReportPdfDocument,
 } from '../lib/reportPdf';
 import { ReportPdfPreviewModal } from '../components/ReportPdfPreviewModal';
@@ -126,6 +133,7 @@ export function KontrolView({
   const subPageMeta =
     KONTROL_SUBPAGES.find((p) => p.id === activeSubPage) ?? KONTROL_SUBPAGES[0];
   const isTutariOlmayanlar = activeSubPage === 'tutari_bilgisi_olmayanlar';
+  const isYinelemeKontrol = activeSubPage === 'yineleme_kontrol';
 
   useEffect(() => {
     setSelectedAccountCode('ALL');
@@ -134,25 +142,18 @@ export function KontrolView({
   // Base rows depend on active Kontrol sub-page:
   // - fatura_kesilmeyenler: KDV tutarı > 0 ve belge numarası boş
   // - tutari_bilgisi_olmayanlar: Toplam tutarı 1,00 olan hareketler
+  // - yineleme_kontrol: Aynı evrak için hesap kodu, açıklama ve toplam tutarı aynı olan hareketler
   const baseRows = useMemo<UnbilledVatRow[]>(() => {
-    const list: UnbilledVatRow[] = [];
-    for (const e of journalEntries) {
+    const toRow = (e: JournalEntry): UnbilledVatRow => {
       const vat = round2(e.vatAmount || 0);
       const total = round2(e.totalAmount || 0);
-      if (isTutariOlmayanlar) {
-        if (Math.abs(total - 1) >= 0.005) continue;
-      } else {
-        const docNo = (e.docNo || '').trim();
-        if (vat <= 0.005 || docNo !== '') continue;
-      }
-
       const code = (e.accountCode || '').trim();
       const resolvedName =
         (e.accountName || '').trim() ||
         chartAccountsByCode.get(code)?.name ||
         '—';
 
-      list.push({
+      return {
         id: e.id,
         entryIdLabel: formatEntryId(e.entryNo, e.idPrefix, true),
         entryNo: e.entryNo ?? 0,
@@ -166,7 +167,48 @@ export function KontrolView({
         baseAmount: round2(e.baseAmount || 0),
         vatAmount: vat,
         totalAmount: total,
-      });
+      };
+    };
+
+    const list: UnbilledVatRow[] = [];
+
+    if (isYinelemeKontrol) {
+      const groups = new Map<string, JournalEntry[]>();
+      for (const e of journalEntries) {
+        const voucherKey = getVoucherKey(e.entryNo, e.idPrefix);
+        const code = (e.accountCode || '').trim();
+        const descNorm = (e.description || '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLocaleLowerCase('tr');
+        const totalExact = cleanAmount(e.totalAmount || 0);
+        const dupKey = `${voucherKey}\u0000${code}\u0000${descNorm}\u0000${totalExact}`;
+        const bucket = groups.get(dupKey);
+        if (bucket) {
+          bucket.push(e);
+        } else {
+          groups.set(dupKey, [e]);
+        }
+      }
+
+      for (const bucket of groups.values()) {
+        if (bucket.length < 2) continue;
+        for (const e of bucket) {
+          list.push(toRow(e));
+        }
+      }
+    } else {
+      for (const e of journalEntries) {
+        const vat = round2(e.vatAmount || 0);
+        const total = round2(e.totalAmount || 0);
+        if (isTutariOlmayanlar) {
+          if (Math.abs(total - 1) >= 0.005) continue;
+        } else {
+          const docNo = (e.docNo || '').trim();
+          if (vat <= 0.005 || docNo !== '') continue;
+        }
+        list.push(toRow(e));
+      }
     }
 
     list.sort((a, b) => {
@@ -176,11 +218,22 @@ export function KontrolView({
         numeric: true,
       });
       if (idCmp !== 0) return idCmp;
+      if (isYinelemeKontrol) {
+        const codeCmp = a.accountCode.localeCompare(b.accountCode, 'tr', {
+          numeric: true,
+        });
+        if (codeCmp !== 0) return codeCmp;
+      }
       return a.lineOrder - b.lineOrder;
     });
 
     return list;
-  }, [journalEntries, chartAccountsByCode, isTutariOlmayanlar]);
+  }, [
+    journalEntries,
+    chartAccountsByCode,
+    isTutariOlmayanlar,
+    isYinelemeKontrol,
+  ]);
 
   // Account code options: only accounts present in baseRows
   const matchingAccounts = useMemo(() => {
@@ -319,10 +372,16 @@ export function KontrolView({
         numeric: true,
       });
       if (idCmp !== 0) return idCmp;
+      if (isYinelemeKontrol) {
+        const codeCmp = a.accountCode.localeCompare(b.accountCode, 'tr', {
+          numeric: true,
+        });
+        if (codeCmp !== 0) return codeCmp;
+      }
       return a.lineOrder - b.lineOrder;
     });
     return copy;
-  }, [filteredRows, sortField, sortDirection]);
+  }, [filteredRows, sortField, sortDirection, isYinelemeKontrol]);
 
   const totals = useMemo(() => {
     let baseAmount = 0;
@@ -376,9 +435,11 @@ export function KontrolView({
     }
     try {
       setPdfBusy(action);
-      const pdfBuilder = isTutariOlmayanlar
-        ? buildTutariBilgisiOlmayanlarPdf
-        : buildFaturaKesilmeyenlerPdf;
+      const pdfBuilder = isYinelemeKontrol
+        ? buildYinelemeKontrolPdf
+        : isTutariOlmayanlar
+          ? buildTutariBilgisiOlmayanlarPdf
+          : buildFaturaKesilmeyenlerPdf;
       const doc = await pdfBuilder({
         rows: sortedRows.map((r) => ({
           entryIdLabel: r.entryIdLabel,
@@ -476,7 +537,11 @@ export function KontrolView({
     XLSX.utils.book_append_sheet(
       wb,
       ws,
-      isTutariOlmayanlar ? 'Tutarı Bilgisi Olmayanlar' : 'Fatura Kesilmeyenler',
+      isYinelemeKontrol
+        ? 'Yineleme Kontrol'
+        : isTutariOlmayanlar
+          ? 'Tutarı Bilgisi Olmayanlar'
+          : 'Fatura Kesilmeyenler',
     );
     const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const blob = new Blob([out], {
@@ -484,9 +549,11 @@ export function KontrolView({
     });
     const dateTag = new Date().toISOString().slice(0, 10);
     const filename = `${
-      isTutariOlmayanlar
-        ? 'tutari-bilgisi-olmayanlar'
-        : 'fatura-kesilmeyenler'
+      isYinelemeKontrol
+        ? 'yineleme-kontrol'
+        : isTutariOlmayanlar
+          ? 'tutari-bilgisi-olmayanlar'
+          : 'fatura-kesilmeyenler'
     }-${dateTag}.xlsx`;
     triggerBrowserDownload(blob, filename);
     onToast?.(`Excel indirildi: ${filename}`);
@@ -705,9 +772,11 @@ export function KontrolView({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            {isTutariOlmayanlar
-              ? 'Tutarı 1,00 Olan Hareket'
-              : 'Fatura Kesilmeyen Hareket'}
+            {isYinelemeKontrol
+              ? 'Yinelenen Hareket'
+              : isTutariOlmayanlar
+                ? 'Tutarı 1,00 Olan Hareket'
+                : 'Fatura Kesilmeyen Hareket'}
           </div>
           <div className="mt-1.5 text-xl font-bold font-mono tabular-nums text-slate-900">
             {filteredRows.length}
@@ -725,9 +794,11 @@ export function KontrolView({
             {formatNumber(totals.baseAmount)} ₺
           </div>
           <div className="mt-0.5 text-[11px] text-slate-500">
-            {isTutariOlmayanlar
-              ? 'Toplam tutarı 1,00 olan satırlar'
-              : 'Belge numarası boş satırlar'}
+            {isYinelemeKontrol
+              ? 'Aynı evrakta tekrar eden satırlar'
+              : isTutariOlmayanlar
+                ? 'Toplam tutarı 1,00 olan satırlar'
+                : 'Belge numarası boş satırlar'}
           </div>
         </div>
 
@@ -739,9 +810,11 @@ export function KontrolView({
             {formatNumber(totals.vatAmount)} ₺
           </div>
           <div className="mt-0.5 text-[11px] text-slate-500">
-            {isTutariOlmayanlar
-              ? 'Toplam tutarı 1,00 olan satırlar'
-              : 'KDV > 0 ve belge no yok'}
+            {isYinelemeKontrol
+              ? 'Tekrar eden satırların KDV toplamı'
+              : isTutariOlmayanlar
+                ? 'Toplam tutarı 1,00 olan satırlar'
+                : 'KDV > 0 ve belge no yok'}
           </div>
         </div>
 
@@ -764,15 +837,19 @@ export function KontrolView({
           <div className="p-10 text-center space-y-3">
             <div className="text-sm font-semibold text-slate-800">
               {baseRows.length === 0
-                ? isTutariOlmayanlar
-                  ? 'Toplam tutarı 1,00 olan hareket bulunmuyor.'
-                  : 'KDV tutarı olup belge numarası eksik hareket bulunmuyor.'
+                ? isYinelemeKontrol
+                  ? 'Aynı evrakta hesap kodu, açıklama ve toplam tutarı aynı olan yinelenen hareket bulunmuyor.'
+                  : isTutariOlmayanlar
+                    ? 'Toplam tutarı 1,00 olan hareket bulunmuyor.'
+                    : 'KDV tutarı olup belge numarası eksik hareket bulunmuyor.'
                 : 'Seçilen filtrelere uygun kayıt bulunamadı.'}
             </div>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              {isTutariOlmayanlar
-                ? 'Bu listede yalnızca toplam tutarı 1,00 olarak kaydedilmiş muhasebe satırları gösterilir.'
-                : 'Bu listede yalnızca KDV tutarı sıfırdan büyük olup belge numarası alanı boş bırakılmış muhasebe satırları gösterilir.'}
+              {isYinelemeKontrol
+                ? 'Bu listede aynı evrak içinde hesap kodu, açıklama ve toplam tutar bilgisi birden fazla kez kaydedilmiş muhasebe satırları gösterilir.'
+                : isTutariOlmayanlar
+                  ? 'Bu listede yalnızca toplam tutarı 1,00 olarak kaydedilmiş muhasebe satırları gösterilir.'
+                  : 'Bu listede yalnızca KDV tutarı sıfırdan büyük olup belge numarası alanı boş bırakılmış muhasebe satırları gösterilir.'}
             </p>
             <div className="pt-1 flex items-center justify-center gap-2">
               {hasActiveFilter && (

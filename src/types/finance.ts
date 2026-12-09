@@ -17,7 +17,8 @@ export const ALL_NAV_TABS: { id: NavTab; label: string }[] = [
 
 export type KontrolSubPageId =
   | 'fatura_kesilmeyenler'
-  | 'tutari_bilgisi_olmayanlar';
+  | 'tutari_bilgisi_olmayanlar'
+  | 'yineleme_kontrol';
 
 export const KONTROL_SUBPAGES: {
   id: KontrolSubPageId;
@@ -35,6 +36,12 @@ export const KONTROL_SUBPAGES: {
     label: 'Tutarı Bilgisi Olmayanlar',
     subtitle:
       'Toplam tutarı 1,00 TL olarak kaydedilmiş hesap hareketlerinin kontrol listesi',
+  },
+  {
+    id: 'yineleme_kontrol',
+    label: 'Yineleme Kontrol',
+    subtitle:
+      'Aynı evrak içinde hesap kodu, açıklama ve toplam tutar bilgisi aynı olan satırların kontrol listesi',
   },
 ];
 

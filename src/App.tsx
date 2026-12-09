@@ -582,6 +582,7 @@ function AppContent() {
               loadingMoreJournal={data.loadingMoreJournal}
               onLoadMoreJournalEntries={data.loadMoreJournalEntries}
               onLoadAllJournalEntries={data.loadAllJournalEntries}
+              onSearchEntryById={data.findJournalEntriesByEntryNo}
               onJournalMutated={data.refreshRecentJournalEntries}
               onToast={(msg) => setToast(msg)}
             />

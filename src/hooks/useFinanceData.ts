@@ -265,6 +265,20 @@ export function useFinanceData(
               limit(rowLimit),
             );
       }
+      if (mode === 'unindexed_fallback') {
+        return cursor
+          ? query(
+              colRef,
+              where('ownerId', '==', targetUid),
+              startAfter(cursor),
+              limit(rowLimit),
+            )
+          : query(
+              colRef,
+              where('ownerId', '==', targetUid),
+              limit(rowLimit),
+            );
+      }
       return query(
         colRef,
         where('ownerId', '==', targetUid),
@@ -412,7 +426,7 @@ export function useFinanceData(
 
     const loadStartupJournals = async () => {
       try {
-        const { snap, mode, effectiveLimit } =
+        const { snap, effectiveLimit } =
           await fetchJournalPageWithFallback(uid, STARTUP_JOURNAL_LIMIT);
         if (cancelled) return;
         const rows = snap.docs.map((d) => ({
@@ -423,10 +437,7 @@ export function useFinanceData(
         setQuotaError(null);
         journalCursorRef.current =
           snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
-        setHasMoreJournalEntries(
-          mode !== 'unindexed_fallback' &&
-            snap.docs.length >= effectiveLimit,
-        );
+        setHasMoreJournalEntries(snap.docs.length >= effectiveLimit);
       } catch (error) {
         if (cancelled) return;
         if (isQuotaExceededError(error)) {
@@ -571,28 +582,20 @@ export function useFinanceData(
       }
 
       try {
-        const { snap, mode, effectiveLimit } =
+        const { snap, effectiveLimit } =
           await fetchJournalPageWithFallback(uid, STARTUP_JOURNAL_LIMIT);
         const freshRows = snap.docs.map((d) => ({
           id: d.id,
           ...d.data(),
         })) as JournalEntry[];
         setQuotaError(null);
-        setJournalEntries((prev) => {
-          if (mode === 'unindexed_fallback') {
-            return mergeJournalEntries(
-              opts?.optimisticReplacement ?? [],
-              freshRows,
-              removedSet,
-            );
-          }
-          // Replace the top window cleanly and preserve any older loaded entries
-          return mergeJournalEntries(prev, freshRows, removedSet);
-        });
+        setJournalEntries((prev) =>
+          mergeJournalEntries(prev, freshRows, removedSet),
+        );
         if (!journalCursorRef.current && snap.docs.length > 0) {
           journalCursorRef.current = snap.docs[snap.docs.length - 1];
         }
-        if (mode === 'unindexed_fallback' || snap.docs.length < effectiveLimit) {
+        if (snap.docs.length < effectiveLimit) {
           setHasMoreJournalEntries(false);
         }
       } catch (error) {
@@ -608,12 +611,76 @@ export function useFinanceData(
     [uid, verified, fetchJournalPageWithFallback],
   );
 
+  const findJournalEntriesByEntryNo = useCallback(
+    async (entryNo: number): Promise<JournalEntry[]> => {
+      if (
+        !uid ||
+        !verified ||
+        !Number.isInteger(entryNo) ||
+        entryNo < 1 ||
+        entryNo > 100000000
+      ) {
+        return [];
+      }
+      const q = query(
+        collection(db, 'journalEntries'),
+        where('ownerId', '==', uid),
+        where('entryNo', '==', entryNo),
+        limit(500),
+      );
+      try {
+        const snap = await getDocs(q);
+        const found = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as JournalEntry[];
+        setQuotaError(null);
+        if (found.length > 0) {
+          setJournalEntries((prev) => mergeJournalEntries(prev, found));
+        }
+        return found;
+      } catch (error) {
+        if (isIndexRequiredError(error)) {
+          const url = extractIndexUrl(error);
+          if (url) setIndexRequiredUrl(url);
+          return [];
+        }
+        if (isQuotaExceededError(error)) {
+          try {
+            const cachedSnap = await getDocsFromCache(q);
+            if (!cachedSnap.empty) {
+              const cached = cachedSnap.docs.map((d) => ({
+                id: d.id,
+                ...d.data(),
+              })) as JournalEntry[];
+              setJournalEntries((prev) => mergeJournalEntries(prev, cached));
+              return cached;
+            }
+          } catch {
+            // cache miss
+          }
+          setQuotaError(
+            error instanceof Error ? error.message : String(error),
+          );
+          return [];
+        }
+        handleFirestoreError(
+          error,
+          OperationType.LIST,
+          `journalEntries/entryNo-${entryNo}`,
+        );
+        return [];
+      }
+    },
+    [uid, verified],
+  );
+
   const loadMoreJournalEntries = useCallback(
     async (batchSize = LOAD_MORE_JOURNAL_LIMIT): Promise<number> => {
       if (!uid || !verified || loadingMoreJournal) return 0;
       const cursor = journalCursorRef.current;
       const mode = journalModeRef.current;
-      if (!cursor || mode === 'unindexed_fallback') {
+      if (!cursor) {
         setHasMoreJournalEntries(false);
         return 0;
       }
@@ -658,23 +725,6 @@ export function useFinanceData(
 
     setLoadingMoreJournal(true);
     try {
-      if (mode === 'unindexed_fallback') {
-        const q = query(
-          collection(db, 'journalEntries'),
-          where('ownerId', '==', uid),
-          limit(50000),
-        );
-        const snap = await getDocs(q);
-        const rows = snap.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        })) as JournalEntry[];
-        setJournalEntries(rows);
-        setHasMoreJournalEntries(false);
-        setQuotaError(null);
-        return rows;
-      }
-
       let cursor = journalCursorRef.current;
       let accumulated = [...journalEntries];
       while (cursor) {
@@ -1440,6 +1490,7 @@ export function useFinanceData(
     loadingMoreJournal,
     loadMoreJournalEntries,
     loadAllJournalEntries,
+    findJournalEntriesByEntryNo,
     refreshRecentJournalEntries,
     refreshMachines,
     refreshChartAccounts,

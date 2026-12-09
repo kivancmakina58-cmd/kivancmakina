@@ -68,6 +68,7 @@ interface DataEntryViewProps {
   loadingMoreJournal?: boolean;
   onLoadMoreJournalEntries?: (batchSize?: number) => Promise<number>;
   onLoadAllJournalEntries?: () => Promise<JournalEntry[]>;
+  onSearchEntryById?: (entryNo: number) => Promise<JournalEntry[]>;
   onJournalMutated?: (opts?: JournalMutationRefreshOptions) => Promise<void>;
   onToast: (msg: string) => void;
 }
@@ -396,6 +397,7 @@ export function DataEntryView({
   loadingMoreJournal = false,
   onLoadMoreJournalEntries,
   onLoadAllJournalEntries,
+  onSearchEntryById,
   onJournalMutated,
   onToast,
 }: DataEntryViewProps) {
@@ -458,6 +460,9 @@ export function DataEntryView({
   const [confirmRangeDeleteOpen, setConfirmRangeDeleteOpen] = useState(false);
   const [deletingRange, setDeletingRange] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [searchingRemoteId, setSearchingRemoteId] = useState(false);
+  const [remoteNotFoundId, setRemoteNotFoundId] = useState<number | null>(null);
+  const searchedRemoteIdsRef = useRef<Set<number>>(new Set());
 
   // Manual column widths for saved vouchers table
   const [savedColWidths, setSavedColWidths] = useState<Record<SavedColKey, number>>(() => {
@@ -676,6 +681,59 @@ export function DataEntryView({
     headerDescription,
     headerMachine,
   ]);
+
+  const parsedFilterId = useMemo(
+    () => parseExcelEntryId(entryIdFilter),
+    [entryIdFilter],
+  );
+
+  async function runRemoteIdSearch(targetEntryNo: number, force = false) {
+    if (!onSearchEntryById) return;
+    if (force) {
+      searchedRemoteIdsRef.current.delete(targetEntryNo);
+    }
+    if (searchedRemoteIdsRef.current.has(targetEntryNo)) return;
+    setSearchingRemoteId(true);
+    setRemoteNotFoundId(null);
+    try {
+      const found = await onSearchEntryById(targetEntryNo);
+      searchedRemoteIdsRef.current.add(targetEntryNo);
+      setRemoteNotFoundId(found.length === 0 ? targetEntryNo : null);
+    } finally {
+      setSearchingRemoteId(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!parsedFilterId) {
+      setRemoteNotFoundId(null);
+      return;
+    }
+    const targetNo = parsedFilterId.entryNo;
+    const alreadyLoaded = journalEntries.some((e) => e.entryNo === targetNo);
+    if (alreadyLoaded) {
+      setRemoteNotFoundId(null);
+      return;
+    }
+    if (!hasMoreJournalEntries) {
+      setRemoteNotFoundId(targetNo);
+      return;
+    }
+    if (!onSearchEntryById || searchedRemoteIdsRef.current.has(targetNo)) {
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (!cancelled) {
+        void runRemoteIdSearch(targetNo);
+      }
+    }, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsedFilterId?.entryNo, hasMoreJournalEntries, journalEntries, onSearchEntryById]);
 
   // Active machines strictly from İş Makinaları
   const activeMachines = useMemo(() => {
@@ -2990,10 +3048,19 @@ export function DataEntryView({
               type="text"
               value={entryIdFilter}
               onChange={(e) => setEntryIdFilter(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && parsedFilterId && onSearchEntryById) {
+                  e.preventDefault();
+                  void runRemoteIdSearch(parsedFilterId.entryNo, true);
+                }
+              }}
               placeholder="Evrak ID ara..."
               aria-label="Evrak ID filtresi"
-              className="w-full pl-8 pr-2.5 py-1 text-xs font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+              className="w-full pl-8 pr-7 py-1 text-xs font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
             />
+            {searchingRemoteId && (
+              <Loader2 className="w-3.5 h-3.5 text-amber-600 animate-spin absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+            )}
           </div>
 
           <div className="xl:col-span-4 relative min-w-0">
@@ -3051,11 +3118,24 @@ export function DataEntryView({
             <span className="inline-flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5" />
               <span>
-                {tableTotals.voucherCount} evrak · {filteredEntries.length} satır
-                filtrelendi
+                {searchingRemoteId && parsedFilterId
+                  ? `Veritabanında ID ${parsedFilterId.entryNo} aranıyor...`
+                  : `${tableTotals.voucherCount} evrak · ${filteredEntries.length} satır filtrelendi`}
               </span>
             </span>
             <div className="flex items-center gap-3">
+              {parsedFilterId &&
+                onSearchEntryById &&
+                filteredEntries.length === 0 &&
+                !searchingRemoteId && (
+                  <button
+                    type="button"
+                    onClick={() => void runRemoteIdSearch(parsedFilterId.entryNo, true)}
+                    className="text-amber-800 hover:underline font-semibold cursor-pointer"
+                  >
+                    Veritabanında ID {parsedFilterId.entryNo} Ara
+                  </button>
+                )}
               {hasMoreJournalEntries && onLoadAllJournalEntries && (
                 <button
                   type="button"
@@ -3070,6 +3150,7 @@ export function DataEntryView({
                 type="button"
                 onClick={() => {
                   setEntryIdFilter('');
+                  setRemoteNotFoundId(null);
                   setSearch('');
                   setMachineFilter('ALL');
                   setDateFrom('');
@@ -3456,9 +3537,31 @@ export function DataEntryView({
                     colSpan={16}
                     className="px-4 py-12 text-center text-slate-500"
                   >
-                    Henüz kaydedilmiş evrak bulunmuyor. Yukarıdan Borç ve
-                    Alacak satırlarını girip eşitliği sağlayarak ilk evrakı ID{' '}
-                    {formatEntryId(1, userIdPrefix, true)} ile kaydedebilirsiniz.
+                    {journalEntries.length === 0 ? (
+                      <>
+                        Henüz kaydedilmiş evrak bulunmuyor. Yukarıdan Borç ve
+                        Alacak satırlarını girip eşitliği sağlayarak ilk evrakı ID{' '}
+                        {formatEntryId(1, userIdPrefix, true)} ile kaydedebilirsiniz.
+                      </>
+                    ) : searchingRemoteId && parsedFilterId ? (
+                      <>Veritabanında ID {parsedFilterId.entryNo} aranıyor...</>
+                    ) : parsedFilterId &&
+                      remoteNotFoundId === parsedFilterId.entryNo ? (
+                      <>
+                        Veritabanında ID {parsedFilterId.entryNo} kodlu bir evrak
+                        bulunamadı (silinmiş veya içe aktarımda dengesiz/eksik
+                        olduğu için atlanmış olabilir).
+                      </>
+                    ) : hasMoreJournalEntries ? (
+                      <>
+                        Yüklü olan {journalEntries.length.toLocaleString('tr-TR')}{' '}
+                        satır içinde eşleşen kayıt bulunamadı. Daha eski kayıtlar
+                        için yukarıdan &ldquo;+500 Daha Yükle&rdquo; veya
+                        &ldquo;Tümünü Yükle&rdquo; butonunu kullanabilirsiniz.
+                      </>
+                    ) : (
+                      <>Seçilen filtrelere uygun kayıt bulunamadı.</>
+                    )}
                   </td>
                 </tr>
               ) : (

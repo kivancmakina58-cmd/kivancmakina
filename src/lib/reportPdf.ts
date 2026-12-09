@@ -1729,6 +1729,18 @@ export async function buildTutariBilgisiOlmayanlarPdf(
   });
 }
 
+export async function buildYinelemeKontrolPdf(
+  params: KontrolEntryPdfParams,
+): Promise<ReportPdfDocument> {
+  return buildKontrolEntriesPdf({
+    ...params,
+    title: 'Kontrol · Yineleme Kontrol',
+    subtitleRule:
+      'Aynı evrakta hesap kodu, açıklama ve toplam tutarı aynı olan hareketler',
+    filenamePrefix: 'yineleme-kontrol',
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 10. Ortak Makina Raporu (Portrait A4 — Hisse oranı %100 olmayan makinalar)
 // ---------------------------------------------------------------------------
