@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
 import {
   ArrowDown,
   ArrowDownUp,
@@ -35,6 +34,7 @@ interface ChartOfAccountsViewProps {
   persistedChartAccountIds: Set<string>;
   accountBalancesByCode: Map<string, AccountBalanceStat>;
   permissions: UserPermissions;
+  onChartMutated?: () => Promise<void>;
   onToast: (msg: string) => void;
 }
 
@@ -95,6 +95,7 @@ export function ChartOfAccountsView({
   persistedChartAccountIds,
   accountBalancesByCode,
   permissions,
+  onChartMutated,
   onToast,
 }: ChartOfAccountsViewProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -419,6 +420,7 @@ export function ChartOfAccountsView({
         isCustom: true,
         isSelectable: formIsSelectable,
       });
+      await onChartMutated?.();
       setModalOpen(false);
       onToast(
         editingCode
@@ -448,6 +450,7 @@ export function ChartOfAccountsView({
   async function handleDelete(acc: ChartAccount) {
     if (!permissions.canDelete) return;
     await deleteChartAccount(ownerId, acc, seedAccountCodeSet.has(acc.code));
+    await onChartMutated?.();
     setConfirmDeleteCode(null);
     onToast(`${acc.code} hesabı kaldırıldı.`);
   }
@@ -464,6 +467,7 @@ export function ChartOfAccountsView({
       isCustom: false,
       isSelectable: acc.isSelectable !== false,
     });
+    await onChartMutated?.();
     onToast(`${acc.code} hesabı tekrar etkinleştirildi.`);
   }
 
@@ -482,6 +486,7 @@ export function ChartOfAccountsView({
         isCustom: true,
         isSelectable: nextSelectable,
       });
+      await onChartMutated?.();
       onToast(
         `${acc.code} hesabı "${nextSelectable ? 'Seçilebilir' : 'Seçilemez'}" grubuna alındı.`,
       );
@@ -533,6 +538,7 @@ export function ChartOfAccountsView({
     if (!file || !permissions.canCreate) return;
     setImporting(true);
     try {
+      const XLSX = await import('xlsx');
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: 'array' });
       const firstSheetName = wb.SheetNames[0];
@@ -662,6 +668,7 @@ export function ChartOfAccountsView({
         parsed,
         persistedChartAccountIds,
       );
+      await onChartMutated?.();
       onToast(`${count} hesap planı satırı Excel dosyasından içe aktarıldı.`);
     } catch {
       onToast('Excel dosyası okunamadı.');
@@ -670,7 +677,8 @@ export function ChartOfAccountsView({
     }
   }
 
-  function handleExportExcel() {
+  async function handleExportExcel() {
+    const XLSX = await import('xlsx');
     const rows = sortedAccounts.map((acc) => ({
       'HESAP KODU': acc.code,
       'HESAP ADI': acc.name,

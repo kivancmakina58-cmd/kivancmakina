@@ -1,20 +1,50 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { CheckCircle2, LogOut, ShieldAlert } from 'lucide-react';
-import { auth, db, logoutUser } from './lib/firebase';
+import { doc, getDoc, getDocFromCache } from 'firebase/firestore';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  Info,
+  LogOut,
+  RefreshCw,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
+import {
+  auth,
+  db,
+  FIRESTORE_UPGRADE_URL,
+  isQuotaExceededError,
+  logoutUser,
+} from './lib/firebase';
 import { saveWorkspaceMainOwnerIdPrefix } from './lib/firestoreActions';
 import { getNextEntryNoForPrefix } from './lib/format';
 import { useFinanceData } from './hooks/useFinanceData';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthGate } from './components/AuthGate';
 import { LayoutShell } from './components/LayoutShell';
-import { DataEntryView } from './views/DataEntryView';
-import { ChartOfAccountsView } from './views/ChartOfAccountsView';
-import { MachinesView } from './views/MachinesView';
-import { ReportsView } from './views/ReportsView';
-import { KontrolView } from './views/KontrolView';
-import { SettingsView } from './views/SettingsView';
+
+const DataEntryView = lazy(() =>
+  import('./views/DataEntryView').then((m) => ({ default: m.DataEntryView })),
+);
+const ChartOfAccountsView = lazy(() =>
+  import('./views/ChartOfAccountsView').then((m) => ({
+    default: m.ChartOfAccountsView,
+  })),
+);
+const MachinesView = lazy(() =>
+  import('./views/MachinesView').then((m) => ({ default: m.MachinesView })),
+);
+const ReportsView = lazy(() =>
+  import('./views/ReportsView').then((m) => ({ default: m.ReportsView })),
+);
+const KontrolView = lazy(() =>
+  import('./views/KontrolView').then((m) => ({ default: m.KontrolView })),
+);
+const SettingsView = lazy(() =>
+  import('./views/SettingsView').then((m) => ({ default: m.SettingsView })),
+);
 import {
   ALL_NAV_TABS,
   FIELD_LIMITS,
@@ -33,12 +63,14 @@ function AppContent() {
   const [authReady, setAuthReady] = useState(false);
   const [activeGrant, setActiveGrant] = useState<SubUserGrant | null>(null);
   const [grantResolved, setGrantResolved] = useState(false);
+  const [authQuotaError, setAuthQuotaError] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>('data_entry');
   const [activeReport, setActiveReport] = useState<ReportSubPageId>('cari_bakiye');
   const [activeKontrol, setActiveKontrol] = useState<KontrolSubPageId>(
     'fatura_kesilmeyenler',
   );
   const [toast, setToast] = useState('');
+  const [indexBannerDismissed, setIndexBannerDismissed] = useState(false);
   const [prefilledChartAccount, setPrefilledChartAccount] =
     useState<ChartAccount | null>(null);
   const [provisionalTaxRate, setProvisionalTaxRate] = useState<number>(() => {
@@ -154,6 +186,7 @@ function AppContent() {
   }
 
   useEffect(() => {
+    void import('./views/DataEntryView');
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
@@ -164,30 +197,51 @@ function AppContent() {
   useEffect(() => {
     if (!user || !user.emailVerified || !user.email) {
       setActiveGrant(null);
+      setAuthQuotaError(false);
       setGrantResolved(true);
       return;
     }
 
+    let cancelled = false;
     setGrantResolved(false);
+    setAuthQuotaError(false);
     const emailLower = user.email.trim().toLowerCase();
     const grantRef = doc(db, 'subUserGrants', emailLower);
-    const unsub = onSnapshot(
-      grantRef,
-      (snap) => {
+
+    void (async () => {
+      try {
+        const snap = await getDoc(grantRef);
+        if (cancelled) return;
         if (snap.exists()) {
           setActiveGrant({ id: snap.id, ...snap.data() } as SubUserGrant);
         } else {
           setActiveGrant(null);
         }
-        setGrantResolved(true);
-      },
-      () => {
-        setActiveGrant(null);
-        setGrantResolved(true);
-      },
-    );
+      } catch (err) {
+        if (cancelled) return;
+        if (isQuotaExceededError(err)) {
+          setAuthQuotaError(true);
+          try {
+            const cached = await getDocFromCache(grantRef);
+            if (!cancelled && cached.exists()) {
+              setActiveGrant({ id: cached.id, ...cached.data() } as SubUserGrant);
+            }
+          } catch {
+            // ignore missing cache
+          }
+        } else {
+          setActiveGrant(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setGrantResolved(true);
+        }
+      }
+    })();
 
-    return () => unsub();
+    return () => {
+      cancelled = true;
+    };
   }, [user?.uid, user?.email, user?.emailVerified]);
 
   useEffect(() => {
@@ -212,15 +266,18 @@ function AppContent() {
       return;
     }
 
+    let cancelled = false;
     const settingsRef = doc(db, 'workspaceSettings', workspaceOwnerId);
-    const unsub = onSnapshot(
-      settingsRef,
-      (snap) => {
-        if (snap.exists()) {
-          const data = snap.data() as { mainOwnerIdPrefix?: unknown };
+    void (async () => {
+      try {
+        const snap = await getDoc(settingsRef);
+        if (!cancelled && snap.exists()) {
+          const settingsData = snap.data() as { mainOwnerIdPrefix?: unknown };
           const remotePrefix =
-            typeof data.mainOwnerIdPrefix === 'string'
-              ? data.mainOwnerIdPrefix.trim().slice(0, FIELD_LIMITS.idPrefix)
+            typeof settingsData.mainOwnerIdPrefix === 'string'
+              ? settingsData.mainOwnerIdPrefix
+                  .trim()
+                  .slice(0, FIELD_LIMITS.idPrefix)
               : '';
           setMainOwnerIdPrefix(remotePrefix);
           try {
@@ -229,13 +286,14 @@ function AppContent() {
             // ignore storage errors
           }
         }
-      },
-      () => {
+      } catch {
         // Fallback to localStorage value if workspaceSettings read fails
-      },
-    );
+      }
+    })();
 
-    return () => unsub();
+    return () => {
+      cancelled = true;
+    };
   }, [user, grantResolved, isInactiveSubUser, workspaceOwnerId]);
 
   const allowedReports = useMemo<ReportSubPageId[]>(() => {
@@ -305,6 +363,10 @@ function AppContent() {
     Boolean(user && user.emailVerified && grantResolved && !isInactiveSubUser),
     provisionalTaxRate,
     isMainOwner,
+    {
+      loadMachineLegacy: activeTab === 'machines',
+      loadSubUserGrants: activeTab === 'settings',
+    },
   );
 
   const nextEntryNoForActivePrefix = useMemo(
@@ -379,8 +441,86 @@ function AppContent() {
       isSubUser={isSubUser}
       subUserRoleTitle={activeGrant?.roleTitle ?? ''}
     >
+      {(authQuotaError || data.quotaError) && (
+        <div className="mb-4 bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <div className="font-semibold text-amber-900">
+                Günlük Ücretsiz Veritabanı Okuma Kotası Doldu
+              </div>
+              <p className="text-amber-800 leading-relaxed">
+                Kayıtlarınız silinmemiştir ve veritabanında güvenle saklanmaktadır.
+                Ücretsiz Firestore günlük okuma kotası (50.000 okuma/gün) Pasifik
+                saatiyle gece yarısı (TSİ ~11:00) otomatik sıfırlanır.
+                {data.journalEntries.length > 0
+                  ? ' Şu an önbellekteki kayıtlar görüntüleniyor.'
+                  : ''}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={FIRESTORE_UPGRADE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-700 text-white font-semibold rounded-lg hover:bg-amber-800 whitespace-nowrap"
+            >
+              <span>Veritabanını Yükselt</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-amber-300 text-amber-900 font-semibold rounded-lg hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Yenile</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {data.indexRequiredUrl && !indexBannerDismissed && (
+        <div className="mb-4 bg-sky-50 border border-sky-200 rounded-xl px-4 py-3 text-xs text-sky-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div className="font-semibold text-sky-900">
+                En Hızlı Açılış (300 Satır Sıralama) İçin Tek Tık İndeks Önerilir
+              </div>
+              <p className="text-sky-800 leading-relaxed">
+                150.000+ satırda açılışın yalnızca 300 okuma ile çalışması için Firestore bileşik indeksini tek tıkla oluşturabilirsiniz.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={data.indexRequiredUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-700 text-white font-semibold rounded-lg hover:bg-sky-800 whitespace-nowrap"
+            >
+              <span>İndeksi Oluştur</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setIndexBannerDismissed(true)}
+              aria-label="Bildirimi kapat"
+              className="inline-flex items-center justify-center p-1.5 bg-white border border-sky-200 text-sky-800 rounded-lg hover:bg-sky-100 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {data.loading ? (
         <div className="space-y-4">
+          <div className="text-xs font-medium text-slate-500 px-1">
+            Hareketler ve hesap planı yükleniyor, lütfen bekleyin...
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
               <div
@@ -391,8 +531,39 @@ function AppContent() {
           </div>
           <div className="h-72 bg-white border border-slate-200 rounded-xl animate-pulse" />
         </div>
+      ) : (authQuotaError || data.quotaError) &&
+        data.journalEntries.length === 0 &&
+        activeTab !== 'chart_of_accounts' &&
+        activeTab !== 'machines' &&
+        activeTab !== 'settings' ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center space-y-3">
+          <AlertTriangle className="w-8 h-8 text-amber-600 mx-auto" />
+          <h2 className="text-sm font-bold text-slate-900">
+            Sunucu Kotası Dolduğu İçin Hareketler Şu An Alınamıyor
+          </h2>
+          <p className="text-xs text-slate-600 max-w-lg mx-auto leading-relaxed">
+            Kayıtlı tüm evraklarınız ve hareketleriniz veritabanında eksiksiz
+            durmaktadır. Ücretsiz günlük okuma kotası sıfırlandığında veya
+            Firebase veritabanı planı yükseltildiğinde verileriniz otomatik
+            olarak yüklenecektir.
+          </p>
+        </div>
       ) : (
-        <>
+        <Suspense
+          fallback={
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {[1, 2, 3, 4].map((i) => (
+                  <div
+                    key={i}
+                    className="h-28 bg-white border border-slate-200 rounded-xl animate-pulse"
+                  />
+                ))}
+              </div>
+              <div className="h-72 bg-white border border-slate-200 rounded-xl animate-pulse" />
+            </div>
+          }
+        >
           {activeTab === 'data_entry' && (
             <DataEntryView
               ownerId={effectiveOwnerId}
@@ -407,6 +578,11 @@ function AppContent() {
               defaultVatRate={defaultVatRate}
               prefilledAccount={prefilledChartAccount}
               onClearPrefilledAccount={() => setPrefilledChartAccount(null)}
+              hasMoreJournalEntries={data.hasMoreJournalEntries}
+              loadingMoreJournal={data.loadingMoreJournal}
+              onLoadMoreJournalEntries={data.loadMoreJournalEntries}
+              onLoadAllJournalEntries={data.loadAllJournalEntries}
+              onJournalMutated={data.refreshRecentJournalEntries}
               onToast={(msg) => setToast(msg)}
             />
           )}
@@ -420,6 +596,7 @@ function AppContent() {
               persistedChartAccountIds={data.persistedChartAccountIds}
               accountBalancesByCode={data.accountBalancesByCode}
               permissions={permissions}
+              onChartMutated={data.refreshChartAccounts}
               onToast={(msg) => setToast(msg)}
             />
           )}
@@ -436,6 +613,7 @@ function AppContent() {
               settlements={data.settlements}
               provisionalTaxRate={provisionalTaxRate}
               permissions={permissions}
+              onMachinesMutated={data.refreshMachines}
               onToast={(msg) => setToast(msg)}
             />
           )}
@@ -450,6 +628,9 @@ function AppContent() {
               journalEntries={data.journalEntries}
               machines={data.machines}
               canExportPdf={permissions.canExportPdf}
+              hasMoreJournalEntries={data.hasMoreJournalEntries}
+              loadingMoreJournal={data.loadingMoreJournal}
+              onLoadAllJournalEntries={data.loadAllJournalEntries}
               onNavigateToDataEntry={() => setActiveTab('data_entry')}
               onToast={(msg) => setToast(msg)}
             />
@@ -462,6 +643,9 @@ function AppContent() {
               chartAccountsByCode={data.chartAccountsByCode}
               journalEntries={data.journalEntries}
               canExportPdf={permissions.canExportPdf}
+              hasMoreJournalEntries={data.hasMoreJournalEntries}
+              loadingMoreJournal={data.loadingMoreJournal}
+              onLoadAllJournalEntries={data.loadAllJournalEntries}
               onNavigateToDataEntry={() => setActiveTab('data_entry')}
               onToast={(msg) => setToast(msg)}
             />
@@ -484,10 +668,17 @@ function AppContent() {
               defaultVatRate={defaultVatRate}
               onChangeEnabledVatRates={handleChangeEnabledVatRates}
               onChangeDefaultVatRate={handleChangeDefaultVatRate}
+              hasMoreJournalEntries={data.hasMoreJournalEntries}
+              loadingMoreJournal={data.loadingMoreJournal}
+              onLoadAllJournalEntries={data.loadAllJournalEntries}
+              onJournalMutated={data.refreshRecentJournalEntries}
+              onChartMutated={data.refreshChartAccounts}
+              onMachinesMutated={data.refreshMachines}
+              onGrantsMutated={data.refreshSubUserGrants}
               onToast={(msg) => setToast(msg)}
             />
           )}
-        </>
+        </Suspense>
       )}
 
       {toast && (

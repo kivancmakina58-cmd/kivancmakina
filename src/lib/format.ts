@@ -12,6 +12,21 @@ const numberFormatter = new Intl.NumberFormat('tr-TR', {
   maximumFractionDigits: 2,
 });
 
+const exactNumberFormatter = new Intl.NumberFormat('tr-TR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 10,
+});
+
+export function cleanAmount(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Number(value.toFixed(10));
+}
+
+export function cleanSignedAmount(value: number): number {
+  if (!Number.isFinite(value) || value === 0) return 0;
+  return Number(value.toFixed(10));
+}
+
 export function formatTRY(value: number): string {
   const safe = Number.isFinite(value) ? value : 0;
   return tryFormatter.format(safe);
@@ -20,6 +35,11 @@ export function formatTRY(value: number): string {
 export function formatNumber(value: number): string {
   const safe = Number.isFinite(value) ? value : 0;
   return numberFormatter.format(safe);
+}
+
+export function formatExactNumber(value: number): string {
+  const safe = Number.isFinite(value) ? value : 0;
+  return exactNumberFormatter.format(safe);
 }
 
 export function formatDateTR(isoDate: string): string {

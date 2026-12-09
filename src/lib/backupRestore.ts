@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import {
   collection,
   doc,
@@ -521,6 +520,7 @@ export async function parseAccountingBackupFile(
   const lower = file.name.toLowerCase();
 
   if (lower.endsWith('.zip')) {
+    const { default: JSZip } = await import('jszip');
     const zip = await JSZip.loadAsync(file);
     const findZipJson = async (targetName: string): Promise<unknown | null> => {
       const exact = zip.file(targetName);

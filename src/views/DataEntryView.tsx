@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
 import {
   AlertTriangle,
   ArrowDownUp,
@@ -8,9 +7,11 @@ import {
   Download,
   Edit2,
   Filter,
+  Loader2,
   Lock,
   Minus,
   Plus,
+  RefreshCw,
   RotateCcw,
   Scale,
   Search,
@@ -19,13 +20,17 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ModalDrawer';
+import type { JournalMutationRefreshOptions } from '../hooks/useFinanceData';
 import {
   createJournalVoucher,
   deleteJournalVoucher,
   importJournalVouchersBatch,
   updateJournalVoucher,
+  type ImportJournalVoucherInput,
 } from '../lib/firestoreActions';
 import {
+  cleanAmount,
+  cleanSignedAmount,
   formatDateTimeTR,
   formatEntryId,
   formatNumber,
@@ -59,6 +64,11 @@ interface DataEntryViewProps {
   defaultVatRate: number;
   prefilledAccount: ChartAccount | null;
   onClearPrefilledAccount: () => void;
+  hasMoreJournalEntries?: boolean;
+  loadingMoreJournal?: boolean;
+  onLoadMoreJournalEntries?: (batchSize?: number) => Promise<number>;
+  onLoadAllJournalEntries?: () => Promise<JournalEntry[]>;
+  onJournalMutated?: (opts?: JournalMutationRefreshOptions) => Promise<void>;
   onToast: (msg: string) => void;
 }
 
@@ -196,20 +206,81 @@ function round2(val: number): number {
 }
 
 function parseNum(raw: string): number {
-  const cleaned = raw.trim().replace(/\s+/g, '').replace(/^-+/, '');
+  const cleaned = raw
+    .replace(/\u00A0/g, '')
+    .replace(/\s+/g, '')
+    .replace(/(?:TL|₺|\$|€)/gi, '')
+    .replace(/^[+-]+/, '');
   if (!cleaned) return 0;
-  const normalized =
-    cleaned.includes(',') && cleaned.includes('.')
-      ? cleaned.replace(/\./g, '').replace(',', '.')
-      : cleaned.includes(',')
-        ? cleaned.replace(',', '.')
-        : cleaned;
+
+  let normalized = cleaned;
+  const hasComma = cleaned.includes(',');
+  const hasDot = cleaned.includes('.');
+  if (hasComma && hasDot) {
+    if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+      normalized = cleaned.replace(/\./g, '').replace(',', '.');
+    } else {
+      normalized = cleaned.replace(/,/g, '');
+    }
+  } else if (hasComma) {
+    const commaCount = (cleaned.match(/,/g) || []).length;
+    normalized = commaCount > 1 ? cleaned.replace(/,/g, '') : cleaned.replace(',', '.');
+  } else if (hasDot) {
+    const dotCount = (cleaned.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      normalized = cleaned.replace(/\./g, '');
+    }
+  }
+
   const val = Number(normalized);
-  return Number.isFinite(val) ? Math.max(0, round2(val)) : 0;
+  return Number.isFinite(val) ? cleanAmount(val) : 0;
+}
+
+function parseExcelAmount(raw: unknown): number {
+  if (raw == null || raw === '') return 0;
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) ? cleanAmount(Math.abs(raw)) : 0;
+  }
+  return parseNum(String(raw));
+}
+
+function parseExcelEntryId(
+  rawVal: unknown,
+): { entryNo: number; idPrefix: string } | null {
+  if (rawVal == null || rawVal === '') return null;
+  if (typeof rawVal === 'number') {
+    if (!Number.isFinite(rawVal)) return null;
+    const rounded = Math.round(rawVal);
+    if (
+      Math.abs(rawVal - rounded) < 1e-6 &&
+      rounded >= 1 &&
+      rounded <= 100000000
+    ) {
+      return { entryNo: rounded, idPrefix: '' };
+    }
+    return null;
+  }
+  const cleaned = String(rawVal).trim().replace(/^#+/, '').trim();
+  if (!cleaned) return null;
+
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(cleaned)) {
+    const num = Number(cleaned.replace(/\./g, ''));
+    if (Number.isInteger(num) && num >= 1 && num <= 100000000) {
+      return { entryNo: num, idPrefix: '' };
+    }
+  }
+
+  const m = cleaned.match(/^(.*?)(\d+)(?:[.,]0+)?$/);
+  if (!m) return null;
+  const num = Number(m[2]);
+  if (!Number.isInteger(num) || num < 1 || num > 100000000) return null;
+  const idPrefix = m[1].trim().slice(0, FIELD_LIMITS.idPrefix);
+  return { entryNo: num, idPrefix };
 }
 
 function formatInputNum(n: number): string {
-  return n > 0 ? String(round2(n)).replace('.', ',') : '';
+  const cleaned = cleanAmount(n);
+  return cleaned > 0 ? String(cleaned).replace('.', ',') : '';
 }
 
 function getCurrentPeriodYM(): string {
@@ -236,7 +307,9 @@ function formatSignedAmount(val: number, ba: JournalBA): string {
 
 function formatNetSigned(val: number): string {
   if (Math.abs(val) < 0.005) return '0,00';
-  return val < 0 ? `-${formatNumber(Math.abs(val))}` : formatNumber(val);
+  return val < 0
+    ? `-${formatNumber(Math.abs(val))}`
+    : formatNumber(val);
 }
 
 function formatSignedSubUnit(subUnit: string, ba: JournalBA): string {
@@ -303,7 +376,7 @@ function makeDraftLine(
 function getLineTotal(line: DraftLine): number {
   const tot = parseNum(line.totalAmountStr);
   if (tot > 0) return tot;
-  return round2(parseNum(line.baseAmountStr) + parseNum(line.vatAmountStr));
+  return cleanAmount(parseNum(line.baseAmountStr) + parseNum(line.vatAmountStr));
 }
 
 export function DataEntryView({
@@ -319,6 +392,11 @@ export function DataEntryView({
   defaultVatRate,
   prefilledAccount,
   onClearPrefilledAccount,
+  hasMoreJournalEntries = false,
+  loadingMoreJournal = false,
+  onLoadMoreJournalEntries,
+  onLoadAllJournalEntries,
+  onJournalMutated,
   onToast,
 }: DataEntryViewProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -690,12 +768,12 @@ export function DataEntryView({
     let vat = 0;
     for (const l of lines) {
       const t = getLineTotal(l);
-      if (l.ba === 'Borç') debit = round2(debit + t);
-      else credit = round2(credit + t);
-      base = round2(base + parseNum(l.baseAmountStr));
-      vat = round2(vat + parseNum(l.vatAmountStr));
+      if (l.ba === 'Borç') debit = cleanAmount(debit + t);
+      else credit = cleanAmount(credit + t);
+      base = cleanAmount(base + parseNum(l.baseAmountStr));
+      vat = cleanAmount(vat + parseNum(l.vatAmountStr));
     }
-    const diff = round2(debit - credit);
+    const diff = cleanSignedAmount(debit - credit);
     const isBalanced = debit > 0 && credit > 0 && Math.abs(diff) < 0.01;
     return { debit, credit, diff, base, vat, isBalanced };
   }, [lines]);
@@ -949,7 +1027,7 @@ export function DataEntryView({
   function handleBaseChange(line: DraftLine, val: string) {
     const base = parseNum(val);
     const vat = parseNum(line.vatAmountStr);
-    const sum = round2(base + vat);
+    const sum = cleanAmount(base + vat);
     updateLine(line.key, {
       baseAmountStr: val,
       totalAmountStr: sum > 0 ? formatInputNum(sum) : '',
@@ -960,7 +1038,7 @@ export function DataEntryView({
     if (!isVatAllowedForLine(line.accountCode, line.accountName)) return;
     const base = parseNum(line.baseAmountStr);
     const vat = parseNum(val);
-    const sum = round2(base + vat);
+    const sum = cleanAmount(base + vat);
     updateLine(line.key, {
       vatAmountStr: val,
       totalAmountStr: sum > 0 ? formatInputNum(sum) : '',
@@ -970,7 +1048,7 @@ export function DataEntryView({
   function handleTotalChange(line: DraftLine, val: string) {
     const total = parseNum(val);
     const vat = parseNum(line.vatAmountStr);
-    const nextBase = total > 0 ? Math.max(0, round2(total - vat)) : 0;
+    const nextBase = total > 0 ? cleanAmount(total - vat) : 0;
     updateLine(line.key, {
       totalAmountStr: val,
       baseAmountStr: total > 0 ? formatInputNum(nextBase) : '',
@@ -1023,21 +1101,21 @@ export function DataEntryView({
   function balanceDifferenceIntoLine(line: DraftLine) {
     const othersDebit = lines.reduce(
       (s, l) =>
-        l.key !== line.key && l.ba === 'Borç' ? round2(s + getLineTotal(l)) : s,
+        l.key !== line.key && l.ba === 'Borç' ? cleanAmount(s + getLineTotal(l)) : s,
       0,
     );
     const othersCredit = lines.reduce(
       (s, l) =>
-        l.key !== line.key && l.ba === 'Alacak' ? round2(s + getLineTotal(l)) : s,
+        l.key !== line.key && l.ba === 'Alacak' ? cleanAmount(s + getLineTotal(l)) : s,
       0,
     );
     const needed =
       line.ba === 'Borç'
-        ? round2(othersCredit - othersDebit)
-        : round2(othersDebit - othersCredit);
+        ? cleanSignedAmount(othersCredit - othersDebit)
+        : cleanSignedAmount(othersDebit - othersCredit);
     if (needed <= 0) return;
     const vat = parseNum(line.vatAmountStr);
-    const base = Math.max(0, round2(needed - vat));
+    const base = cleanAmount(needed - vat);
     updateLine(line.key, {
       baseAmountStr: formatInputNum(base),
       totalAmountStr: formatInputNum(needed),
@@ -1432,7 +1510,7 @@ export function DataEntryView({
       const base = parseNum(l.baseAmountStr);
       const vat = parseNum(l.vatAmountStr);
       const total = getLineTotal(l);
-      const effectiveBase = base > 0 ? base : Math.max(0, round2(total - vat));
+      const effectiveBase = base > 0 ? base : cleanAmount(total - vat);
       const cleanSubUnit = l.subUnit.trim().replace(/^-+/, '');
       const effectiveDate = l.date || voucherDate;
       const effectivePeriod = /^\d{4}-(0[1-9]|1[0-2])$/.test(l.period.trim())
@@ -1475,6 +1553,17 @@ export function DataEntryView({
           existingDocs,
           payloadLines,
         );
+        const removedIds = existingDocs.map((d) => d.id);
+        const optimisticReplacement: JournalEntry[] = payloadLines.map((pl, idx) => ({
+          id: existingDocs[idx]?.id ?? `temp_${editingVoucher.entryNo}_${idx}`,
+          ownerId,
+          entryNo: editingVoucher.entryNo,
+          lineOrder: idx + 1,
+          ...pl,
+          createdAt: existingDocs[idx]?.createdAt ?? new Date(),
+          updatedAt: new Date(),
+        }));
+        await onJournalMutated?.({ removedIds, optimisticReplacement });
         onToast(
           `Evrak ${formatEntryId(editingVoucher.entryNo, normalizedPrefix, true)} (${payloadLines.length} satır · ${formatNumber(debit)} TL) güncellendi.`,
         );
@@ -1482,6 +1571,7 @@ export function DataEntryView({
       } else {
         const assignedNo = nextEntryNoForPrefix;
         await createJournalVoucher(ownerId, assignedNo, payloadLines);
+        await onJournalMutated?.();
         onToast(
           `Evrak ${formatEntryId(assignedNo, normalizedPrefix, true)} (${payloadLines.length} satır · ${formatNumber(debit)} TL) tek ID ile kaydedildi.`,
         );
@@ -1504,7 +1594,9 @@ export function DataEntryView({
     const docs = entriesByVoucherKey.get(vk) ?? [];
     if (docs.length === 0) return;
     const prefix = docs[0]?.idPrefix ?? idPrefix;
-    await deleteJournalVoucher(docs.map((d) => d.id));
+    const deletedIds = docs.map((d) => d.id);
+    await deleteJournalVoucher(deletedIds);
+    await onJournalMutated?.({ removedIds: deletedIds });
     setConfirmDeleteVoucherKey(null);
     if (
       editingVoucher &&
@@ -1653,6 +1745,7 @@ export function DataEntryView({
         );
 
       await deleteJournalVoucher(ids);
+      await onJournalMutated?.({ removedIds: ids });
       setConfirmRangeDeleteOpen(false);
       setConfirmDeleteVoucherKey(null);
       setRangeStartId('');
@@ -1771,12 +1864,12 @@ export function DataEntryView({
     }
     return {
       voucherCount: voucherIds.size,
-      debit: round2(debit),
-      credit: round2(credit),
-      diff: round2(debit - credit),
-      signedBase: round2(signedBase),
-      signedVat: round2(signedVat),
-      signedTotal: round2(signedTotal),
+      debit: cleanAmount(debit),
+      credit: cleanAmount(credit),
+      diff: cleanSignedAmount(debit - credit),
+      signedBase: cleanSignedAmount(signedBase),
+      signedVat: cleanSignedAmount(signedVat),
+      signedTotal: cleanSignedAmount(signedTotal),
     };
   }, [filteredEntries]);
 
@@ -1789,7 +1882,8 @@ export function DataEntryView({
     }
   }
 
-  function handleExportExcel() {
+  async function handleExportExcel() {
+    const XLSX = await import('xlsx');
     const rows = [...filteredEntries]
       .sort((a, b) => {
         if (a.entryNo !== b.entryNo) return a.entryNo - b.entryNo;
@@ -1812,9 +1906,9 @@ export function DataEntryView({
           'B/A': e.ba,
           AÇIKLAMA: e.description,
           MAKİNA: e.machine,
-          MATRAH: round2(sign * e.baseAmount),
-          'KDV TUTAR': round2(sign * e.vatAmount),
-          'TOPLAM TUTAR': round2(sign * e.totalAmount),
+          MATRAH: cleanSignedAmount(sign * e.baseAmount),
+          'KDV TUTAR': cleanSignedAmount(sign * e.vatAmount),
+          'TOPLAM TUTAR': cleanSignedAmount(sign * e.totalAmount),
           VADE: e.dueDate ? formatShortDateTR(e.dueDate) : '',
           DÖNEM: e.period || e.date.slice(0, 7),
           'ALT BİRİM': formatSignedSubUnit(e.subUnit, e.ba),
@@ -1833,6 +1927,7 @@ export function DataEntryView({
     if (!file || !permissions.canCreate) return;
     setImporting(true);
     try {
+      const XLSX = await import('xlsx');
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: 'array' });
       const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1841,16 +1936,26 @@ export function DataEntryView({
         { defval: '' },
       );
 
-      const grouped = new Map<string, JournalVoucherLineInput[]>();
+      const grouped = new Map<
+        string,
+        { entryNo?: number; lines: JournalVoucherLineInput[] }
+      >();
       let fallbackSeq = 0;
 
       for (const r of rawRows) {
         const getVal = (...keys: string[]) => {
-          for (const k of Object.keys(r)) {
-            const norm = k.trim().toLocaleUpperCase('tr');
-            if (keys.some((target) => norm === target || norm.startsWith(target))) {
-              return r[k];
-            }
+          const entries = Object.keys(r);
+          for (const target of keys) {
+            const exactKey = entries.find(
+              (k) => k.trim().toLocaleUpperCase('tr') === target,
+            );
+            if (exactKey !== undefined) return r[exactKey];
+          }
+          for (const target of keys) {
+            const prefixKey = entries.find((k) =>
+              k.trim().toLocaleUpperCase('tr').startsWith(target),
+            );
+            if (prefixKey !== undefined) return r[prefixKey];
           }
           return '';
         };
@@ -1865,11 +1970,11 @@ export function DataEntryView({
         const baVal: JournalBA = rawBa.toLocaleLowerCase('tr').startsWith('a')
           ? 'Alacak'
           : 'Borç';
-        const baseNum = parseNum(String(getVal('MATRAH') || '0'));
-        const vatNum = parseNum(String(getVal('KDV TUTAR', 'KDV') || '0'));
-        const totRaw = parseNum(String(getVal('TOPLAM TUTAR', 'TOPLAM') || '0'));
+        const baseNum = parseExcelAmount(getVal('MATRAH'));
+        const vatNum = parseExcelAmount(getVal('KDV TUTAR', 'KDV'));
+        const totRaw = parseExcelAmount(getVal('TOPLAM TUTAR', 'TOPLAM'));
         const totalNum =
-          totRaw > 0 ? totRaw : round2(baseNum + vatNum);
+          totRaw > 0 ? totRaw : cleanAmount(baseNum + vatNum);
         const dueIso = parseExcelCellDate(getVal('VADE'));
         const rawSubUnit = String(
           getVal('ALT BİRİM', 'ALT BİR', 'ALT BIRIM') || '',
@@ -1879,44 +1984,67 @@ export function DataEntryView({
 
         if (!code || !name || totalNum <= 0) continue;
 
-        const rawId = String(getVal('ID') || '').trim();
-        const groupKey = rawId || `AUTO_${++fallbackSeq}`;
+        const rawIdCell = getVal(
+          'ID',
+          'ID NO',
+          'ID KODU',
+          'EVRAK ID',
+          'FİŞ ID',
+          'FIS ID',
+        );
+        const parsedId = parseExcelEntryId(rawIdCell);
+        const rawIdText = String(rawIdCell ?? '').trim();
+        const groupKey = parsedId
+          ? getVoucherKey(parsedId.entryNo, parsedId.idPrefix)
+          : rawIdText
+            ? `RAW_${rawIdText}`
+            : `AUTO_${++fallbackSeq}`;
+        const effectivePrefix = parsedId
+          ? parsedId.idPrefix
+          : userIdPrefix.trim();
+
         const rawPeriod = String(getVal('DÖNEM', 'DONEM') || '').trim();
         const periodVal = /^\d{4}-(0[1-9]|1[0-2])$/.test(rawPeriod)
           ? rawPeriod
           : isoDate.slice(0, 7);
-        const arr = grouped.get(groupKey) ?? [];
-        arr.push({
+        const group = grouped.get(groupKey) ?? {
+          entryNo: parsedId?.entryNo,
+          lines: [],
+        };
+        group.lines.push({
           date: isoDate,
           period: periodVal,
-          idPrefix: userIdPrefix.trim(),
+          idPrefix: effectivePrefix,
           docNo: String(getVal('BELGE NO') || '').trim(),
           accountCode: code,
           accountName: name,
           ba: baVal,
           description: String(getVal('AÇIKLAMA', 'ACIKLAMA') || '').trim(),
           machine: String(getVal('MAKİNA', 'MAKINA') || '').trim(),
-          baseAmount: baseNum > 0 ? baseNum : Math.max(0, round2(totalNum - vatNum)),
+          baseAmount: baseNum > 0 ? baseNum : cleanAmount(totalNum - vatNum),
           vatAmount: vatNum,
           totalAmount: totalNum,
           dueDate: dueIso,
           subUnit: cleanSubUnit,
         });
-        grouped.set(groupKey, arr);
+        grouped.set(groupKey, group);
       }
 
-      const balancedVouchers: JournalVoucherLineInput[][] = [];
+      const balancedVouchers: ImportJournalVoucherInput[] = [];
       let skippedUnbalanced = 0;
 
-      for (const voucherLines of grouped.values()) {
+      for (const group of grouped.values()) {
         let d = 0;
         let c = 0;
-        for (const l of voucherLines) {
-          if (l.ba === 'Borç') d = round2(d + l.totalAmount);
-          else c = round2(c + l.totalAmount);
+        for (const l of group.lines) {
+          if (l.ba === 'Borç') d = cleanAmount(d + l.totalAmount);
+          else c = cleanAmount(c + l.totalAmount);
         }
         if (d > 0 && c > 0 && Math.abs(d - c) < 0.01) {
-          balancedVouchers.push(voucherLines);
+          balancedVouchers.push({
+            entryNo: group.entryNo,
+            lines: group.lines,
+          });
         } else {
           skippedUnbalanced += 1;
         }
@@ -1936,6 +2064,7 @@ export function DataEntryView({
         nextEntryNoForPrefix,
         balancedVouchers,
       );
+      await onJournalMutated?.({ optimisticReplacement: res.createdEntries });
       onToast(
         `${res.voucherCount} fiş (${res.lineCount} satır) aktarıldı.${
           skippedUnbalanced > 0
@@ -2926,21 +3055,83 @@ export function DataEntryView({
                 filtrelendi
               </span>
             </span>
-            <button
-              type="button"
-              onClick={() => {
-                setEntryIdFilter('');
-                setSearch('');
-                setMachineFilter('ALL');
-                setDateFrom('');
-                setDateTo('');
-              }}
-              className="text-amber-700 hover:underline font-medium cursor-pointer"
-            >
-              Filtreleri Temizle
-            </button>
+            <div className="flex items-center gap-3">
+              {hasMoreJournalEntries && onLoadAllJournalEntries && (
+                <button
+                  type="button"
+                  disabled={loadingMoreJournal}
+                  onClick={() => void onLoadAllJournalEntries()}
+                  className="text-sky-700 hover:underline font-medium cursor-pointer disabled:opacity-50"
+                >
+                  {loadingMoreJournal ? 'Yükleniyor...' : 'Tümünü Yükle'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setEntryIdFilter('');
+                  setSearch('');
+                  setMachineFilter('ALL');
+                  setDateFrom('');
+                  setDateTo('');
+                }}
+                className="text-amber-700 hover:underline font-medium cursor-pointer"
+              >
+                Filtreleri Temizle
+              </button>
+            </div>
           </div>
         )}
+
+        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="text-slate-500 tabular-nums">
+            <span className="font-semibold text-slate-700">
+              Son {journalEntries.length.toLocaleString('tr-TR')} satır yüklü
+            </span>
+            {hasMoreJournalEntries
+              ? ' · Daha eski kayıtlar açılış hızı ve kota koruması için talep üzerine yüklenir'
+              : ' · Tüm kayıtlar yüklü'}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {onJournalMutated && (
+              <button
+                type="button"
+                disabled={loadingMoreJournal}
+                onClick={() => void onJournalMutated()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>Yenile</span>
+              </button>
+            )}
+            {hasMoreJournalEntries && onLoadMoreJournalEntries && (
+              <button
+                type="button"
+                disabled={loadingMoreJournal}
+                onClick={() => void onLoadMoreJournalEntries(500)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-md hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+              >
+                {loadingMoreJournal && (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                )}
+                <span>+500 Daha Yükle</span>
+              </button>
+            )}
+            {hasMoreJournalEntries && onLoadAllJournalEntries && (
+              <button
+                type="button"
+                disabled={loadingMoreJournal}
+                onClick={() => void onLoadAllJournalEntries()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-300 rounded-md hover:bg-slate-200 disabled:opacity-50 cursor-pointer"
+              >
+                {loadingMoreJournal && (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                )}
+                <span>Tümünü Yükle</span>
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Saved 15-Column Ledger Table (Grouped by Voucher ID, Resizable Columns) */}

@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog, ModalDrawer } from '../components/ModalDrawer';
+import type { JournalMutationRefreshOptions } from '../hooks/useFinanceData';
 import {
   deleteAllChartAccounts,
   deleteJournalVoucher,
@@ -66,6 +67,13 @@ interface SettingsViewProps {
   defaultVatRate: number;
   onChangeEnabledVatRates: (rates: number[]) => void;
   onChangeDefaultVatRate: (rate: number) => void;
+  hasMoreJournalEntries?: boolean;
+  loadingMoreJournal?: boolean;
+  onLoadAllJournalEntries?: () => Promise<JournalEntry[]>;
+  onJournalMutated?: (opts?: JournalMutationRefreshOptions) => Promise<void>;
+  onChartMutated?: () => Promise<void>;
+  onMachinesMutated?: () => Promise<void>;
+  onGrantsMutated?: () => Promise<void>;
   onToast?: (msg: string) => void;
 }
 
@@ -90,6 +98,13 @@ export function SettingsView({
   defaultVatRate,
   onChangeEnabledVatRates,
   onChangeDefaultVatRate,
+  hasMoreJournalEntries = false,
+  loadingMoreJournal = false,
+  onLoadAllJournalEntries,
+  onJournalMutated,
+  onChartMutated,
+  onMachinesMutated,
+  onGrantsMutated,
   onToast,
 }: SettingsViewProps) {
   const [customVatInput, setCustomVatInput] = useState('');
@@ -180,10 +195,14 @@ export function SettingsView({
     if (backupBusy !== null) return;
     setBackupBusy('zip');
     try {
+      const entriesForBackup =
+        hasMoreJournalEntries && onLoadAllJournalEntries
+          ? await onLoadAllJournalEntries()
+          : journalEntries;
       const res = await downloadAccountingBackupZip({
         ownerId,
         exportedBy: userEmail,
-        journalEntries,
+        journalEntries: entriesForBackup,
         chartAccounts,
         machines,
         grants,
@@ -205,14 +224,18 @@ export function SettingsView({
     }
   }
 
-  function handleDownloadJsonBackup() {
+  async function handleDownloadJsonBackup() {
     if (backupBusy !== null) return;
     setBackupBusy('json');
     try {
+      const entriesForBackup =
+        hasMoreJournalEntries && onLoadAllJournalEntries
+          ? await onLoadAllJournalEntries()
+          : journalEntries;
       const res = downloadAccountingBackupJson({
         ownerId,
         exportedBy: userEmail,
-        journalEntries,
+        journalEntries: entriesForBackup,
         chartAccounts,
         machines,
         grants,
@@ -309,6 +332,20 @@ export function SettingsView({
         },
         onProgress: setRestoreProgress,
       });
+      const refreshTasks: Promise<void>[] = [];
+      if (parsedBackup.hasJournalEntries && includeJournalEntries && onJournalMutated) {
+        refreshTasks.push(onJournalMutated());
+      }
+      if (parsedBackup.hasChartAccounts && includeChartAccounts && onChartMutated) {
+        refreshTasks.push(onChartMutated());
+      }
+      if (parsedBackup.hasMachines && includeMachines && onMachinesMutated) {
+        refreshTasks.push(onMachinesMutated());
+      }
+      if (parsedBackup.hasSettings && includeSettings && onGrantsMutated) {
+        refreshTasks.push(onGrantsMutated());
+      }
+      await Promise.all(refreshTasks);
       setConfirmRestoreOpen(false);
       setParsedBackup(null);
       setRestoreResult(summary);
@@ -332,9 +369,16 @@ export function SettingsView({
     }
     setDeletingAllVouchers(true);
     try {
-      const ids = journalEntries.map((e) => e.id);
-      const totalVouchers = voucherCount;
+      const entriesToDelete =
+        hasMoreJournalEntries && onLoadAllJournalEntries
+          ? await onLoadAllJournalEntries()
+          : journalEntries;
+      const ids = entriesToDelete.map((e) => e.id);
+      const totalVouchers = new Set(
+        entriesToDelete.map((e) => getVoucherKey(e.entryNo, e.idPrefix)),
+      ).size;
       await deleteJournalVoucher(ids);
+      await onJournalMutated?.({ removedIds: ids });
       setConfirmDeleteAllVouchersOpen(false);
       onToast?.(
         `Tüm evraklar (${totalVouchers} evrak · ${ids.length} satır) kalıcı olarak silindi.`,
@@ -362,6 +406,7 @@ export function SettingsView({
     try {
       const totalAccounts = chartAccounts.length;
       await deleteAllChartAccounts(ownerId);
+      await onChartMutated?.();
       setConfirmDeleteAllChartAccountsOpen(false);
       onToast?.(
         `Tüm hesap planı kayıtları (${totalAccounts} hesap) silindi.`,
@@ -526,6 +571,7 @@ export function SettingsView({
         canExportPdf,
         notes: notes.trim(),
       });
+      await onGrantsMutated?.();
       setModalOpen(false);
       onToast?.(
         editingGrant
@@ -546,6 +592,7 @@ export function SettingsView({
     setDeleteBusy(true);
     try {
       await deleteSubUserGrant(confirmDelete.email);
+      await onGrantsMutated?.();
       setConfirmDelete(null);
       onToast?.('Alt kullanıcı yetkisi kaldırıldı.');
     } finally {
@@ -791,7 +838,7 @@ export function SettingsView({
                 Fişler, hesap planı, iş makinaları ve çalışma alanı ayarlarını tek tuşla yedekleyin veya aldığınız yedek dosyasından geri yükleyin.
               </p>
               <div className="text-[11px] text-slate-600 font-medium tabular-nums pt-0.5">
-                {voucherCount} Evrak ({journalEntries.length} satır) · {chartAccounts.length} Hesap · {machines.length} İş Makinası
+                {voucherCount} Evrak ({journalEntries.length} satır{hasMoreJournalEntries ? ' yüklü · Yedeklemede tümü otomatik alınır' : ''}) · {chartAccounts.length} Hesap · {machines.length} İş Makinası
                 {lastBackupAt && (
                   <>
                     {' '}
@@ -812,7 +859,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => void handleDownloadZipBackup()}
-              disabled={backupBusy !== null || restoreBusy}
+              disabled={backupBusy !== null || restoreBusy || loadingMoreJournal}
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
             >
               {backupBusy === 'zip' ? (
@@ -824,8 +871,8 @@ export function SettingsView({
             </button>
             <button
               type="button"
-              onClick={handleDownloadJsonBackup}
-              disabled={backupBusy !== null || restoreBusy}
+              onClick={() => void handleDownloadJsonBackup()}
+              disabled={backupBusy !== null || restoreBusy || loadingMoreJournal}
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
             >
               {backupBusy === 'json' ? (
@@ -1230,9 +1277,11 @@ export function SettingsView({
                 Hareketler Verilerini Temizle
               </div>
               <p className="text-[11px] text-slate-600">
-                Hareketler sayfasındaki kayıtlı tüm evrakları ({voucherCount} evrak ·{' '}
-                {journalEntries.length} satır) kalıcı olarak siler. Hesap Planı ve İş
-                Makinaları kayıtları korunur.
+                Hareketler sayfasındaki kayıtlı tüm evrakları (
+                {hasMoreJournalEntries
+                  ? `şu an ${voucherCount} evrak · ${journalEntries.length} satır yüklü, silme sırasında tüm kayıtlar yüklenip silinir`
+                  : `${voucherCount} evrak · ${journalEntries.length} satır`}
+                ) kalıcı olarak siler. Hesap Planı ve İş Makinaları kayıtları korunur.
               </p>
             </div>
             <button

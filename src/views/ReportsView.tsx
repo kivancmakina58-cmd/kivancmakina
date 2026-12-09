@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
 import {
   ChevronDown,
   ChevronRight,
@@ -9,6 +8,7 @@ import {
   FileText,
   FolderDown,
   Image as ImageIcon,
+  Info,
   Loader2,
   Search,
   SlidersHorizontal,
@@ -56,6 +56,9 @@ interface ReportsViewProps {
   journalEntries: JournalEntry[];
   machines: Machine[];
   canExportPdf?: boolean;
+  hasMoreJournalEntries?: boolean;
+  loadingMoreJournal?: boolean;
+  onLoadAllJournalEntries?: () => Promise<JournalEntry[]>;
   onNavigateToDataEntry: () => void;
   onToast?: (msg: string) => void;
 }
@@ -364,6 +367,9 @@ export function ReportsView({
   journalEntries,
   machines,
   canExportPdf = true,
+  hasMoreJournalEntries = false,
+  loadingMoreJournal = false,
+  onLoadAllJournalEntries,
   onNavigateToDataEntry,
   onToast,
 }: ReportsViewProps) {
@@ -1113,7 +1119,8 @@ export function ReportsView({
     }
   }
 
-  function handleExportCariBakiyeExcel() {
+  async function handleExportCariBakiyeExcel() {
+    const XLSX = await import('xlsx');
     const rows: Record<string, string | number>[] = [];
 
     for (const sec of sections) {
@@ -1531,8 +1538,9 @@ export function ReportsView({
     }
   }
 
-  function handleExportGelirGiderExcel() {
+  async function handleExportGelirGiderExcel() {
     if (gelirGiderReport.groups.length === 0) return;
+    const XLSX = await import('xlsx');
     const rows: Record<string, string | number>[] = [];
     const { periods, groups, grandTotals } = gelirGiderReport;
 
@@ -1981,8 +1989,9 @@ export function ReportsView({
     }
   }
 
-  function handleExportGelirGiderDetayExcel() {
+  async function handleExportGelirGiderDetayExcel() {
     if (gelirGiderDetayReport.groups.length === 0) return;
+    const XLSX = await import('xlsx');
     const rows: Record<string, string | number>[] = [];
     const { periods, groups, grandTotals } = gelirGiderDetayReport;
 
@@ -2402,8 +2411,9 @@ export function ReportsView({
     }
   }
 
-  function handleExportOrtakMakinaExcel() {
+  async function handleExportOrtakMakinaExcel() {
     if (ortakMakinaReport.groups.length === 0) return;
+    const XLSX = await import('xlsx');
     const sheetRows: Record<string, string | number>[] = [];
 
     const pushOmRow = (
@@ -2802,8 +2812,9 @@ export function ReportsView({
     });
   }
 
-  function handleExportVadeliBaExcel() {
+  async function handleExportVadeliBaExcel() {
     if (vadeliBaReport.periods.length === 0) return;
+    const XLSX = await import('xlsx');
     const { shortCodeColumns, periods, grandTotals } = vadeliBaReport;
     const rows: Record<string, string | number>[] = [];
 
@@ -3012,8 +3023,9 @@ export function ReportsView({
     naSearch,
   ]);
 
-  function handleExportNakitAkisiExcel() {
+  async function handleExportNakitAkisiExcel() {
     if (nakitAkisiReport.rows.length === 0) return;
+    const XLSX = await import('xlsx');
     const { periods, rows, grandTotals } = nakitAkisiReport;
     const sheetRows: Record<string, string | number>[] = [];
 
@@ -3208,6 +3220,34 @@ export function ReportsView({
 
   return (
     <div className="space-y-5">
+      {hasMoreJournalEntries && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              Hızlı açılış ve kota koruması için şu an yalnızca{' '}
+              <strong>son {journalEntries.length.toLocaleString('tr-TR')} hareket satırı</strong>{' '}
+              yüklüdür. Tüm dönemleri kapsayan eksiksiz raporlar için tüm hareketleri yükleyebilirsiniz.
+            </div>
+          </div>
+          {onLoadAllJournalEntries && (
+            <button
+              type="button"
+              disabled={loadingMoreJournal}
+              onClick={() => void onLoadAllJournalEntries()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-800 rounded-lg disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {loadingMoreJournal && (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              )}
+              <span>
+                {loadingMoreJournal ? 'Yükleniyor...' : 'Tüm Hareketleri Yükle'}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Reports Header */}
       <div className="bg-white border border-slate-200 rounded-xl p-5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

@@ -1,6 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  collection,
+  documentId,
+  getDocs,
+  getDocsFromCache,
+  limit,
+  orderBy,
+  query,
+  startAfter,
+  where,
+  type Query,
+  type QueryDocumentSnapshot,
+  type DocumentData,
+} from 'firebase/firestore';
+import {
+  db,
+  extractIndexUrl,
+  handleFirestoreError,
+  isIndexRequiredError,
+  isQuotaExceededError,
+  OperationType,
+} from '../lib/firebase';
 import { buildMachineSeedDocId, getQuarterLabel } from '../lib/format';
 import { DEFAULT_CHART_OF_ACCOUNTS } from '../data/defaultChartOfAccounts';
 import {
@@ -129,104 +149,576 @@ function round2(val: number): number {
   return Math.round(val * 100) / 100;
 }
 
+export const STARTUP_JOURNAL_LIMIT = 300;
+const LOAD_MORE_JOURNAL_LIMIT = 500;
+const FULL_PAGE_BATCH_LIMIT = 2500;
+const FALLBACK_JOURNAL_LIMIT = 15000;
+
+type JournalQueryMode = 'indexed_double' | 'indexed_single' | 'unindexed_fallback';
+
+export interface JournalMutationRefreshOptions {
+  removedIds?: string[];
+  optimisticReplacement?: JournalEntry[];
+}
+
+export interface UseFinanceDataOptions {
+  loadMachineLegacy?: boolean;
+  loadSubUserGrants?: boolean;
+}
+
+function mergeJournalEntries(
+  existing: JournalEntry[],
+  incoming: JournalEntry[],
+  removedIdSet?: Set<string>,
+): JournalEntry[] {
+  const map = new Map<string, JournalEntry>();
+  for (const item of existing) {
+    if (removedIdSet && removedIdSet.has(item.id)) continue;
+    map.set(item.id, item);
+  }
+  for (const item of incoming) {
+    map.set(item.id, item);
+  }
+  return Array.from(map.values());
+}
+
 export function useFinanceData(
   uid: string | null,
   verified: boolean,
   provisionalTaxRate = 25,
   isMainOwner = true,
+  options: UseFinanceDataOptions = {},
 ) {
+  const { loadMachineLegacy = false, loadSubUserGrants = false } = options;
+
   const [rawMachines, setRawMachines] = useState<Machine[]>([]);
-  const [caris, setCaris] = useState<Cari[]>([]);
+  const [caris] = useState<Cari[]>([]);
   const [settlements, setSettlements] = useState<PartnerSettlement[]>([]);
-  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accounts] = useState<Account[]>([]);
   const [transactions, setTransactions] = useState<FinanceTransaction[]>([]);
-  const [taxPayments, setTaxPayments] = useState<TaxPayment[]>([]);
-  const [checks, setChecks] = useState<CheckInstrument[]>([]);
-  const [loans, setLoans] = useState<Loan[]>([]);
-  const [loanInstallments, setLoanInstallments] = useState<LoanInstallment[]>([]);
-  const [personnel, setPersonnel] = useState<Personnel[]>([]);
-  const [personnelTransactions, setPersonnelTransactions] = useState<
-    PersonnelTransaction[]
-  >([]);
+  const [taxPayments] = useState<TaxPayment[]>([]);
+  const [checks] = useState<CheckInstrument[]>([]);
+  const [loans] = useState<Loan[]>([]);
+  const [loanInstallments] = useState<LoanInstallment[]>([]);
+  const [personnel] = useState<Personnel[]>([]);
+  const [personnelTransactions] = useState<PersonnelTransaction[]>([]);
   const [subUserGrants, setSubUserGrants] = useState<SubUserGrant[]>([]);
   const [rawChartAccounts, setRawChartAccounts] = useState<ChartAccount[]>([]);
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const [loadedFlags, setLoadedFlags] = useState<Record<string, boolean>>({});
+  const [quotaError, setQuotaError] = useState<string | null>(null);
+  const [indexRequiredUrl, setIndexRequiredUrl] = useState<string | null>(null);
+  const [fatalError, setFatalError] = useState<Error | null>(null);
+  const [hasMoreJournalEntries, setHasMoreJournalEntries] = useState(false);
+  const [loadingMoreJournal, setLoadingMoreJournal] = useState(false);
 
+  const journalCursorRef = useRef<QueryDocumentSnapshot<DocumentData> | null>(
+    null,
+  );
+  const journalModeRef = useRef<JournalQueryMode>('indexed_double');
+  const machineLegacyLoadedForRef = useRef<string | null>(null);
+  const grantsLoadedForRef = useRef<string | null>(null);
+
+  if (fatalError) {
+    throw fatalError;
+  }
+
+  const buildJournalQuery = useCallback(
+    (
+      targetUid: string,
+      mode: JournalQueryMode,
+      rowLimit: number,
+      cursor?: QueryDocumentSnapshot<DocumentData> | null,
+    ): Query<DocumentData> => {
+      const colRef = collection(db, 'journalEntries');
+      if (mode === 'indexed_double') {
+        return cursor
+          ? query(
+              colRef,
+              where('ownerId', '==', targetUid),
+              orderBy('entryNo', 'desc'),
+              orderBy(documentId(), 'desc'),
+              startAfter(cursor),
+              limit(rowLimit),
+            )
+          : query(
+              colRef,
+              where('ownerId', '==', targetUid),
+              orderBy('entryNo', 'desc'),
+              orderBy(documentId(), 'desc'),
+              limit(rowLimit),
+            );
+      }
+      if (mode === 'indexed_single') {
+        return cursor
+          ? query(
+              colRef,
+              where('ownerId', '==', targetUid),
+              orderBy('entryNo', 'desc'),
+              startAfter(cursor),
+              limit(rowLimit),
+            )
+          : query(
+              colRef,
+              where('ownerId', '==', targetUid),
+              orderBy('entryNo', 'desc'),
+              limit(rowLimit),
+            );
+      }
+      return query(
+        colRef,
+        where('ownerId', '==', targetUid),
+        limit(rowLimit),
+      );
+    },
+    [],
+  );
+
+  const fetchJournalPageWithFallback = useCallback(
+    async (targetUid: string, rowLimit: number) => {
+      const tryModes: JournalQueryMode[] = [
+        journalModeRef.current,
+        ...(journalModeRef.current !== 'indexed_single'
+          ? (['indexed_single'] as JournalQueryMode[])
+          : []),
+        ...(journalModeRef.current !== 'unindexed_fallback'
+          ? (['unindexed_fallback'] as JournalQueryMode[])
+          : []),
+      ];
+
+      let lastErr: unknown = null;
+      for (const mode of tryModes) {
+        const effectiveLimit =
+          mode === 'unindexed_fallback'
+            ? Math.max(rowLimit, FALLBACK_JOURNAL_LIMIT)
+            : rowLimit;
+        const q = buildJournalQuery(targetUid, mode, effectiveLimit, null);
+        try {
+          const snap = await getDocs(q);
+          journalModeRef.current = mode;
+          if (mode !== 'unindexed_fallback') {
+            setIndexRequiredUrl(null);
+          }
+          return { snap, mode, effectiveLimit };
+        } catch (err) {
+          lastErr = err;
+          if (isIndexRequiredError(err)) {
+            const url = extractIndexUrl(err);
+            if (url) setIndexRequiredUrl(url);
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastErr;
+    },
+    [buildJournalQuery],
+  );
+
+  const fetchCollectionOnce = useCallback(
+    async <T>(
+      colName: string,
+      maxRows: number,
+      targetUid: string,
+      setter: React.Dispatch<React.SetStateAction<T[]>>,
+    ) => {
+      const q = query(
+        collection(db, colName),
+        where('ownerId', '==', targetUid),
+        limit(maxRows),
+      );
+      try {
+        const snap = await getDocs(q);
+        const rows = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as T[];
+        setter(rows);
+        setQuotaError(null);
+      } catch (error) {
+        if (isQuotaExceededError(error)) {
+          try {
+            const cachedSnap = await getDocsFromCache(q);
+            if (!cachedSnap.empty) {
+              const cachedRows = cachedSnap.docs.map((d) => ({
+                id: d.id,
+                ...d.data(),
+              })) as T[];
+              setter(cachedRows);
+            }
+          } catch {
+            // cache empty
+          }
+          setQuotaError(
+            error instanceof Error ? error.message : String(error),
+          );
+          return;
+        }
+        try {
+          handleFirestoreError(error, OperationType.LIST, colName);
+        } catch (wrapped) {
+          setFatalError(
+            wrapped instanceof Error ? wrapped : new Error(String(wrapped)),
+          );
+        }
+      }
+    },
+    [],
+  );
+
+  // Core startup load: one-time bounded reads (only latest 300 journal lines on startup)
   useEffect(() => {
     setLoadedFlags({});
+    setQuotaError(null);
+    setIndexRequiredUrl(null);
+    setFatalError(null);
+    journalCursorRef.current = null;
+    journalModeRef.current = 'indexed_double';
+    setHasMoreJournalEntries(false);
+    machineLegacyLoadedForRef.current = null;
+    grantsLoadedForRef.current = null;
+
     if (!uid || !verified) {
       setRawMachines([]);
-      setCaris([]);
-      setSettlements([]);
-      setAccounts([]);
-      setTransactions([]);
-      setTaxPayments([]);
-      setChecks([]);
-      setLoans([]);
-      setLoanInstallments([]);
-      setPersonnel([]);
-      setPersonnelTransactions([]);
-      setSubUserGrants([]);
       setRawChartAccounts([]);
       setJournalEntries([]);
       return;
     }
 
-    const subscribe = <T>(
-      colName: string,
-      setter: React.Dispatch<React.SetStateAction<T[]>>,
-    ) => {
-      const q = query(collection(db, colName), where('ownerId', '==', uid));
-      return onSnapshot(
-        q,
-        (snapshot) => {
-          const rows = snapshot.docs.map((d) => ({
-            id: d.id,
-            ...d.data(),
-          })) as T[];
-          setter(rows);
-          setLoadedFlags((prev) => ({ ...prev, [colName]: true }));
-        },
-        (error) => {
-          handleFirestoreError(error, OperationType.LIST, colName);
-        },
-      );
+    let cancelled = false;
+
+    const loadMachines = async () => {
+      await fetchCollectionOnce<Machine>('machines', 500, uid, setRawMachines);
+      if (!cancelled) {
+        setLoadedFlags((prev) =>
+          prev.machines ? prev : { ...prev, machines: true },
+        );
+      }
     };
 
-    const unsubs = [
-      subscribe<Machine>('machines', setRawMachines),
-      subscribe<Cari>('caris', setCaris),
-      subscribe<PartnerSettlement>('partnerSettlements', setSettlements),
-      subscribe<Account>('accounts', setAccounts),
-      subscribe<FinanceTransaction>('transactions', setTransactions),
-      subscribe<TaxPayment>('taxPayments', setTaxPayments),
-      subscribe<CheckInstrument>('checks', setChecks),
-      subscribe<Loan>('loans', setLoans),
-      subscribe<LoanInstallment>('loanInstallments', setLoanInstallments),
-      subscribe<Personnel>('personnel', setPersonnel),
-      subscribe<PersonnelTransaction>(
-        'personnelTransactions',
-        setPersonnelTransactions,
-      ),
-      subscribe<ChartAccount>('chartAccounts', setRawChartAccounts),
-      subscribe<JournalEntry>('journalEntries', setJournalEntries),
-    ];
+    const loadChartAccounts = async () => {
+      await fetchCollectionOnce<ChartAccount>(
+        'chartAccounts',
+        5000,
+        uid,
+        setRawChartAccounts,
+      );
+      if (!cancelled) {
+        setLoadedFlags((prev) =>
+          prev.chartAccounts ? prev : { ...prev, chartAccounts: true },
+        );
+      }
+    };
 
-    if (isMainOwner) {
-      unsubs.push(subscribe<SubUserGrant>('subUserGrants', setSubUserGrants));
-    } else {
-      setSubUserGrants([]);
-    }
+    const loadStartupJournals = async () => {
+      try {
+        const { snap, mode, effectiveLimit } =
+          await fetchJournalPageWithFallback(uid, STARTUP_JOURNAL_LIMIT);
+        if (cancelled) return;
+        const rows = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as JournalEntry[];
+        setJournalEntries(rows);
+        setQuotaError(null);
+        journalCursorRef.current =
+          snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+        setHasMoreJournalEntries(
+          mode !== 'unindexed_fallback' &&
+            snap.docs.length >= effectiveLimit,
+        );
+      } catch (error) {
+        if (cancelled) return;
+        if (isQuotaExceededError(error)) {
+          try {
+            const fallbackQ = query(
+              collection(db, 'journalEntries'),
+              where('ownerId', '==', uid),
+              limit(FALLBACK_JOURNAL_LIMIT),
+            );
+            const cachedSnap = await getDocsFromCache(fallbackQ);
+            if (!cancelled && !cachedSnap.empty) {
+              const cachedRows = cachedSnap.docs.map((d) => ({
+                id: d.id,
+                ...d.data(),
+              })) as JournalEntry[];
+              setJournalEntries(cachedRows);
+            }
+          } catch {
+            // cache miss
+          }
+          setQuotaError(
+            error instanceof Error ? error.message : String(error),
+          );
+        } else {
+          try {
+            handleFirestoreError(error, OperationType.LIST, 'journalEntries');
+          } catch (wrapped) {
+            if (!cancelled) {
+              setFatalError(
+                wrapped instanceof Error ? wrapped : new Error(String(wrapped)),
+              );
+            }
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadedFlags((prev) =>
+            prev.journalEntries ? prev : { ...prev, journalEntries: true },
+          );
+        }
+      }
+    };
+
+    void Promise.all([
+      loadMachines(),
+      loadChartAccounts(),
+      loadStartupJournals(),
+    ]);
 
     return () => {
-      unsubs.forEach((u) => u());
+      cancelled = true;
     };
-  }, [uid, verified, isMainOwner]);
+  }, [uid, verified, fetchCollectionOnce, fetchJournalPageWithFallback]);
 
-  const expectedCount = isMainOwner ? 14 : 13;
+  // On-demand one-time read for legacy machine report data (only when Machines tab is visited)
+  useEffect(() => {
+    if (!uid || !verified) {
+      setSettlements([]);
+      setTransactions([]);
+      machineLegacyLoadedForRef.current = null;
+      return;
+    }
+    if (!loadMachineLegacy || machineLegacyLoadedForRef.current === uid) {
+      return;
+    }
+    machineLegacyLoadedForRef.current = uid;
+    void Promise.all([
+      fetchCollectionOnce<PartnerSettlement>(
+        'partnerSettlements',
+        5000,
+        uid,
+        setSettlements,
+      ),
+      fetchCollectionOnce<FinanceTransaction>(
+        'transactions',
+        5000,
+        uid,
+        setTransactions,
+      ),
+    ]);
+  }, [uid, verified, loadMachineLegacy, fetchCollectionOnce]);
+
+  // On-demand one-time read for sub-user grants (only when main owner opens Settings)
+  useEffect(() => {
+    if (!uid || !verified || !isMainOwner) {
+      setSubUserGrants([]);
+      grantsLoadedForRef.current = null;
+      return;
+    }
+    if (!loadSubUserGrants || grantsLoadedForRef.current === uid) {
+      return;
+    }
+    grantsLoadedForRef.current = uid;
+    void fetchCollectionOnce<SubUserGrant>(
+      'subUserGrants',
+      100,
+      uid,
+      setSubUserGrants,
+    );
+  }, [uid, verified, isMainOwner, loadSubUserGrants, fetchCollectionOnce]);
+
+  const refreshMachines = useCallback(async () => {
+    if (!uid || !verified) return;
+    await fetchCollectionOnce<Machine>('machines', 500, uid, setRawMachines);
+  }, [uid, verified, fetchCollectionOnce]);
+
+  const refreshChartAccounts = useCallback(async () => {
+    if (!uid || !verified) return;
+    await fetchCollectionOnce<ChartAccount>(
+      'chartAccounts',
+      5000,
+      uid,
+      setRawChartAccounts,
+    );
+  }, [uid, verified, fetchCollectionOnce]);
+
+  const refreshSubUserGrants = useCallback(async () => {
+    if (!uid || !verified || !isMainOwner) return;
+    await fetchCollectionOnce<SubUserGrant>(
+      'subUserGrants',
+      100,
+      uid,
+      setSubUserGrants,
+    );
+  }, [uid, verified, isMainOwner, fetchCollectionOnce]);
+
+  const refreshRecentJournalEntries = useCallback(
+    async (opts?: JournalMutationRefreshOptions) => {
+      if (!uid || !verified) return;
+      const removedSet =
+        opts?.removedIds && opts.removedIds.length > 0
+          ? new Set(opts.removedIds)
+          : undefined;
+      if (removedSet || opts?.optimisticReplacement) {
+        setJournalEntries((prev) =>
+          mergeJournalEntries(
+            prev,
+            opts?.optimisticReplacement ?? [],
+            removedSet,
+          ),
+        );
+      }
+
+      try {
+        const { snap, mode, effectiveLimit } =
+          await fetchJournalPageWithFallback(uid, STARTUP_JOURNAL_LIMIT);
+        const freshRows = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as JournalEntry[];
+        setQuotaError(null);
+        setJournalEntries((prev) => {
+          if (mode === 'unindexed_fallback') {
+            return mergeJournalEntries(
+              opts?.optimisticReplacement ?? [],
+              freshRows,
+              removedSet,
+            );
+          }
+          // Replace the top window cleanly and preserve any older loaded entries
+          return mergeJournalEntries(prev, freshRows, removedSet);
+        });
+        if (!journalCursorRef.current && snap.docs.length > 0) {
+          journalCursorRef.current = snap.docs[snap.docs.length - 1];
+        }
+        if (mode === 'unindexed_fallback' || snap.docs.length < effectiveLimit) {
+          setHasMoreJournalEntries(false);
+        }
+      } catch (error) {
+        if (isQuotaExceededError(error)) {
+          setQuotaError(
+            error instanceof Error ? error.message : String(error),
+          );
+          return;
+        }
+        handleFirestoreError(error, OperationType.LIST, 'journalEntries');
+      }
+    },
+    [uid, verified, fetchJournalPageWithFallback],
+  );
+
+  const loadMoreJournalEntries = useCallback(
+    async (batchSize = LOAD_MORE_JOURNAL_LIMIT): Promise<number> => {
+      if (!uid || !verified || loadingMoreJournal) return 0;
+      const cursor = journalCursorRef.current;
+      const mode = journalModeRef.current;
+      if (!cursor || mode === 'unindexed_fallback') {
+        setHasMoreJournalEntries(false);
+        return 0;
+      }
+
+      setLoadingMoreJournal(true);
+      try {
+        const q = buildJournalQuery(uid, mode, batchSize, cursor);
+        const snap = await getDocs(q);
+        const nextRows = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as JournalEntry[];
+        setQuotaError(null);
+        setJournalEntries((prev) => mergeJournalEntries(prev, nextRows));
+        if (snap.docs.length > 0) {
+          journalCursorRef.current = snap.docs[snap.docs.length - 1];
+        }
+        setHasMoreJournalEntries(snap.docs.length >= batchSize);
+        return nextRows.length;
+      } catch (error) {
+        if (isQuotaExceededError(error)) {
+          setQuotaError(
+            error instanceof Error ? error.message : String(error),
+          );
+          return 0;
+        }
+        handleFirestoreError(error, OperationType.LIST, 'journalEntries');
+        return 0;
+      } finally {
+        setLoadingMoreJournal(false);
+      }
+    },
+    [uid, verified, loadingMoreJournal, buildJournalQuery],
+  );
+
+  const loadAllJournalEntries = useCallback(async (): Promise<JournalEntry[]> => {
+    if (!uid || !verified) return [];
+    const mode = journalModeRef.current;
+    if (!hasMoreJournalEntries && loadedFlags.journalEntries) {
+      return journalEntries;
+    }
+
+    setLoadingMoreJournal(true);
+    try {
+      if (mode === 'unindexed_fallback') {
+        const q = query(
+          collection(db, 'journalEntries'),
+          where('ownerId', '==', uid),
+          limit(50000),
+        );
+        const snap = await getDocs(q);
+        const rows = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as JournalEntry[];
+        setJournalEntries(rows);
+        setHasMoreJournalEntries(false);
+        setQuotaError(null);
+        return rows;
+      }
+
+      let cursor = journalCursorRef.current;
+      let accumulated = [...journalEntries];
+      while (cursor) {
+        const q = buildJournalQuery(uid, mode, FULL_PAGE_BATCH_LIMIT, cursor);
+        const snap = await getDocs(q);
+        const nextRows = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as JournalEntry[];
+        accumulated = mergeJournalEntries(accumulated, nextRows);
+        if (snap.docs.length < FULL_PAGE_BATCH_LIMIT) {
+          cursor = null;
+          break;
+        }
+        cursor = snap.docs[snap.docs.length - 1];
+      }
+      journalCursorRef.current = null;
+      setJournalEntries(accumulated);
+      setHasMoreJournalEntries(false);
+      setQuotaError(null);
+      return accumulated;
+    } catch (error) {
+      if (isQuotaExceededError(error)) {
+        setQuotaError(
+          error instanceof Error ? error.message : String(error),
+        );
+        return journalEntries;
+      }
+      handleFirestoreError(error, OperationType.LIST, 'journalEntries');
+      return journalEntries;
+    } finally {
+      setLoadingMoreJournal(false);
+    }
+  }, [
+    uid,
+    verified,
+    hasMoreJournalEntries,
+    loadedFlags.journalEntries,
+    journalEntries,
+    buildJournalQuery,
+  ]);
+
   const loading =
-    Boolean(uid && verified) && Object.keys(loadedFlags).length < expectedCount;
+    Boolean(uid && verified) && Object.keys(loadedFlags).length < 3;
 
   const normalizedTransactions = useMemo(
     () =>
@@ -942,6 +1434,16 @@ export function useFinanceData(
 
   return {
     loading,
+    quotaError,
+    indexRequiredUrl,
+    hasMoreJournalEntries,
+    loadingMoreJournal,
+    loadMoreJournalEntries,
+    loadAllJournalEntries,
+    refreshRecentJournalEntries,
+    refreshMachines,
+    refreshChartAccounts,
+    refreshSubUserGrants,
     machines,
     deletedMachines,
     seedMachineKeySet,

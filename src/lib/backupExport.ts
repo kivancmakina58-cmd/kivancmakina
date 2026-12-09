@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import { getVoucherKey, todayISO } from './format';
 import type {
   ChartAccount,
@@ -109,6 +108,7 @@ export async function downloadAccountingBackupZip(
   input: AccountingBackupInput,
 ): Promise<{ filename: string; exportedAt: string }> {
   const payload = buildAccountingBackupPayload(input);
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
 
   zip.file('ozet-manifest.json', JSON.stringify(payload.manifest, null, 2));

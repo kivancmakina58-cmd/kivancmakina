@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Plus,
   Pencil,
@@ -10,8 +10,12 @@ import {
   Eye,
 } from 'lucide-react';
 import { ConfirmDialog, ModalDrawer } from '../components/ModalDrawer';
-import { MachineReportModal } from '../components/MachineReportModal';
-import { generateFleetSummaryPdf } from '../lib/statementPdf';
+
+const MachineReportModal = lazy(() =>
+  import('../components/MachineReportModal').then((m) => ({
+    default: m.MachineReportModal,
+  })),
+);
 import {
   createMachine,
   deleteMachineRecord,
@@ -44,6 +48,7 @@ interface MachinesViewProps {
   settlements: PartnerSettlement[];
   provisionalTaxRate: number;
   permissions?: UserPermissions;
+  onMachinesMutated?: () => Promise<void>;
   onToast?: (msg: string) => void;
 }
 
@@ -74,6 +79,7 @@ export function MachinesView({
   settlements,
   provisionalTaxRate,
   permissions = FULL_PERMISSIONS,
+  onMachinesMutated,
   onToast,
 }: MachinesViewProps) {
   const [search, setSearch] = useState('');
@@ -329,9 +335,11 @@ export function MachinesView({
           ...payload,
           seedKey: editingMachine.seedKey ?? '',
         });
+        await onMachinesMutated?.();
         onToast?.(`"${cleanName}" güncellendi.`);
       } else {
         await createMachine(ownerId, payload);
+        await onMachinesMutated?.();
         onToast?.(`"${cleanName}" eklendi.`);
       }
       setFormOpen(false);
@@ -350,6 +358,7 @@ export function MachinesView({
     setTogglingId(m.id);
     try {
       await setMachineStatus(ownerId, m, nextStatus);
+      await onMachinesMutated?.();
       onToast?.(
         nextStatus === 'passive'
           ? `"${m.name}" pasife alındı.`
@@ -368,6 +377,7 @@ export function MachinesView({
         confirmDelete.seedKey && seedMachineKeySet.has(confirmDelete.seedKey),
       );
       await deleteMachineRecord(ownerId, confirmDelete, isSeed);
+      await onMachinesMutated?.();
       onToast?.(`"${confirmDelete.name}" silindi.`);
       if (detailMachine?.id === confirmDelete.id) setDetailMachine(null);
       setConfirmDelete(null);
@@ -393,6 +403,7 @@ export function MachinesView({
         isDeleted: false,
         partners: m.partners,
       });
+      await onMachinesMutated?.();
       onToast?.(`"${m.name}" geri yüklendi.`);
     } finally {
       setTogglingId(null);
@@ -514,6 +525,9 @@ export function MachinesView({
                 onClick={async () => {
                   setPdfBusy(true);
                   try {
+                    const { generateFleetSummaryPdf } = await import(
+                      '../lib/statementPdf'
+                    );
                     await generateFleetSummaryPdf(
                       machineSummaries,
                       provisionalTaxRate,
@@ -1198,15 +1212,19 @@ export function MachinesView({
         onConfirm={handleConfirmDelete}
       />
 
-      <MachineReportModal
-        open={Boolean(reportMachine)}
-        onClose={() => setReportMachine(null)}
-        machine={reportMachine}
-        transactions={transactions}
-        settlements={settlements}
-        provisionalTaxRate={provisionalTaxRate}
-        canExportPdf={permissions.canExportPdf}
-      />
+      {reportMachine && (
+        <Suspense fallback={null}>
+          <MachineReportModal
+            open={Boolean(reportMachine)}
+            onClose={() => setReportMachine(null)}
+            machine={reportMachine}
+            transactions={transactions}
+            settlements={settlements}
+            provisionalTaxRate={provisionalTaxRate}
+            canExportPdf={permissions.canExportPdf}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

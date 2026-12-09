@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
 import {
   ArrowDown,
   ArrowUp,
@@ -8,6 +7,7 @@ import {
   Eye,
   FileSpreadsheet,
   FileText,
+  Info,
   Loader2,
   Search,
   SlidersHorizontal,
@@ -35,6 +35,9 @@ interface KontrolViewProps {
   chartAccountsByCode: Map<string, ChartAccount>;
   journalEntries: JournalEntry[];
   canExportPdf?: boolean;
+  hasMoreJournalEntries?: boolean;
+  loadingMoreJournal?: boolean;
+  onLoadAllJournalEntries?: () => Promise<JournalEntry[]>;
   onNavigateToDataEntry: () => void;
   onToast?: (msg: string) => void;
 }
@@ -101,6 +104,9 @@ export function KontrolView({
   chartAccountsByCode,
   journalEntries,
   canExportPdf = true,
+  hasMoreJournalEntries = false,
+  loadingMoreJournal = false,
+  onLoadAllJournalEntries,
   onNavigateToDataEntry,
   onToast,
 }: KontrolViewProps) {
@@ -406,11 +412,13 @@ export function KontrolView({
     }
   }
 
-  function handleExportExcel() {
+  async function handleExportExcel() {
     if (sortedRows.length === 0) {
       onToast?.('Dışa aktarılacak kayıt bulunamadı.');
       return;
     }
+
+    const XLSX = await import('xlsx');
 
     const aoa: (string | number)[][] = [
       [
@@ -540,6 +548,34 @@ export function KontrolView({
           </button>
         </div>
       </div>
+
+      {hasMoreJournalEntries && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              Hızlı açılış ve kota koruması için şu an yalnızca{' '}
+              <strong>son {journalEntries.length.toLocaleString('tr-TR')} hareket satırı</strong>{' '}
+              yüklüdür. Tüm geçmiş kayıtları denetlemek için tüm hareketleri yükleyebilirsiniz.
+            </div>
+          </div>
+          {onLoadAllJournalEntries && (
+            <button
+              type="button"
+              disabled={loadingMoreJournal}
+              onClick={() => void onLoadAllJournalEntries()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-800 rounded-lg disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {loadingMoreJournal && (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              )}
+              <span>
+                {loadingMoreJournal ? 'Yükleniyor...' : 'Tüm Hareketleri Yükle'}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Filters bar */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">

@@ -18,6 +18,7 @@ import {
   addMonthsISO,
   buildChartAccountDocId,
   buildMachineSeedDocId,
+  cleanAmount,
   sanitizeStr,
   splitGrossAmountWithVat,
   toTimestampMillis,
@@ -2261,13 +2262,13 @@ function buildJournalLinePayload(
   line: JournalVoucherLineInput,
   lineOrder: number,
 ) {
-  const safeBase = round2(Math.max(0, Number(line.baseAmount) || 0));
-  const safeVat = round2(Math.max(0, Number(line.vatAmount) || 0));
+  const safeBase = cleanAmount(Number(line.baseAmount) || 0);
+  const safeVat = cleanAmount(Number(line.vatAmount) || 0);
   const computedTotal =
     Number(line.totalAmount) > 0
-      ? round2(Number(line.totalAmount))
-      : round2(safeBase + safeVat);
-  const safeTotal = Math.max(0.01, computedTotal);
+      ? cleanAmount(Number(line.totalAmount))
+      : cleanAmount(safeBase + safeVat);
+  const safeTotal = computedTotal > 0 ? computedTotal : 0.01;
 
   const rawPeriod = (line.period ?? '').trim();
   const dateYm = /^\d{4}-\d{2}-\d{2}$/.test(line.date)
@@ -2303,13 +2304,13 @@ function assertBalancedVoucher(lines: JournalVoucherLineInput[]) {
   let debit = 0;
   let credit = 0;
   for (const line of lines) {
-    const t = round2(
+    const t = cleanAmount(
       Number(line.totalAmount) > 0
         ? Number(line.totalAmount)
         : Number(line.baseAmount || 0) + Number(line.vatAmount || 0),
     );
-    if (line.ba === 'Borç') debit = round2(debit + t);
-    else credit = round2(credit + t);
+    if (line.ba === 'Borç') debit = cleanAmount(debit + t);
+    else credit = cleanAmount(credit + t);
   }
   if (debit <= 0 || credit <= 0 || Math.abs(debit - credit) >= 0.01) {
     throw new Error(
@@ -2415,25 +2416,61 @@ export async function deleteJournalVoucher(entryIds: string[]) {
   }
 }
 
+export interface ImportJournalVoucherInput {
+  entryNo?: number;
+  lines: JournalVoucherLineInput[];
+}
+
 export async function importJournalVouchersBatch(
   ownerId: string,
   startingEntryNo: number,
-  vouchers: JournalVoucherLineInput[][],
+  vouchers: ImportJournalVoucherInput[],
 ) {
-  if (vouchers.length === 0) return { voucherCount: 0, lineCount: 0 };
+  if (vouchers.length === 0) {
+    return { voucherCount: 0, lineCount: 0, createdEntries: [] as JournalEntry[] };
+  }
   const CHUNK_SIZE = 350;
   let nextNo = Math.max(1, Math.round(startingEntryNo));
+  const usedExplicitNos = new Set<number>();
+  for (const v of vouchers) {
+    if (
+      typeof v.entryNo === 'number' &&
+      Number.isInteger(v.entryNo) &&
+      v.entryNo >= 1 &&
+      v.entryNo <= 100000000
+    ) {
+      usedExplicitNos.add(v.entryNo);
+    }
+  }
+
   let voucherCount = 0;
   let lineCount = 0;
+  const createdEntries: JournalEntry[] = [];
 
   try {
     let batch = writeBatch(db);
     let opsInBatch = 0;
 
-    for (const lines of vouchers) {
+    for (const voucher of vouchers) {
+      const lines = voucher.lines;
       if (lines.length === 0) continue;
-      const assignedNo = nextNo;
-      nextNo += 1;
+
+      let assignedNo: number;
+      if (
+        typeof voucher.entryNo === 'number' &&
+        Number.isInteger(voucher.entryNo) &&
+        voucher.entryNo >= 1 &&
+        voucher.entryNo <= 100000000
+      ) {
+        assignedNo = voucher.entryNo;
+      } else {
+        while (usedExplicitNos.has(nextNo)) {
+          nextNo += 1;
+        }
+        assignedNo = nextNo;
+        usedExplicitNos.add(assignedNo);
+        nextNo += 1;
+      }
       voucherCount += 1;
 
       for (let i = 0; i < lines.length; i++) {
@@ -2449,6 +2486,14 @@ export async function importJournalVouchersBatch(
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
+        createdEntries.push({
+          id: ref.id,
+          ownerId,
+          entryNo: assignedNo,
+          ...clean,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
         lineCount += 1;
         opsInBatch += 1;
         if (opsInBatch >= CHUNK_SIZE) {
@@ -2462,10 +2507,10 @@ export async function importJournalVouchersBatch(
     if (opsInBatch > 0) {
       await batch.commit();
     }
-    return { voucherCount, lineCount };
+    return { voucherCount, lineCount, createdEntries };
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, 'journalEntries/batch-import');
-    return { voucherCount: 0, lineCount: 0 };
+    return { voucherCount: 0, lineCount: 0, createdEntries: [] as JournalEntry[] };
   }
 }
 
